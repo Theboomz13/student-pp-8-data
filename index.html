@@ -952,7 +952,80 @@
         alert(err.message);
       }
     }
+function formatThaiDateDisplay(rawVal) {
+  if (!rawVal) return "......../......../........";
+  const str = String(rawVal).trim();
 
+  // กรณีเป็นรูปแบบ ISO เช่น 2569-12-08T17:00:00.000Z หรือ 2026-12-08T17:00:00.000Z
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+  if (isoMatch) {
+    let year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]) - 1;
+    const day = Number(isoMatch[3]);
+    const isBuddhistYear = year >= 2400;
+    const ceYear = isBuddhistYear ? year - 543 : year;
+    const utcDate = new Date(Date.UTC(ceYear, month, day, 17, 0, 0));
+    return utcDate.toLocaleDateString("th-TH", {
+      timeZone: "Asia/Bangkok",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  // กรณีเป็น YYYY-MM-DD เช่น 2026-12-09 หรือ 2569-12-09
+  const ymdMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (ymdMatch) {
+    let year = Number(ymdMatch[1]);
+    if (year < 2400) year += 543;
+    const months = [
+      "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+      "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+    ];
+    const mIdx = Math.max(0, Math.min(11, Number(ymdMatch[2]) - 1));
+    return `${Number(ymdMatch[3])} ${months[mIdx]} ${year}`;
+  }
+
+  return str;
+}
+    function formatThaiDateDisplay(rawVal) {
+  if (!rawVal) return "......../......../........";
+  const str = String(rawVal).trim();
+
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+  if (isoMatch) {
+    let year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]) - 1;
+    const day = Number(isoMatch[3]);
+    const isBuddhistYear = year >= 2400;
+    const ceYear = isBuddhistYear ? year - 543 : year;
+    const utcDate = new Date(Date.UTC(ceYear, month, day, 17, 0, 0));
+    return utcDate.toLocaleDateString("th-TH", {
+      timeZone: "Asia/Bangkok",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  const ymdMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (ymdMatch) {
+    let year = Number(ymdMatch[1]);
+    if (year < 2400) year += 543;
+    const months = [
+      "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+      "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+    ];
+    const mIdx = Math.max(0, Math.min(11, Number(ymdMatch[2]) - 1));
+    return `${Number(ymdMatch[3])} ${months[mIdx]} ${year}`;
+  }
+
+  return str;
+}
+
+function renderSignDateLine(signDateVal) {
+  return `<div>วันที่กรอกข้อมูล: <u>${esc(formatThaiDateDisplay(signDateVal))}</u></div>`;
+}
     // =======================================================================
     // 6. INITIALIZE
     // =======================================================================
