@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)</title>
+  <title>ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -26,33 +26,10 @@
       vertical-align: -2px;
       background: #ffffff;
     }
-    .academic-bg {
-      background:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 82%, rgba(251, 191, 36, 0.18), transparent 40%),
-        linear-gradient(135deg, #0b1936 0%, #132c5e 52%, #1d4ed8 100%);
+    .login-left-scene {
+      background: linear-gradient(180deg, #4f1d96 0%, #6d28d9 48%, #7c3aed 100%);
       position: relative;
       overflow: hidden;
-    }
-    .academic-grid {
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(2deg); }
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(148, 163, 184, 0.25); }
-      50% { box-shadow: 0 22px 48px -10px rgba(30, 64, 175, 0.55), 0 0 0 1px rgba(125, 211, 252, 0.45); }
-    }
-    .float-badge {
-      animation: floatSlow 4.2s ease-in-out infinite;
-    }
-    .login-card-3d {
-      animation: pulseGlow 5s ease-in-out infinite;
     }
     @media print {
       .no-print {
@@ -95,7 +72,8 @@
       reportStudentId: "",
       editingStudent: null,
       tempLinkData: null,
-      tempLinkToken: ""
+      tempLinkToken: "",
+      showLoginPassword: false
     };
 
     // =======================================================================
@@ -684,154 +662,181 @@
 
     function renderSchoolEmblemSvg() {
       return `
-        <svg viewBox="0 0 96 96" class="w-16 h-16 shrink-0 drop-shadow-md" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ตราโรงเรียนเชิงวิชาการ">
+        <svg viewBox="0 0 96 96" class="w-16 h-16 mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ตราสัญลักษณ์โรงเรียนกมลาไสย">
+          <circle cx="48" cy="48" r="42" fill="#F5F3FF" stroke="#6D28D9" stroke-width="3" />
+          <circle cx="48" cy="48" r="35" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="3 2" />
+          <path d="M48 24C41 32 37 40 48 54C59 40 55 32 48 24Z" fill="#7C3AED" stroke="#4C1D95" stroke-width="1.5" />
+          <path d="M48 54C36 46 26 48 24 56C33 58 41 57 48 54Z" fill="#A78BFA" stroke="#5B21B6" stroke-width="1.3" />
+          <path d="M48 54C60 46 70 48 72 56C63 58 55 57 48 54Z" fill="#A78BFA" stroke="#5B21B6" stroke-width="1.3" />
+          <path d="M26 64C34 60 41 61 48 65C55 61 62 60 70 64V70C62 67 55 68 48 72C41 68 34 67 26 70V64Z" fill="#5B21B6" />
+        </svg>
+      `;
+    }
+
+    function renderCampusSceneSvg() {
+      return `
+        <svg viewBox="0 0 820 520" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="crestGold" x1="12" y1="8" x2="84" y2="88" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FDE68A" />
-              <stop offset="50%" stop-color="#F59E0B" />
-              <stop offset="100%" stop-color="#B45309" />
+            <linearGradient id="skyPurple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4C1D95" />
+              <stop offset="55%" stop-color="#6D28D9" />
+              <stop offset="100%" stop-color="#8B5CF6" />
             </linearGradient>
-            <linearGradient id="crestNavy" x1="18" y1="14" x2="78" y2="82" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1E3A8A" />
-              <stop offset="100%" stop-color="#0F172A" />
+            <linearGradient id="hillGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ADE80" />
+              <stop offset="100%" stop-color="#16A34A" />
             </linearGradient>
           </defs>
-          <path d="M48 7L80 19V47C80 68.5 66.2 82.8 48 90C29.8 82.8 16 68.5 16 47V19L48 7Z" fill="url(#crestNavy)" stroke="url(#crestGold)" stroke-width="3.5" />
-          <path d="M48 15L72 24V46.5C72 63.2 61.4 74.5 48 80.5C34.6 74.5 24 63.2 24 46.5V24L48 15Z" stroke="#93C5FD" stroke-width="1.2" stroke-opacity="0.55" />
-          <path d="M48 27L65 34.5L48 42L31 34.5L48 27Z" fill="#FDE047" stroke="#FEF08A" stroke-width="1.2" />
-          <path d="M36 38.5V46.5C36 50.5 41.4 53.5 48 53.5C54.6 53.5 60 50.5 60 46.5V38.5L48 44L36 38.5Z" fill="#DBEAFE" fill-opacity="0.92" />
-          <path d="M65 34.5V47" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" />
-          <circle cx="65" cy="48.5" r="2.6" fill="#F59E0B" />
-          <path d="M30 61C36 58.5 42 59.5 48 63C54 59.5 60 58.5 66 61V70C60 67.5 54 68.5 48 72C42 68.5 36 67.5 30 70V61Z" fill="#FFFFFF" fill-opacity="0.95" />
-          <line x1="48" y1="63" x2="48" y2="72" stroke="#1E3A8A" stroke-width="1.6" />
+          <rect width="820" height="520" fill="url(#skyPurple)" />
+          <circle cx="145" cy="245" r="24" fill="#A78BFA" fill-opacity="0.45" />
+          <circle cx="545" cy="210" r="32" fill="#FDE047" />
+          <path d="M90 120 Q110 100 135 112 Q155 100 175 118 Q190 132 170 142 L95 142 Q78 134 90 120 Z" fill="#C4B5FD" fill-opacity="0.55" />
+          <path d="M360 88 Q378 72 398 82 Q415 72 432 86 Q444 98 428 106 L365 106 Q350 98 360 88 Z" fill="#C4B5FD" fill-opacity="0.45" />
+
+          <path d="M0 370 Q210 325 430 365 T820 350 L820 520 L0 520 Z" fill="url(#hillGreen)" />
+          <path d="M335 520 Q395 430 432 365 L478 365 Q525 435 610 520 Z" fill="#FDE68A" />
+
+          <!-- อาคารโรงเรียนด้านหลัง -->
+          <g transform="translate(345, 250)">
+            <polygon points="85,0 0,48 170,48" fill="#DC2626" />
+            <rect x="14" y="48" width="142" height="76" fill="#FEF3C7" stroke="#92400E" stroke-width="2" />
+            <rect x="70" y="76" width="30" height="48" fill="#78350F" />
+            <rect x="28" y="64" width="24" height="20" rx="2" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5" />
+            <rect x="118" y="64" width="24" height="20" rx="2" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5" />
+            <line x1="85" y1="0" x2="85" y2="-28" stroke="#F8FAFC" stroke-width="3" />
+            <polygon points="86,-26 114,-19 86,-12" fill="#F43F5E" />
+          </g>
+
+          <!-- ต้นไม้ซ้ายและขวา -->
+          <g transform="translate(65, 310)">
+            <rect x="24" y="55" width="14" height="45" fill="#78350F" />
+            <circle cx="31" cy="36" r="34" fill="#15803D" />
+            <circle cx="14" cy="44" r="22" fill="#16A34A" />
+            <circle cx="48" cy="44" r="22" fill="#16A34A" />
+          </g>
+          <g transform="translate(675, 315)">
+            <rect x="24" y="55" width="14" height="45" fill="#78350F" />
+            <circle cx="31" cy="36" r="34" fill="#15803D" />
+            <circle cx="14" cy="44" r="22" fill="#16A34A" />
+            <circle cx="48" cy="44" r="22" fill="#16A34A" />
+          </g>
+
+          <!-- บ้านหลังเล็กซ้าย -->
+          <g transform="translate(135, 355)">
+            <polygon points="36,0 0,28 72,28" fill="#2563EB" />
+            <rect x="8" y="28" width="56" height="42" fill="#F8FAFC" />
+            <rect x="29" y="42" width="14" height="28" fill="#92400E" />
+          </g>
+
+          <!-- บ้านหลังเล็กขวา -->
+          <g transform="translate(575, 362)">
+            <polygon points="34,0 0,26 68,26" fill="#3B82F6" />
+            <rect x="8" y="26" width="52" height="40" fill="#F8FAFC" />
+            <rect x="28" y="40" width="12" height="26" fill="#92400E" />
+          </g>
+
+          <!-- หมุดปักตำแหน่ง -->
+          <g transform="translate(235, 312)">
+            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#F472B6" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(416, 202)">
+            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#FB7185" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(512, 326)">
+            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#F472B6" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
+          </g>
         </svg>
       `;
     }
 
     function renderLoginView() {
+      const inputType = STATE.showLoginPassword ? "text" : "password";
       return `
-        <div class="min-h-screen academic-bg academic-grid flex flex-col justify-between text-slate-900">
-          <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <!-- คอลัมน์ซ้าย: ฟอร์มเข้าสู่ระบบเยื้องไปทางซ้าย + ลูกเล่น 3D/ไอคอน/อีโมชัน -->
-            <div class="w-full max-w-md lg:ml-2 space-y-4">
-              <div class="flex items-center justify-between bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-white text-xs shadow-lg">
-                <div class="flex items-center gap-2">
-                  <span class="text-lg float-badge">🎓</span>
-                  <span class="font-medium tracking-wide">สวัสดีคุณครูและบุคลากรทางการศึกษา ✨</span>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 font-semibold">ปพ.๘ • วิชาการ</span>
-              </div>
-
-              <form onsubmit="handleLoginSubmit(event)" class="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 w-full space-y-4 login-card-3d border border-blue-100">
-                <div class="flex items-center gap-3.5 border-b border-slate-200/90 pb-4">
-                  <div class="float-badge">
-                    ${renderSchoolEmblemSvg()}
-                  </div>
-                  <div>
-                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1">
-                      <span>🏛️</span>
-                      <span>ระบบสารสนเทศเพื่อการแนะแนวและดูแลนักเรียน</span>
-                    </div>
-                    <h1 class="text-lg sm:text-xl font-bold text-blue-950 leading-snug">
-                      เข้าสู่ระบบระเบียนสะสมนักเรียน (ปพ.๘)
-                    </h1>
-                  </div>
-                </div>
-
-                <div class="bg-gradient-to-r from-blue-50 via-indigo-50/70 to-amber-50/70 border border-blue-100 rounded-2xl p-3 text-xs text-slate-700 flex items-start gap-2.5">
-                  <span class="text-base mt-0.5">📘</span>
-                  <div>
-                    <div class="font-semibold text-blue-950">ยินดีต้อนรับสู่ระบบระเบียนสะสมรายบุคคล</div>
-                    <div class="text-slate-600 mt-0.5">กรอกชื่อผู้ใช้งานและรหัสผ่านเพื่อจัดการข้อมูลนักเรียน วิเคราะห์ความเสี่ยง และพิมพ์ใบรายงาน ปพ.๘</div>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
-                    <span>👤</span>
-                    <span>ชื่อผู้ใช้งาน</span>
-                  </label>
-                  <input
-                    name="username"
-                    required
-                    placeholder="กรอกชื่อผู้ใช้งานของคุณ..."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm bg-white shadow-inner transition"
-                  />
-                </div>
-
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
-                    <span>🔐</span>
-                    <span>รหัสผ่าน</span>
-                  </label>
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    placeholder="กรอกรหัสผ่าน..."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm bg-white shadow-inner transition"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-700 hover:from-blue-900 hover:to-indigo-800 text-white text-sm font-bold shadow-lg shadow-blue-900/25 active:scale-[0.99] transition flex items-center justify-center gap-2"
-                >
-                  <span>🚀</span>
-                  <span>เข้าสู่ระบบ</span>
-                </button>
-
-                <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100">
-                  <span class="flex items-center gap-1"><span>🛡️</span><span>การยืนยันตัวตนปลอดภัย</span></span>
-                  <span class="flex items-center gap-1"><span>📊</span><span>รายงาน ปพ.๘ มาตรฐาน</span></span>
-                </div>
-              </form>
+        <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
+          <!-- ฝั่งซ้าย: ฉากประกอบ + ข้อความหัวใจสำคัญ -->
+          <div class="login-left-scene lg:w-[62%] min-h-[270px] lg:min-h-screen flex flex-col justify-between p-6 sm:p-10 text-white">
+            <div class="absolute inset-0 pointer-events-none">
+              ${renderCampusSceneSvg()}
             </div>
 
-            <!-- พื้นที่เสริมด้านขวาบนจอคอมพิวเตอร์: แสดงมิติเชิงวิชาการของระบบ -->
-            <div class="hidden lg:flex flex-1 max-w-xl flex-col space-y-5 text-white pl-4">
-              <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                  <span class="inline-flex items-center gap-2 text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-3 py-1 rounded-full">
-                    <span>🌟</span>
-                    <span>Academic Guidance & Student Profile</span>
-                  </span>
-                  <span class="text-2xl float-badge">📚</span>
-                </div>
-                <h2 class="text-2xl font-bold leading-relaxed">
-                  เชื่อมโยงข้อมูลรายบุคคล สู่การดูแลช่วยเหลือนักเรียนอย่างเป็นระบบ
-                </h2>
-                <p class="text-sm text-blue-100 leading-relaxed">
-                  รวบรวมข้อมูลพื้นฐาน เศรษฐกิจ สิ่งแวดล้อม การเรียน มนุษยสัมพันธ์ สุขภาพจิต เป้าหมายอนาคต และปัญหาที่ต้องการคำปรึกษา เพื่อใช้ประกอบการแนะแนวและออกใบรายงาน ปพ.๘ ได้อย่างแม่นยำ
-                </p>
-                <div class="grid grid-cols-3 gap-3 pt-2 text-xs">
-                  <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 hover:-translate-y-0.5 transition">
-                    <div class="text-lg mb-1">📝</div>
-                    <div class="font-bold">กรอกสะดวก</div>
-                    <div class="text-blue-200 text-[11px] mt-0.5">แยกหมวดชัดเจน ครบทุกข้อ</div>
-                  </div>
-                  <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 hover:-translate-y-0.5 transition">
-                    <div class="text-lg mb-1">🤝</div>
-                    <div class="font-bold">ดูแลต่อเนื่อง</div>
-                    <div class="text-blue-200 text-[11px] mt-0.5">วางแผนและติดตามผล</div>
-                  </div>
-                  <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 hover:-translate-y-0.5 transition">
-                    <div class="text-lg mb-1">🖨️</div>
-                    <div class="font-bold">พิมพ์ครบถ้วน</div>
-                    <div class="text-blue-200 text-[11px] mt-0.5">พร้อมใช้งานเอกสาร ปพ.๘</div>
-                  </div>
-                </div>
-              </div>
+            <div class="relative z-10 max-w-2xl space-y-2 drop-shadow">
+              <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug">
+                ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย
+              </h1>
+              <p class="text-sm sm:text-lg font-medium text-purple-100">
+                ปักความห่วงใย ใส่ใจดูแลนักเรียน
+              </p>
+              <p class="text-xs sm:text-sm text-purple-100/95 max-w-xl leading-relaxed">
+                ทุกหมุดบนแผนที่คือบ้านของเด็กคนหนึ่ง และคือความห่วงใยที่ครูส่งไปถึง
+              </p>
+            </div>
+
+            <div class="relative z-10 text-[11px] sm:text-xs text-purple-100/90 drop-shadow">
+              ออกแบบโดย ครูกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียน || กมลาไสย
             </div>
           </div>
 
-          <!-- แถบเครดิตด้านล่าง -->
-          <footer class="w-full bg-slate-950/75 backdrop-blur-md border-t border-white/15 text-blue-100 py-3 px-4 text-center text-xs sm:text-sm tracking-wide">
-            <span class="inline-flex items-center gap-1.5 font-medium">
-              <span>🏅</span>
-              <span>ออกแบบโดย ครูกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียน || กมลาไสย</span>
-            </span>
-          </footer>
+          <!-- ฝั่งขวา: การ์ดล็อกอินสีขาวขอบมน -->
+          <div class="lg:w-[38%] flex items-center justify-center p-5 sm:p-8 bg-slate-100">
+            <form onsubmit="handleLoginSubmit(event)" class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8 w-full max-w-md space-y-4">
+              <div class="text-center space-y-2">
+                ${renderSchoolEmblemSvg()}
+                <div class="pt-1">
+                  <div class="text-base sm:text-lg font-bold text-purple-950 leading-snug">
+                    ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย
+                  </div>
+                  <div class="text-sm font-semibold text-purple-700 mt-0.5">
+                    โรงเรียนกมลาไสย
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1 text-center">ชื่อผู้ใช้</label>
+                <input
+                  name="username"
+                  required
+                  placeholder="กรอกชื่อผู้ใช้"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1 text-center">รหัสผ่าน</label>
+                <input
+                  type="${inputType}"
+                  name="password"
+                  required
+                  placeholder="กรอกรหัสผ่าน"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
+                />
+              </div>
+
+              <div class="flex justify-center">
+                <button
+                  type="button"
+                  onclick="toggleLoginPasswordVisibility()"
+                  class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition"
+                >
+                  ${STATE.showLoginPassword ? "🙈 ซ่อนรหัสผ่าน" : "👁️ แสดง/ซ่อนรหัสผ่าน"}
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-md transition"
+              >
+                เข้าสู่ระบบ
+              </button>
+
+              <p class="text-[11px] text-slate-500 text-center pt-1">
+                🔒 ข้อมูลนักเรียนเป็นความลับ ใช้เพื่อการดูแลช่วยเหลือเท่านั้น
+              </p>
+            </form>
+          </div>
         </div>
       `;
     }
@@ -1033,6 +1038,21 @@
     // =======================================================================
     // 5. EVENT HANDLERS
     // =======================================================================
+    function toggleLoginPasswordVisibility() {
+      const formEl = document.querySelector("form[onsubmit*='handleLoginSubmit']");
+      const currentUsername = formEl ? formEl.querySelector("input[name='username']")?.value || "" : "";
+      const currentPassword = formEl ? formEl.querySelector("input[name='password']")?.value || "" : "";
+      STATE.showLoginPassword = !STATE.showLoginPassword;
+      render();
+      const nextForm = document.querySelector("form[onsubmit*='handleLoginSubmit']");
+      if (nextForm) {
+        const uInput = nextForm.querySelector("input[name='username']");
+        const pInput = nextForm.querySelector("input[name='password']");
+        if (uInput) uInput.value = currentUsername;
+        if (pInput) pInput.value = currentPassword;
+      }
+    }
+
     function switchView(viewName) {
       STATE.view = viewName;
       render();
