@@ -3,259 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Individual Data — ระบบเก็บข้อมูลระเบียนนักเรียนและดูแลช่วยเหลือ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>ระบบระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Sarabun', sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
     }
-    .glass-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
-    }
-    .icon-3d {
+    .pp8-box {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #60a5fa 100%);
-      box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255,255,255,0.45);
-      color: #ffffff;
-    }
-    .sidebar {
-      transition: width 0.25s ease, transform 0.25s ease;
-    }
-    .pp8-box {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 1px solid #1e293b;
+      width: 15px;
+      height: 15px;
+      border: 1.2px solid #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
       margin-right: 4px;
-      text-align: center;
-      line-height: 10px;
-      font-size: 10px;
-      font-weight: bold;
+      vertical-align: -2px;
+      background: #ffffff;
     }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
       .print-sheet {
         box-shadow: none !important;
         border: none !important;
-        width: 100% !important;
-        max-width: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
+        max-width: 100% !important;
       }
-      @page { size: A4 portrait; margin: 10mm; }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen">
+  <div id="app"></div>
 
   <script>
+    // =======================================================================
+    // 1. CONFIGURATION
+    // =======================================================================
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyzOVc-zqiprv6la11a395FdEn0NwpYrPJXxPfvJOJ9dY0cBYqRoDc4xyruBsmB4Mpo/exec";
-    const SESSION_KEY = "SID_SESSION_TOKEN_V1";
-  </script>
 
-  <!-- Toast -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
-
-  <!-- Loading -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] hidden items-center justify-center no-print">
-    <div class="bg-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-100">
-      <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-      <span id="loadingText" class="text-sm font-medium text-slate-700">กำลังประมวลผลข้อมูล...</span>
-    </div>
-  </div>
-
-  <!-- Confirm Modal -->
-  <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-      <h3 id="confirmTitle" class="text-lg font-bold text-slate-800">ยืนยันการทำรายการ</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600 mt-2"></p>
-      <div class="mt-6 flex justify-end gap-2">
-        <button onclick="closeConfirm(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm hover:bg-slate-50">ยกเลิก</button>
-        <button id="confirmOkBtn" onclick="closeConfirm(true)" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700">ยืนยัน</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Detail Modal -->
-  <div id="detailModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h3 id="detailModalTitle" class="text-lg font-bold text-slate-800">รายละเอียด</h3>
-        <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div id="detailModalBody"></div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- STUDENT TEMP LINK FORM VIEW                                           -->
-  <!-- ===================================================================== -->
-  <div id="studentLinkView" class="hidden min-h-screen py-8 px-4">
-    <div class="max-w-4xl mx-auto glass-card rounded-3xl p-6 md:p-8">
-      <div class="flex flex-col sm:flex-row items-center gap-4 border-b border-slate-200 pb-5 mb-6">
-        <img id="linkSchoolLogo" src="" alt="โลโก้โรงเรียน" class="w-16 h-16 object-contain hidden rounded-xl bg-slate-50 p-1 border" />
-        <div class="text-center sm:text-left">
-          <p id="linkHeaderLine2" class="text-xs text-slate-500"></p>
-          <h1 id="linkSchoolName" class="text-xl font-bold text-blue-950"></h1>
-          <p id="linkHeaderLine1" class="text-sm font-medium text-blue-700">ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)</p>
-          <p id="linkScopeText" class="text-xs text-emerald-700 mt-1 font-medium"></p>
-        </div>
-      </div>
-      <form id="studentLinkForm" onsubmit="submitStudentViaLink(event)" class="space-y-6">
-        <div id="studentLinkFields"></div>
-        <div class="flex justify-end gap-3 pt-4 border-t">
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold shadow">
-            ส่งข้อมูลให้ครูประจำชั้นตรวจสอบ
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- LOGIN VIEW                                                            -->
-  <!-- ===================================================================== -->
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 md:p-8 border border-blue-100">
-      <div class="text-center mb-6">
-        <div class="flex justify-center mb-3">
-          <img id="loginLogoImg" src="" alt="โลโก้โรงเรียน" class="w-20 h-20 object-contain hidden rounded-2xl border border-slate-200 p-1.5 bg-slate-50" />
-          <div id="loginDefault3D" class="icon-3d w-16 h-16 text-2xl font-bold">ปพ.๘</div>
-        </div>
-        <p id="loginHeaderLine2" class="text-xs text-slate-500"></p>
-        <h1 id="loginSchoolName" class="text-xl font-bold text-slate-900 mt-0.5">Student Individual Data</h1>
-        <p class="text-sm text-blue-700 font-medium">ระบบเก็บข้อมูลระเบียนนักเรียนและดูแลช่วยเหลือ</p>
-        <span class="inline-block mt-2 px-3 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
-          มีรูปถ่ายนักเรียน
-        </span>
-      </div>
-
-      <form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อผู้ใช้งาน</label>
-          <input type="text" id="loginUsername" required autocomplete="username"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm"
-            placeholder="กรอกชื่อผู้ใช้งาน" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน</label>
-          <input type="password" id="loginPassword" required autocomplete="current-password"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm"
-            placeholder="กรอกรหัสผ่าน" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold shadow-lg shadow-blue-700/25 transition">
-          เข้าสู่ระบบ
-        </button>
-      </form>
-      <p id="loginErrorMsg" class="text-xs text-red-600 text-center mt-3 min-h-[1rem]"></p>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MAIN APP SHELL (SPA)                                                  -->
-  <!-- ===================================================================== -->
-  <div id="appShell" class="hidden min-h-screen flex">
-    <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
-
-    <aside id="sidebar" class="sidebar fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-blue-950 text-white flex flex-col justify-between -translate-x-full lg:translate-x-0 no-print">
-      <div>
-        <div class="h-16 px-4 flex items-center justify-between border-b border-blue-900/80">
-          <div class="flex items-center gap-2.5 overflow-hidden">
-            <img id="sidebarLogo" src="" alt="โลโก้" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shrink-0 hidden" />
-            <div id="sidebarDefaultIcon" class="icon-3d w-9 h-9 text-xs font-bold shrink-0">ปพ.๘</div>
-            <div class="sidebar-label truncate">
-              <div id="sidebarSchoolTitle" class="text-sm font-bold leading-tight truncate">ระเบียนนักเรียน</div>
-              <div class="text-[11px] text-blue-300 truncate">มีรูปถ่ายนักเรียน</div>
-            </div>
-          </div>
-          <button onclick="toggleDesktopCollapse()" class="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-blue-900 text-blue-200" title="ย่อ/ขยายเมนู">☰</button>
-          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-blue-900 text-blue-200">✕</button>
-        </div>
-
-        <div class="px-4 py-3 border-b border-blue-900/60 bg-blue-900/30">
-          <div id="currentUserName" class="text-sm font-semibold truncate">-</div>
-          <div id="currentUserRoleBadge" class="text-[11px] text-blue-300 mt-0.5">-</div>
-        </div>
-
-        <nav id="sidebarMenu" class="p-2.5 space-y-1 overflow-y-auto max-h-[calc(100vh-11rem)]"></nav>
-      </div>
-
-      <div class="p-2.5 border-t border-blue-900/80">
-        <button onclick="doLogout()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-rose-200 hover:bg-rose-950/60 hover:text-white transition">
-          <span class="text-base shrink-0">🚪</span>
-          <span class="sidebar-label truncate">ออกจากระบบ</span>
-        </button>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-16 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-20 no-print">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">☰</button>
-          <div>
-            <h2 id="pageTitle" class="text-lg font-bold text-slate-800">Dashboard</h2>
-            <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block"></p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="badgeYearTerm" class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-semibold border border-blue-200">ปีการศึกษา -</span>
-          <button onclick="refreshAllData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">↻ รีเฟรช</button>
-        </div>
-      </header>
-
-      <main id="mainContent" class="p-4 md:p-6 flex-1 space-y-6"></main>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- STUDENT FORM MODAL (กรอก/แก้ไขข้อมูลนักเรียน + แทรกรูปภาพ)           -->
-  <!-- ===================================================================== -->
-  <div id="studentModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-3 md:p-6 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 md:p-7 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b pb-4 mb-5">
-        <h3 id="studentModalTitle" class="text-lg font-bold text-slate-800">บันทึก/แก้ไขระเบียนนักเรียน (ปพ.๘)</h3>
-        <button onclick="closeStudentModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <form id="studentForm" onsubmit="submitStudentForm(event)" class="space-y-6">
-        <input type="hidden" id="st_student_id" />
-        <div id="studentFormContainer"></div>
-        <div class="flex justify-end gap-2 pt-4 border-t sticky bottom-0 bg-white py-3">
-          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm">ปิด</button>
-          <button type="submit" id="saveStudentBtn" class="px-6 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
-            บันทึกระเบียนนักเรียน
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- PHOTO LIGHTBOX -->
-  <div id="photoLightbox" onclick="closePhotoLightbox()" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4 no-print">
-    <div class="max-w-3xl w-full text-center" onclick="event.stopPropagation()">
-      <img id="lightboxImg" src="" alt="รูปภาพขยาย" class="max-h-[80vh] mx-auto rounded-2xl shadow-2xl object-contain" />
-      <p id="lightboxCaption" class="text-white text-sm mt-3 font-medium"></p>
-      <button onclick="closePhotoLightbox()" class="mt-3 px-5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs">ปิดหน้าต่าง</button>
-    </div>
-  </div>
-
-  <script>
-    const AppState = {
-      token: sessionStorage.getItem(SESSION_KEY) || "",
-      user: null,
-      activeMenu: "dashboard",
+    const STATE = {
+      token: sessionStorage.getItem("pp8_token") || "",
+      user: JSON.parse(sessionStorage.getItem("pp8_user") || "null"),
+      view: "dashboard",
       settings: {},
       students: [],
       followUps: [],
@@ -263,793 +63,369 @@
       pendingSubmissions: [],
       classrooms: [],
       users: [],
-      charts: {},
-      formPhotoPayload: null
+      selectedStudentId: "",
+      reportStudentId: "",
+      editingStudent: null,
+      tempLinkData: null,
+      tempLinkToken: ""
     };
 
-    const PP9_ITEMS = [
-      { key: "p9_1", label: "๙.๑ เรื่องครอบครัว", tickText: "มีปัญหาเรื่องครอบครัว" },
-      { key: "p9_2", label: "๙.๒ เรื่องการเรียน", tickText: "มีปัญหาเรื่องการเรียน" },
-      { key: "p9_3", label: "๙.๓ เรื่องสุขภาพ", tickText: "มีปัญหาเรื่องสุขภาพ" },
-      { key: "p9_4", label: "๙.๔ เรื่องเศรษฐกิจ", tickText: "มีปัญหาเรื่องเศรษฐกิจ" },
-      { key: "p9_5", label: "๙.๕ เรื่องการคบเพื่อน", tickText: "มีปัญหาเรื่องการคบเพื่อน" },
-      { key: "p9_6", label: "๙.๖ เรื่องการวางตัวในสังคม", tickText: "มีปัญหาเรื่องการวางตัวในสังคม" },
-      { key: "p9_7", label: "๙.๗ เรื่องการใช้เวลาว่าง", tickText: "มีปัญหาเรื่องการใช้เวลาว่าง" },
-      { key: "p9_8", label: "๙.๘ เรื่องการเลือกอาชีพ", tickText: "มีปัญหาเรื่องการเลือกอาชีพ" },
-      { key: "p9_9", label: "๙.๙ เรื่องการเลือกศึกษาต่อ", tickText: "มีปัญหาเรื่องการเลือกศึกษาต่อ" },
-      { key: "p9_10", label: "๙.๑๐ เรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน", tickText: "มีปัญหาเรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน" }
-    ];
-
-    let confirmResolver = null;
-    let pendingCompressedPhoto = null;
-
     // =======================================================================
-    // API CLIENT
+    // 2. PP8 SECTION 3 - 9 DEFINITION (DROPDOWNS VS BLANK FREE-TEXT)
     // =======================================================================
-    async function callApi(action, payload = {}, showLoader = true, loaderText = "กำลังประมวลผล...") {
-      if (showLoader) showLoading(loaderText);
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
-      try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action, token: AppState.token, payload }),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        const json = await res.json();
-        if (!json.success && json.code === "UNAUTHORIZED") {
-          handleUnauthorized();
-          throw new Error(json.message);
+    const PP8_SEC3_TO_9_CONFIG = {
+      sec3Dropdowns: [
+        {
+          name: "expense_opinion",
+          label: "ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า",
+          options: ["มากเกินไป", "พอดี", "ไม่พอใช้บางครั้ง", "น้อยเกินไป"]
         }
-        return json;
-      } catch (err) {
-        clearTimeout(timeoutId);
-        const msg = err.name === "AbortError" ? "การเชื่อมต่อใช้เวลานานเกินกำหนด" : (err.message || "เกิดข้อผิดพลาดในการเชื่อมต่อ");
-        return { success: false, message: msg };
-      } finally {
-        if (showLoader) hideLoading();
-      }
-    }
+      ],
+      sec3Blanks: [
+        { name: "daily_allowance", label: "เงินใช้จ่ายในการมาโรงเรียนประมาณวันละ (บาท)" },
+        { name: "part_time_job", label: "งานพิเศษที่ทำคือ" },
+        { name: "part_time_income", label: "รายได้เฉลี่ยวันละ (บาท)" }
+      ],
 
-    function handleUnauthorized() {
-      sessionStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem("SID_USER_META");
-      AppState.token = "";
-      AppState.user = null;
-      showView("login");
-    }
-
-    // =======================================================================
-    // INIT & ROUTING
-    // =======================================================================
-    window.addEventListener("DOMContentLoaded", async () => {
-      const params = new URLSearchParams(window.location.search);
-      const linkToken = params.get("link");
-
-      const brandRes = await callApi("getPublicBranding", {}, false);
-      if (brandRes.success && brandRes.data) {
-        AppState.settings = brandRes.data;
-        applyBrandingToUI();
-      }
-
-      if (linkToken) {
-        await initStudentTempLink(linkToken);
-        return;
-      }
-
-      if (AppState.token) {
-        const boot = await callApi("getBootstrapData", {}, true, "กำลังโหลดข้อมูลระบบ...");
-        if (boot.success) {
-          hydrateBootstrap(boot.data);
-          const savedMeta = sessionStorage.getItem("SID_USER_META");
-          if (savedMeta) {
-            AppState.user = JSON.parse(savedMeta);
-            enterMainApp();
-            return;
-          }
-        }
-      }
-      showView("login");
-    });
-
-    function showView(viewName) {
-      document.getElementById("loginView").classList.toggle("hidden", viewName !== "login");
-      document.getElementById("appShell").classList.toggle("hidden", viewName !== "app");
-      document.getElementById("studentLinkView").classList.toggle("hidden", viewName !== "studentLink");
-    }
-
-    function applyBrandingToUI() {
-      const s = AppState.settings || {};
-      const schoolName = s.school_name || "โรงเรียนตัวอย่างวิทยาคม";
-      const line2 = s.school_header_line2 || "";
-      const logoUrl = s.school_logo_data_url || "";
-      const year = s.academic_year || "2569";
-      const sem = s.semester || "";
-
-      document.getElementById("loginSchoolName").textContent = schoolName;
-      document.getElementById("loginHeaderLine2").textContent = line2;
-      document.getElementById("sidebarSchoolTitle").textContent = schoolName;
-      document.getElementById("badgeYearTerm").textContent = "ปีการศึกษา " + year + (sem ? " ภาคเรียนที่ " + sem : "");
-
-      ["loginLogoImg", "sidebarLogo", "linkSchoolLogo"].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (logoUrl) {
-          el.src = logoUrl;
-          el.classList.remove("hidden");
-        } else {
-          el.classList.add("hidden");
-        }
-      });
-      document.getElementById("loginDefault3D")?.classList.toggle("hidden", !!logoUrl);
-      document.getElementById("sidebarDefaultIcon")?.classList.toggle("hidden", !!logoUrl);
-    }
-
-    // =======================================================================
-    // AUTH
-    // =======================================================================
-    async function doLogin(e) {
-      e.preventDefault();
-      const username = document.getElementById("loginUsername").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginErrorMsg");
-      errEl.textContent = "";
-
-      const res = await callApi("login", { username, password }, true, "กำลังตรวจสอบสิทธิ์...");
-      if (!res.success) {
-        errEl.textContent = res.message;
-        showToast(res.message, "error");
-        return;
-      }
-
-      AppState.token = res.token;
-      AppState.user = res.user;
-      sessionStorage.setItem(SESSION_KEY, res.token);
-      sessionStorage.setItem("SID_USER_META", JSON.stringify(res.user));
-      document.getElementById("loginPassword").value = "";
-
-      await refreshAllData();
-      enterMainApp();
-      showToast("ยินดีต้อนรับ " + res.user.fullName, "success");
-    }
-
-    async function doLogout() {
-      await callApi("logout", {}, true, "กำลังออกจากระบบ...");
-      sessionStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem("SID_USER_META");
-      AppState.token = "";
-      AppState.user = null;
-      showView("login");
-      showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
-    }
-
-    async function refreshAllData() {
-      const boot = await callApi("getBootstrapData", {}, true, "กำลังอัปเดตข้อมูล...");
-      if (boot.success) {
-        hydrateBootstrap(boot.data);
-        renderCurrentMenu();
-      } else {
-        showToast(boot.message, "error");
-      }
-    }
-
-    function hydrateBootstrap(data) {
-      AppState.settings = data.settings || {};
-      AppState.students = data.students || [];
-      AppState.followUps = data.followUps || [];
-      AppState.photos = data.photos || [];
-      AppState.pendingSubmissions = data.pendingSubmissions || [];
-      AppState.classrooms = data.classrooms || [];
-      AppState.users = data.users || [];
-      applyBrandingToUI();
-    }
-
-    function enterMainApp() {
-      showView("app");
-      const u = AppState.user;
-      const roleThai = u.role === "ADMIN" ? "ผู้ดูแลระบบ (Admin)" : (u.role === "EXECUTIVE" ? "ผู้บริหาร" : "ครู / ครูประจำชั้น");
-      document.getElementById("currentUserName").textContent = u.fullName;
-      document.getElementById("currentUserRoleBadge").textContent = roleThai;
-      buildSidebarMenu();
-      navigateTo(AppState.activeMenu || "dashboard");
-    }
-
-    // =======================================================================
-    // SIDEBAR MENUS
-    // =======================================================================
-    function buildSidebarMenu() {
-      const role = AppState.user.role;
-      const menus = [
-        { id: "dashboard", label: "Dashboard", icon: "📊", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "students", label: "ข้อมูลนักเรียน", icon: "🎓", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "recordHelp", label: "บันทึกการช่วยเหลือ", icon: "📝", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "planHelp", label: "แผนการช่วยเหลือ", icon: "🗓️", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "resultHelp", label: "ผลการช่วยเหลือ", icon: "🏅", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "photos", label: "คลังรูปภาพ", icon: "🖼️", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "reports", label: "รายงาน", icon: "🖨️", roles: ["ADMIN", "EXECUTIVE", "TEACHER"] },
-        { id: "users", label: "จัดการผู้ใช้งาน", icon: "👥", roles: ["ADMIN"] },
-        { id: "settings", label: "ตั้งค่าระบบ", icon: "⚙️", roles: ["ADMIN"] }
-      ];
-
-      const container = document.getElementById("sidebarMenu");
-      container.innerHTML = menus
-        .filter(m => m.roles.includes(role))
-        .map(m => `
-          <button id="nav_${m.id}" onclick="navigateTo('${m.id}')"
-            class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-blue-900/70 hover:text-white transition text-left">
-            <span class="text-base shrink-0">${m.icon}</span>
-            <span class="sidebar-label truncate">${m.label}</span>
-          </button>
-        `).join("");
-    }
-
-    function navigateTo(menuId) {
-      AppState.activeMenu = menuId;
-      document.querySelectorAll(".nav-item").forEach(btn => {
-        const active = btn.id === "nav_" + menuId;
-        btn.classList.toggle("bg-blue-700", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("shadow-md", active);
-      });
-      toggleMobileSidebar(false);
-      renderCurrentMenu();
-    }
-
-    function toggleDesktopCollapse() {
-      const sb = document.getElementById("sidebar");
-      const isCollapsed = sb.classList.toggle("w-20");
-      sb.classList.toggle("w-64", !isCollapsed);
-      sb.querySelectorAll(".sidebar-label").forEach(el => el.classList.toggle("hidden", isCollapsed));
-    }
-
-    function toggleMobileSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("-translate-x-full", !open);
-      document.getElementById("mobileBackdrop").classList.toggle("hidden", !open);
-    }
-
-    function renderCurrentMenu() {
-      const main = document.getElementById("mainContent");
-      const titleEl = document.getElementById("pageTitle");
-      const subEl = document.getElementById("pageSubtitle");
-
-      Object.values(AppState.charts).forEach(ch => { try { ch.destroy(); } catch (e) {} });
-      AppState.charts = {};
-
-      switch (AppState.activeMenu) {
-        case "dashboard":
-          titleEl.textContent = "Dashboard — ภาพรวมข้อมูลนักเรียน";
-          subEl.textContent = "ข้อมูลจริงและแผนภูมิร้อยละตามสิทธิ์ผู้ใช้งาน";
-          renderDashboard(main);
-          break;
-        case "students":
-          titleEl.textContent = "ระบบจัดการข้อมูลนักเรียน (ปพ.๘)";
-          subEl.textContent = "กรอก/แก้ไขข้อมูล แทรกรูปภาพนักเรียน นำเข้า ส่งออก และสร้างลิงก์กรอกข้อมูล";
-          renderStudentsPage(main);
-          break;
-        case "recordHelp":
-          titleEl.textContent = "บันทึกการช่วยเหลือ";
-          subEl.textContent = "บันทึกข้อมูลการช่วยเหลือและส่งต่อไปยังเมนู แผนการช่วยเหลือ";
-          renderRecordHelpPage(main);
-          break;
-        case "planHelp":
-          titleEl.textContent = "แผนการช่วยเหลือ";
-          subEl.textContent = "รายชื่อนักเรียนที่อยู่ระหว่างดำเนินการช่วยเหลือ กดดูรายละเอียดและปรับสถานะ";
-          renderPlanHelpPage(main);
-          break;
-        case "resultHelp":
-          titleEl.textContent = "ผลการช่วยเหลือ";
-          subEl.textContent = "ข้อมูลนักเรียนที่ได้รับการช่วยเหลือเรียบร้อยแล้ว พร้อมรายงานเสนอผู้บริหารและลงนาม";
-          renderResultHelpPage(main);
-          break;
-        case "photos":
-          titleEl.textContent = "คลังรูปภาพนักเรียน";
-          subEl.textContent = "ถ่ายภาพ/อัปโหลด บีบอัดภาพ ค้นหาตามชื่อ เลขที่ หรือห้อง";
-          renderPhotosPage(main);
-          break;
-        case "reports":
-          titleEl.textContent = "ระบบรายงาน ปพ.๘ และพิมพ์ขนาด A4";
-          subEl.textContent = "โครงสร้างฟอร์มตามต้นฉบับ ปพ.๘ ใช้โลโก้และชื่อโรงเรียนจากการตั้งค่า พร้อมกรอบรูปนักเรียน";
-          renderReportsPage(main);
-          break;
-        case "users":
-          titleEl.textContent = "จัดการผู้ใช้งานและสิทธิ์";
-          subEl.textContent = "เพิ่ม แก้ไข ลบ และเลื่อนเปิด/ระงับบัญชีผู้ใช้งานทุกระดับ";
-          renderUsersPage(main);
-          break;
-        case "settings":
-          titleEl.textContent = "ตั้งค่าระบบและหัวกระดาษ";
-          subEl.textContent = "กำหนดชื่อโรงเรียน โลโก้โรงเรียน ข้อความหัวกระดาษ ปีการศึกษา และสำรองข้อมูล";
-          renderSettingsPage(main);
-          break;
-      }
-    }
-
-    // =======================================================================
-    // 1. DASHBOARD
-    // =======================================================================
-    function renderDashboard(container) {
-      const students = AppState.students;
-      const total = students.length;
-      const complete = students.filter(s => s.completeness_status === "ครบแล้ว").length;
-      const incomplete = students.filter(s => s.completeness_status === "ยังไม่ครบ").length;
-      const notStarted = students.filter(s => !s.completeness_status || s.completeness_status === "ยังไม่กรอก").length;
-      const atRisk = students.filter(s => s.risk_level === "เสี่ยง").length;
-      const pct = n => total > 0 ? ((n / total) * 100).toFixed(1) : "0.0";
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          ${statCard("นักเรียนทั้งหมด", total, "100%", "blue", "🎓")}
-          ${statCard("กรอกข้อมูลครบแล้ว", complete, pct(complete) + "%", "emerald", "✅")}
-          ${statCard("กรอกข้อมูลยังไม่ครบ", incomplete, pct(incomplete) + "%", "amber", "⏳")}
-          ${statCard("ยังไม่กรอกข้อมูล", notStarted, pct(notStarted) + "%", "rose", "📋")}
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-slate-800 mb-1">สัดส่วนความครบถ้วนของข้อมูล ปพ.๘ (%)</h3>
-            <p class="text-xs text-slate-500 mb-4">คำนวณจากข้อมูลจริงในฐานข้อมูล</p>
-            <div class="h-64"><canvas id="chartCompleteness"></canvas></div>
-          </div>
-          <div class="glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-slate-800 mb-1">สัดส่วนระดับความเสี่ยงของนักเรียน (%)</h3>
-            <p class="text-xs text-slate-500 mb-4">กลุ่มเสี่ยง ${atRisk} คน (${pct(atRisk)}%) / ไม่เสี่ยง ${total - atRisk} คน</p>
-            <div class="h-64"><canvas id="chartRisk"></canvas></div>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <h3 class="font-bold text-slate-800">ค้นหาและกรองสถานะนักเรียนอย่างรวดเร็ว</h3>
-            <div class="flex flex-wrap gap-2">
-              <input id="dashSearch" oninput="filterDashTable()" type="text" placeholder="ค้นหาชื่อ หรือ รหัสนักเรียน..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
-              <select id="dashGradeFilter" onchange="filterDashTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm">
-                <option value="">ทุกระดับชั้น</option>
-                ${uniqueValues(students, "grade_level").map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("")}
-              </select>
-              <select id="dashStatusFilter" onchange="filterDashTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm">
-                <option value="">ทุกสถานะ</option>
-                <option value="ครบแล้ว">ครบแล้ว</option>
-                <option value="ยังไม่ครบ">ยังไม่ครบ</option>
-                <option value="ยังไม่กรอก">ยังไม่กรอก</option>
-              </select>
-            </div>
-          </div>
-          <div id="dashTableWrap" class="overflow-x-auto"></div>
-        </div>
-      `;
-
-      AppState.charts.comp = new Chart(document.getElementById("chartCompleteness"), {
-        type: "doughnut",
-        data: {
-          labels: ["ครบแล้ว (%)", "ยังไม่ครบ (%)", "ยังไม่กรอก (%)"],
-          datasets: [{ data: [Number(pct(complete)), Number(pct(incomplete)), Number(pct(notStarted))], backgroundColor: ["#10b981", "#f59e0b", "#f43f5e"] }]
+      sec4Dropdowns: [
+        {
+          name: "school_feeling",
+          label: "โรงเรียนของข้าพเจ้า",
+          options: ["น่าเรียนมาก", "น่าเรียนพอควร", "ไม่น่าเรียนเลย"]
         },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      AppState.charts.risk = new Chart(document.getElementById("chartRisk"), {
-        type: "bar",
-        data: {
-          labels: ["เสี่ยง (%)", "ไม่เสี่ยง (%)"],
-          datasets: [{ label: "ร้อยละของนักเรียน", data: [Number(pct(atRisk)), Number(pct(total - atRisk))], backgroundColor: ["#ef4444", "#3b82f6"], borderRadius: 8 }]
+        {
+          name: "school_warmth",
+          label: "บรรยากาศในโรงเรียน (แถวที่ 1)",
+          options: ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
-      });
+        {
+          name: "school_unity",
+          label: "บรรยากาศในโรงเรียน (แถวที่ 2)",
+          options: ["สามัคคีกัน", "ต่างคนต่างอยู่", "แยกกันหลายหมู่"]
+        },
+        {
+          name: "home_warmth",
+          label: "บรรยากาศของบ้านข้าพเจ้า (แถวที่ 1)",
+          options: ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"]
+        },
+        {
+          name: "home_atmosphere",
+          label: "บรรยากาศของบ้านข้าพเจ้า (แถวที่ 2)",
+          options: ["สามัคคีกัน", "ต่างคนต่างอยู่", "ไม่ลงรอยกันทั้งบ้าน", "เงียบเหงาน่าเบื่อ"]
+        }
+      ],
+      sec4Blanks: [
+        { name: "family_imp_1", label: "สิ่งที่ข้าพเจ้าอยากให้ครอบครัวของข้าพเจ้าปรับปรุง คือ ๑." },
+        { name: "family_imp_2", label: "สิ่งที่ข้าพเจ้าอยากให้ครอบครัวของข้าพเจ้าปรับปรุง คือ ๒." }
+      ],
 
-      filterDashTable();
+      sec5Dropdowns: [
+        {
+          name: "study_prob_1",
+          label: "ปัจจุบันข้าพเจ้า (แถวที่ 1)",
+          options: ["เรียนไม่เข้าใจ", "เบื่อเรียนบางวิชา", "เรียนไม่ทันเพื่อน"]
+        },
+        {
+          name: "study_prob_2",
+          label: "ปัจจุบันข้าพเจ้า (แถวที่ 2)",
+          options: ["อยากเลิกเรียน", "ต้องการให้เพื่อนช่วย", "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้"]
+        }
+      ],
+      sec5Blanks: [
+        { name: "learning_issue_cause", label: "สาเหตุของปัญหาทางการเรียน เพราะ" },
+        { name: "gpa_m1", label: "ผลการเรียนเฉลี่ย ม.๑" },
+        { name: "gpa_m2", label: "ผลการเรียนเฉลี่ย ม.๒" },
+        { name: "gpa_m3", label: "ผลการเรียนเฉลี่ย ม.๓" },
+        { name: "gpa_m4_1", label: "ผลการเรียนเฉลี่ย ม.๔ ภาคเรียนที่ ๑" },
+        { name: "gpa_m4_2", label: "ผลการเรียนเฉลี่ย ม.๔ ภาคเรียนที่ ๒" },
+        { name: "gpa_m5_1", label: "ผลการเรียนเฉลี่ย ม.๕ ภาคเรียนที่ ๑" },
+        { name: "gpa_m5_2", label: "ผลการเรียนเฉลี่ย ม.๕ ภาคเรียนที่ ๒" },
+        { name: "gpa_m6_1", label: "ผลการเรียนเฉลี่ย ม.๖ ภาคเรียนที่ ๑" },
+        { name: "gpa_m6_2", label: "ผลการเรียนเฉลี่ย ม.๖ ภาคเรียนที่ ๒" }
+      ],
+
+      sec6Dropdowns: [
+        {
+          name: "group_role",
+          label: "เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น",
+          options: ["ผู้นำ", "ผู้ตาม", "ผู้นำบางโอกาสผู้ตามบางโอกาส"]
+        },
+        {
+          name: "peer_adaptation",
+          label: "ข้าพเจ้าเข้ากับเพื่อนได้",
+          options: ["ง่าย", "ค่อนข้างง่าย", "ยาก"]
+        },
+        {
+          name: "adult_obedience",
+          label: "เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ",
+          options: ["ทำด้วยความกระตือรือร้น", "ทำเพราะเลี่ยงไม่ได้", "พยายามหลีกเลี่ยง"]
+        },
+        {
+          name: "group_work",
+          label: "เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ",
+          options: ["ทำงานมากกว่าเพื่อน", "ทำงานเท่ากับเพื่อน", "ทำงานน้อยกว่าเพื่อน"]
+        }
+      ],
+      sec6Blanks: [
+        { name: "close_friend", label: "ข้าพเจ้ามีเพื่อนสนิท คือ" },
+        { name: "close_friend_class", label: "ชั้น" }
+      ],
+
+      sec7Dropdowns: [
+        {
+          name: "world_view",
+          label: "ข้าพเจ้ารู้สึกว่าโลกนี้",
+          options: ["น่าอยู่", "ไม่น่าอยู่"]
+        },
+        {
+          name: "self_worth",
+          label: "ข้าพเจ้ารู้สึกว่าตัวเอง",
+          options: ["มีค่า", "ไม่มีค่า"]
+        }
+      ],
+      sec7Blanks: [
+        { name: "good_person_trait", label: "ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ" },
+        { name: "good_society_trait", label: "ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ" }
+      ],
+
+      sec8Blanks: [
+        { name: "dream_career", label: "ข้าพเจ้าอยากประกอบอาชีพ" },
+        { name: "dream_career_reason", label: "เพราะ" }
+      ],
+
+      sec9Items: [
+        { key: "p9_1", label: "๙.๑ เรื่องครอบครัว", problemOption: "มีปัญหาเรื่องครอบครัว" },
+        { key: "p9_2", label: "๙.๒ เรื่องการเรียน", problemOption: "มีปัญหาเรื่องการเรียน" },
+        { key: "p9_3", label: "๙.๓ เรื่องสุขภาพ", problemOption: "มีปัญหาเรื่องสุขภาพ" },
+        { key: "p9_4", label: "๙.๔ เรื่องเศรษฐกิจ", problemOption: "มีปัญหาเรื่องเศรษฐกิจ" },
+        { key: "p9_5", label: "๙.๕ เรื่องการคบเพื่อน", problemOption: "มีปัญหาเรื่องการคบเพื่อน" },
+        { key: "p9_6", label: "๙.๖ เรื่องการวางตัวในสังคม", problemOption: "มีปัญหาเรื่องการวางตัวในสังคม" },
+        { key: "p9_7", label: "๙.๗ เรื่องการใช้เวลาว่าง", problemOption: "มีปัญหาเรื่องการใช้เวลาว่าง" },
+        { key: "p9_8", label: "๙.๘ เรื่องการเลือกอาชีพ", problemOption: "มีปัญหาเรื่องการเลือกอาชีพ" },
+        { key: "p9_9", label: "๙.๙ เรื่องการเลือกศึกษาต่อ", problemOption: "มีปัญหาเรื่องการเลือกศึกษาต่อ" },
+        { key: "p9_10", label: "๙.๑๐ เรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน", problemOption: "มีปัญหาเรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน" }
+      ],
+      sec9CounselorOptions: ["บิดา", "มารดา", "ครูแนะแนว", "ครูที่ปรึกษา", "เพื่อน", "อื่น ๆ"]
+    };
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    function statCard(title, value, sub, color, icon) {
-      const colors = { blue: "text-blue-700 bg-blue-50", emerald: "text-emerald-700 bg-emerald-50", amber: "text-amber-700 bg-amber-50", rose: "text-rose-700 bg-rose-50" };
-      return `
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">${title}</p>
-            <p class="text-2xl font-bold text-slate-800 mt-1">${value}</p>
-            <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${colors[color]}">${sub}</span>
-          </div>
-          <div class="icon-3d w-12 h-12 text-xl">${icon}</div>
-        </div>
-      `;
-    }
-
-    function filterDashTable() {
-      const q = (document.getElementById("dashSearch")?.value || "").toLowerCase();
-      const g = document.getElementById("dashGradeFilter")?.value || "";
-      const st = document.getElementById("dashStatusFilter")?.value || "";
-      const rows = AppState.students.filter(s => {
-        const matchQ = !q || String(s.student_code || "").toLowerCase().includes(q) || String(s.first_name || "").toLowerCase().includes(q) || String(s.last_name || "").toLowerCase().includes(q);
-        const matchG = !g || s.grade_level === g;
-        const matchS = !st || (s.completeness_status || "ยังไม่กรอก") === st;
-        return matchQ && matchG && matchS;
-      });
-      const wrap = document.getElementById("dashTableWrap");
-      if (!rows.length) {
-        wrap.innerHTML = `<p class="text-center text-slate-400 py-8 text-sm">ไม่พบข้อมูลนักเรียน</p>`;
-        return;
+    function parseSec3To9Values(student = {}) {
+      let extra = {};
+      if (student.gpa_history_json) {
+        try {
+          const parsed = typeof student.gpa_history_json === "string"
+            ? JSON.parse(student.gpa_history_json)
+            : student.gpa_history_json;
+          if (parsed && typeof parsed === "object") extra = parsed;
+        } catch (err) {}
       }
-      wrap.innerHTML = `
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 border-b text-slate-600">
-              <th class="py-2.5 px-3">รหัส</th>
-              <th class="py-2.5 px-3">ชื่อ-นามสกุล</th>
-              <th class="py-2.5 px-3">ชั้น/ห้อง</th>
-              <th class="py-2.5 px-3">โทรศัพท์</th>
-              <th class="py-2.5 px-3">สถานะข้อมูล</th>
-              <th class="py-2.5 px-3">ความเสี่ยง</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            ${rows.slice(0, 30).map(s => `
-              <tr class="hover:bg-slate-50">
-                <td class="py-2.5 px-3 font-medium">${esc(s.student_code)}</td>
-                <td class="py-2.5 px-3">${esc(s.prefix || "")}${esc(s.first_name)} ${esc(s.last_name)}</td>
-                <td class="py-2.5 px-3">${esc(s.grade_level)}/${esc(s.room)}</td>
-                <td class="py-2.5 px-3">${phoneBadge(s.phone)}</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${esc(s.completeness_status || "ยังไม่กรอก")}</span></td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${s.risk_level === "เสี่ยง" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${esc(s.risk_level || "ไม่เสี่ยง")}</span></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
 
-    // =======================================================================
-    // 2. STUDENT MANAGEMENT & PP8 FORM BUILDER
-    // =======================================================================
-    function renderStudentsPage(container) {
-      const canEdit = AppState.user.role !== "EXECUTIVE";
-      container.innerHTML = `
-        ${AppState.pendingSubmissions.length && canEdit ? `
-          <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-500 bg-amber-50/40">
-            <h4 class="font-bold text-amber-900 text-sm mb-2">รายการที่นักเรียนกรอกผ่านลิงก์ รอตรวจสอบ/อนุมัติ (${AppState.pendingSubmissions.length})</h4>
-            <div class="space-y-2">
-              ${AppState.pendingSubmissions.map(sub => {
-                let obj = {};
-                try { obj = JSON.parse(sub.raw_json || "{}"); } catch(e){}
-                return `
-                  <div class="flex items-center justify-between bg-white p-3 rounded-xl border text-xs">
-                    <span><b>${esc(obj.first_name || "")} ${esc(obj.last_name || "")}</b> (รหัส ${esc(obj.student_code || "-")}) — ชั้น ${esc(obj.grade_level || "")}/${esc(obj.room || "")}</span>
-                    <button onclick="approveSubmission('${esc(sub.record_id)}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">อนุมัติเข้าทะเบียน</button>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        ` : ""}
-
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex flex-wrap gap-2">
-              <input id="stuSearch" oninput="renderStudentRows()" type="text" placeholder="ค้นหาชื่อ หรือ รหัส..." class="px-3 py-2 rounded-xl border text-sm" />
-              <select id="stuGradeFilter" onchange="renderStudentRows()" class="px-3 py-2 rounded-xl border text-sm">
-                <option value="">ทุกระดับชั้น</option>
-                ${uniqueValues(AppState.students, "grade_level").map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("")}
-              </select>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${canEdit ? `
-                <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">+ เพิ่มนักเรียน</button>
-                <button onclick="createTempLinkPrompt()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">🔗 สร้างลิงก์กรอก (48 ชม.)</button>
-                <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
-                  📥 นำเข้า CSV/Excel
-                  <input type="file" accept=".csv,.xlsx,.xls" onchange="handleImportFile(event)" class="hidden" />
-                </label>
-              ` : ""}
-              <button onclick="exportStudentsExcel()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">📤 ส่งออก Excel</button>
-            </div>
-          </div>
-          <div id="studentListContainer"></div>
-        </div>
-      `;
-      renderStudentRows();
-    }
-
-    function renderStudentRows() {
-      const q = (document.getElementById("stuSearch")?.value || "").toLowerCase();
-      const g = document.getElementById("stuGradeFilter")?.value || "";
-      const canEdit = AppState.user.role !== "EXECUTIVE";
-      const list = AppState.students.filter(s => {
-        const okQ = !q || String(s.student_code || "").toLowerCase().includes(q) || String(s.first_name || "").toLowerCase().includes(q) || String(s.last_name || "").toLowerCase().includes(q);
-        const okG = !g || s.grade_level === g;
-        return okQ && okG;
-      });
-      const wrap = document.getElementById("studentListContainer");
-      if (!list.length) {
-        wrap.innerHTML = `<p class="text-center text-slate-400 py-10 text-sm">ยังไม่มีข้อมูลนักเรียนในระบบ</p>`;
-        return;
+      let pp9 = {};
+      if (student.current_problems) {
+        try {
+          const parsed9 = typeof student.current_problems === "string"
+            ? JSON.parse(student.current_problems)
+            : student.current_problems;
+          if (parsed9 && typeof parsed9 === "object") pp9 = parsed9;
+        } catch (err) {}
       }
-      wrap.innerHTML = `
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600">
-                <th class="py-2.5 px-3">เลขที่</th>
-                <th class="py-2.5 px-3">รหัสนักเรียน</th>
-                <th class="py-2.5 px-3">ชื่อ-นามสกุล</th>
-                <th class="py-2.5 px-3">ชั้น/ห้อง</th>
-                <th class="py-2.5 px-3">โทรศัพท์</th>
-                <th class="py-2.5 px-3">สถานะ</th>
-                <th class="py-2.5 px-3 text-right">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y">
-              ${list.map(s => `
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-3">${esc(s.number_in_class || "-")}</td>
-                  <td class="py-2.5 px-3 font-medium">${esc(s.student_code)}</td>
-                  <td class="py-2.5 px-3">${esc(s.prefix || "")}${esc(s.first_name)} ${esc(s.last_name)}</td>
-                  <td class="py-2.5 px-3">${esc(s.grade_level)}/${esc(s.room)}</td>
-                  <td class="py-2.5 px-3">${phoneBadge(s.phone)}</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${esc(s.completeness_status || "ยังไม่กรอก")}</span></td>
-                  <td class="py-2.5 px-3 text-right space-x-1">
-                    <button onclick="openStudentModal('${esc(s.student_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium hover:bg-blue-100">${canEdit ? "แก้ไข" : "ดูข้อมูล"}</button>
-                    ${canEdit ? `<button onclick="confirmDeleteStudent('${esc(s.student_id)}', '${esc(s.first_name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100">ลบ</button>` : ""}
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="grid grid-cols-1 gap-3 md:hidden">
-          ${list.map(s => `
-            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
-              <div class="flex justify-between items-start">
-                <div>
-                  <div class="font-bold text-slate-800">${esc(s.prefix || "")}${esc(s.first_name)} ${esc(s.last_name)}</div>
-                  <div class="text-xs text-slate-500">รหัส ${esc(s.student_code)} • ชั้น ${esc(s.grade_level)}/${esc(s.room)}</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${esc(s.completeness_status || "ยังไม่กรอก")}</span>
-              </div>
-              <div>${phoneBadge(s.phone)}</div>
-              <div class="flex justify-end gap-2 pt-2 border-t">
-                <button onclick="openStudentModal('${esc(s.student_id)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs">${canEdit ? "แก้ไข" : "ดูข้อมูล"}</button>
-                ${canEdit ? `<button onclick="confirmDeleteStudent('${esc(s.student_id)}', '${esc(s.first_name)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs">ลบ</button>` : ""}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `;
+
+      const values = {
+        expense_opinion: student.expense_opinion || "",
+        daily_allowance: student.daily_allowance || "",
+        part_time_job: student.part_time_job || "",
+        part_time_income: student.part_time_income || "",
+
+        school_feeling: student.school_feeling || "",
+        school_warmth: student.school_warmth || "",
+        school_unity: student.school_unity || "",
+        home_warmth: student.home_warmth || "",
+        home_atmosphere: student.home_atmosphere || "",
+        family_imp_1: extra.family_imp_1 || student.family_improvement || "",
+        family_imp_2: extra.family_imp_2 || "",
+
+        study_prob_1: extra.study_prob_1 || "",
+        study_prob_2: extra.study_prob_2 || "",
+        learning_issue_cause: student.learning_issue_cause || "",
+        gpa_m1: extra.gpa_m1 || "",
+        gpa_m2: extra.gpa_m2 || "",
+        gpa_m3: extra.gpa_m3 || "",
+        gpa_m4_1: extra.gpa_m4_1 || "",
+        gpa_m4_2: extra.gpa_m4_2 || "",
+        gpa_m5_1: extra.gpa_m5_1 || "",
+        gpa_m5_2: extra.gpa_m5_2 || "",
+        gpa_m6_1: extra.gpa_m6_1 || "",
+        gpa_m6_2: extra.gpa_m6_2 || "",
+
+        close_friend: student.close_friend || "",
+        close_friend_class: extra.close_friend_class || "",
+        group_role: student.group_role || "",
+        peer_adaptation: student.peer_adaptation || "",
+        adult_obedience: student.adult_obedience || "",
+        group_work: student.group_work || "",
+
+        world_view: student.world_view || "",
+        self_worth: student.self_worth || "",
+        good_person_trait: student.good_person_trait || "",
+        good_society_trait: student.good_society_trait || "",
+
+        dream_career: student.dream_career || "",
+        dream_career_reason: student.dream_career_reason || "",
+
+        pp9: {},
+        counselor_needed: student.counselor_needed || "",
+        counselor_other: student.counselor_other || "",
+        sign_name: student.sign_name || "",
+        sign_date: student.sign_date || ""
+      };
+
+      PP8_SEC3_TO_9_CONFIG.sec9Items.forEach(item => {
+        values.pp9[item.key] = pp9[item.key] === item.problemOption ? item.problemOption : "ไม่มี";
+      });
+
+      return values;
     }
 
-    function parseJsonSafe(val) {
-      if (!val) return null;
-      if (typeof val === "object") return val;
-      try {
-        const t = String(val).trim();
-        if (t.startsWith("{") || t.startsWith("[")) return JSON.parse(t);
-      } catch (e) {}
-      return null;
-    }
-
-    function toggleCounselorOther(selectEl) {
-      const wrap = selectEl.closest("[data-counselor-wrap]");
-      if (!wrap) return;
-      const box = wrap.querySelector("[data-counselor-other-box]");
-      const input = wrap.querySelector("input[name='counselor_other']");
+    function onCounselorDropdownChange(selectEl) {
+      const block = selectEl.closest("[data-sec9-counselor-block]");
+      if (!block) return;
+      const specifyWrap = block.querySelector("[data-counselor-specify-wrap]");
+      const specifyInput = block.querySelector("input[name='counselor_other']");
       const isOther = selectEl.value === "อื่น ๆ";
-      if (box) box.classList.toggle("hidden", !isOther);
-      if (input) {
-        input.required = isOther;
-        if (!isOther) input.value = "";
+      if (specifyWrap) specifyWrap.classList.toggle("hidden", !isOther);
+      if (specifyInput) {
+        specifyInput.required = isOther;
+        if (!isOther) specifyInput.value = "";
       }
     }
 
-    function buildPp8FieldsHtml(s = {}, includePhotoBox = true) {
-      const extraData = parseJsonSafe(s.gpa_history_json) || {};
-      const pp9State = parseJsonSafe(s.current_problems) || {};
+    function renderSec3To9FormHtml(student = {}) {
+      const v = parseSec3To9Values(student);
 
-      const dropdown = (label, name, options, currentVal) => `
+      const renderSelect = (label, name, options, selectedVal) => `
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
-          <select name="${name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <label class="block text-xs font-medium text-slate-700 mb-1">${esc(label)}</label>
+          <select name="${esc(name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
             <option value="">-- เลือก --</option>
-            ${options.map(o => `<option value="${esc(o)}" ${currentVal === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
+            ${options.map(opt => `<option value="${esc(opt)}" ${selectedVal === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
           </select>
         </div>
       `;
 
-      const textInput = (label, name, currentVal = "", placeholder = "") => `
+      const renderBlank = (label, name, val) => `
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
-          <input type="text" name="${name}" value="${esc(currentVal || "")}" placeholder="${esc(placeholder)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          <label class="block text-xs font-medium text-slate-700 mb-1">${esc(label)}</label>
+          <input type="text" name="${esc(name)}" value="${esc(val || "")}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
         </div>
       `;
 
-      const section = (title, bodyContent) => `
+      const card = (title, content) => `
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/40 space-y-3">
-          <h4 class="font-bold text-blue-900 text-sm border-b border-slate-200 pb-2">${title}</h4>
-          ${bodyContent}
+          <h4 class="font-bold text-blue-900 text-sm border-b border-slate-200 pb-2">${esc(title)}</h4>
+          ${content}
         </div>
       `;
 
-      const photoInsertBlock = includePhotoBox ? `
-        <div class="border border-blue-200 rounded-2xl p-4 bg-blue-50/40 flex flex-col sm:flex-row items-center gap-4">
-          <div class="w-28 h-36 rounded-xl border-2 border-dashed border-blue-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
-            <img id="formStudentPhotoPreview" src="" alt="รูปนักเรียน" class="w-full h-full object-cover hidden" />
-            <span id="formStudentPhotoPlaceholder" class="text-xs text-slate-400 text-center px-1">กรอบรูปนักเรียน<br/>ในรายงาน ปพ.๘</span>
-          </div>
-          <div class="flex-1 space-y-2 text-center sm:text-left">
-            <h4 class="font-bold text-blue-950 text-sm">แทรกรูปถ่ายนักเรียน (นำไปใส่ในกรอบรูปของเอกสารรายงาน ปพ.๘)</h4>
-            <p class="text-xs text-slate-600">เลือกรูปหรือถ่ายภาพจากกล้อง ระบบจะบีบอัดอัตโนมัติและนำไปแสดงในกรอบรูปหน้าเอกสารรายงาน</p>
-            <input type="file" accept="image/*" onchange="onStudentFormPhotoSelected(event)" class="text-xs" />
-          </div>
-        </div>
-      ` : "";
+      const sec3Html = card(
+        "๓. ด้านเกี่ยวกับเศรษฐกิจ",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec3Dropdowns.map(d => renderSelect(d.label, d.name, d.options, v[d.name])).join("")}
+          ${PP8_SEC3_TO_9_CONFIG.sec3Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec1And2 = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${textInput("เลขที่", "number_in_class", s.number_in_class)}
-          ${textInput("ชื่อครูที่ปรึกษา", "advisor_name", s.advisor_name)}
-          ${textInput("รหัสนักเรียน", "student_code", s.student_code)}
-          ${textInput("คำนำหน้า", "prefix", s.prefix)}
-          ${textInput("ชื่อ", "first_name", s.first_name)}
-          ${textInput("นามสกุล", "last_name", s.last_name)}
-          ${textInput("ชื่อเล่น", "nickname", s.nickname)}
-          ${textInput("ระดับชั้น (เช่น ม.1)", "grade_level", s.grade_level)}
-          ${textInput("ห้องเรียน", "room", s.room)}
-          ${textInput("เบอร์โทรศัพท์", "phone", s.phone)}
-          ${textInput("วัน เดือน ปี พ.ศ. เกิด", "birth_date", s.birth_date)}
-          ${textInput("สถานที่เกิด บ้านเลขที่", "birth_house_no", s.birth_house_no)}
-          ${textInput("หมู่ที่เกิด", "birth_moo", s.birth_moo)}
-          ${textInput("บ้านเกิด", "birth_village", s.birth_village)}
-          ${textInput("ตำบลเกิด", "birth_subdistrict", s.birth_subdistrict)}
-          ${textInput("อำเภอเกิด", "birth_district", s.birth_district)}
-          ${textInput("จังหวัดเกิด", "birth_province", s.birth_province)}
-          ${textInput("อาศัยอยู่กับ", "lives_with", s.lives_with)}
-          ${textInput("ระยะทางถึงโรงเรียน (กม.)", "distance_km", s.distance_km)}
-          ${dropdown("เดินทางมาโรงเรียนโดย", "commute_method", ["เดิน", "รถจักรยาน", "รถจักรยานยนต์", "รถรับส่ง", "อื่น ๆ"], s.commute_method)}
-          ${textInput("เดินทางอื่น ๆ (ระบุ)", "commute_other", s.commute_other)}
-          ${textInput("ความสามารถ (พิเศษ)", "special_talent", s.special_talent)}
-          ${textInput("งานอดิเรกของข้าพเจ้า", "hobby", s.hobby)}
-          ${textInput("หน้าที่รับผิดชอบภายในบ้าน", "home_duty", s.home_duty)}
-          ${textInput("ชื่อบิดา", "father_name", s.father_name)}
-          ${textInput("อายุบิดา (ปี)", "father_age", s.father_age)}
-          ${textInput("อาชีพบิดา", "father_job", s.father_job)}
-          ${textInput("ชื่อมารดา", "mother_name", s.mother_name)}
-          ${textInput("อายุมารดา (ปี)", "mother_age", s.mother_age)}
-          ${textInput("อาชีพมารดา", "mother_job", s.mother_job)}
-          ${textInput("ที่อยู่บิดา/มารดา", "parent_address", s.parent_address)}
-          ${textInput("โทรศัพท์ผู้ปกครอง", "parent_phone", s.parent_phone)}
-          ${textInput("เป็นบุตรคนที่", "child_order", s.child_order)}
-          ${textInput("พี่น้องร่วมสายโลหิต (คน)", "siblings_total", s.siblings_total)}
-          ${textInput("พี่น้องชาย (คน)", "siblings_male", s.siblings_male)}
-          ${textInput("พี่น้องหญิง (คน)", "siblings_female", s.siblings_female)}
-          ${textInput("ประกอบอาชีพแล้ว (คน)", "siblings_working", s.siblings_working)}
-          ${textInput("อยู่ในความอุปการะ (คน)", "siblings_dependent", s.siblings_dependent)}
-          ${dropdown("สถานภาพบิดา มารดา", "parent_status", ["อยู่ด้วยกัน", "แยกกันอยู่", "หย่าร้างกัน", "อื่น ๆ"], s.parent_status)}
-          ${textInput("สถานภาพอื่น ๆ (ระบุ)", "parent_status_other", s.parent_status_other)}
-          ${dropdown("รายได้ของครอบครัว", "family_income", ["ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป", "๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี", "น้อยกว่า ๒๐,๐๐๐ บาทต่อปี"], s.family_income)}
-          ${textInput("ผู้ออกค่าใช้จ่ายในการเรียนให้คือ", "sponsor_name", s.sponsor_name)}
-          ${textInput("เกี่ยวข้องเป็น", "sponsor_relation", s.sponsor_relation)}
-          ${textInput("น้ำหนัก (กิโลกรัม)", "weight_kg", s.weight_kg)}
-          ${textInput("ส่วนสูง (ซม.)", "height_cm", s.height_cm)}
-          ${textInput("โรคประจำตัว", "chronic_disease", s.chronic_disease)}
-          ${textInput("โรคที่เคยเป็น", "past_illness", s.past_illness)}
-          ${textInput("ประวัติอุบัติเหตุ / การรักษา", "accident_history", s.accident_history)}
-          ${textInput("สถานที่เข้ารับการรักษา", "hospital_history", s.hospital_history)}
-        </div>
-      `;
+      const sec4Html = card(
+        "๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec4Dropdowns.map(d => renderSelect(d.label, d.name, d.options, v[d.name])).join("")}
+          ${PP8_SEC3_TO_9_CONFIG.sec4Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec3Economy = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${textInput("เงินใช้จ่ายในการมาโรงเรียนประมาณวันละ (บาท)", "daily_allowance", s.daily_allowance)}
-          ${textInput("งานพิเศษที่ทำคือ", "part_time_job", s.part_time_job)}
-          ${textInput("รายได้เฉลี่ยวันละ (บาท)", "part_time_income", s.part_time_income)}
-          ${dropdown("ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า", "expense_opinion", ["มากเกินไป", "พอดี", "ไม่พอใช้บางครั้ง", "น้อยเกินไป"], s.expense_opinion)}
-        </div>
-      `;
+      const sec5Html = card(
+        "๕. ด้านเกี่ยวกับการเรียน",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec5Dropdowns.map(d => renderSelect(d.label, d.name, d.options, v[d.name])).join("")}
+          ${PP8_SEC3_TO_9_CONFIG.sec5Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec4Env = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${dropdown("โรงเรียนของข้าพเจ้า", "school_feeling", ["น่าเรียนมาก", "น่าเรียนพอควร", "ไม่น่าเรียนเลย"], s.school_feeling)}
-          ${dropdown("บรรยากาศในโรงเรียน (แถวที่ ๑)", "school_warmth", ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"], s.school_warmth)}
-          ${dropdown("บรรยากาศในโรงเรียน (แถวที่ ๒)", "school_unity", ["สามัคคีกัน", "ต่างคนต่างอยู่", "แยกกันหลายหมู่"], s.school_unity)}
-          ${dropdown("บรรยากาศของบ้านข้าพเจ้า (แถวที่ ๑)", "home_warmth", ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"], s.home_warmth)}
-          ${dropdown("บรรยากาศของบ้านข้าพเจ้า (แถวที่ ๒)", "home_atmosphere", ["สามัคคีกัน", "ต่างคนต่างอยู่", "ไม่ลงรอยกันทั้งบ้าน", "เงียบเหงาน่าเบื่อ"], s.home_atmosphere)}
-          ${textInput("สิ่งที่อยากให้ครอบครัวปรับปรุง ๑", "family_imp_1", extraData.family_imp_1 || s.family_improvement || "")}
-          ${textInput("สิ่งที่อยากให้ครอบครัวปรับปรุง ๒", "family_imp_2", extraData.family_imp_2 || "")}
-        </div>
-      `;
+      const sec6Html = card(
+        "๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec6Dropdowns.map(d => renderSelect(d.label, d.name, d.options, v[d.name])).join("")}
+          ${PP8_SEC3_TO_9_CONFIG.sec6Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec5Study = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${dropdown("ปัจจุบันข้าพเจ้า (กลุ่มที่ ๑)", "study_prob_1", ["เรียนไม่เข้าใจ", "เบื่อเรียนบางวิชา", "เรียนไม่ทันเพื่อน"], extraData.study_prob_1 || "")}
-          ${dropdown("ปัจจุบันข้าพเจ้า (กลุ่มที่ ๒)", "study_prob_2", ["อยากเลิกเรียน", "ต้องการให้เพื่อนช่วย", "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้"], extraData.study_prob_2 || "")}
-          ${textInput("สาเหตุของปัญหาทางการเรียน เพราะ", "learning_issue_cause", s.learning_issue_cause)}
-          ${textInput("เกรดเฉลี่ย ม.๑", "gpa_m1", extraData.gpa_m1 || "")}
-          ${textInput("เกรดเฉลี่ย ม.๒", "gpa_m2", extraData.gpa_m2 || "")}
-          ${textInput("เกรดเฉลี่ย ม.๓", "gpa_m3", extraData.gpa_m3 || "")}
-          ${textInput("ม.๔ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m4_1", extraData.gpa_m4_1 || "")}
-          ${textInput("ม.๔ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m4_2", extraData.gpa_m4_2 || "")}
-          ${textInput("ม.๕ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m5_1", extraData.gpa_m5_1 || "")}
-          ${textInput("ม.๕ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m5_2", extraData.gpa_m5_2 || "")}
-          ${textInput("ม.๖ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m6_1", extraData.gpa_m6_1 || "")}
-          ${textInput("ม.๖ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m6_2", extraData.gpa_m6_2 || "")}
-        </div>
-      `;
+      const sec7Html = card(
+        "๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec7Dropdowns.map(d => renderSelect(d.label, d.name, d.options, v[d.name])).join("")}
+          ${PP8_SEC3_TO_9_CONFIG.sec7Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec6Social = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${textInput("ข้าพเจ้ามีเพื่อนสนิท คือ", "close_friend", s.close_friend)}
-          ${textInput("เพื่อนสนิทอยู่ชั้น", "close_friend_class", extraData.close_friend_class || "")}
-          ${dropdown("เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น", "group_role", ["ผู้นำ", "ผู้ตาม", "ผู้นำบางโอกาสผู้ตามบางโอกาส"], s.group_role)}
-          ${dropdown("ข้าพเจ้าเข้ากับเพื่อนได้", "peer_adaptation", ["ง่าย", "ค่อนข้างง่าย", "ยาก"], s.peer_adaptation)}
-          ${dropdown("เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ", "adult_obedience", ["ทำด้วยความกระตือรือร้น", "ทำเพราะเลี่ยงไม่ได้", "พยายามหลีกเลี่ยง"], s.adult_obedience)}
-          ${dropdown("เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ", "group_work", ["ทำงานมากกว่าเพื่อน", "ทำงานเท่ากับเพื่อน", "ทำงานน้อยกว่าเพื่อน"], s.group_work)}
-        </div>
-      `;
+      const sec8Html = card(
+        "๘. เป้าหมายของชีวิตในอนาคต",
+        `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${PP8_SEC3_TO_9_CONFIG.sec8Blanks.map(b => renderBlank(b.label, b.name, v[b.name])).join("")}
+        </div>`
+      );
 
-      const sec7And8 = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${dropdown("ข้าพเจ้ารู้สึกว่าโลกนี้", "world_view", ["น่าอยู่", "ไม่น่าอยู่"], s.world_view)}
-          ${dropdown("ข้าพเจ้ารู้สึกว่าตัวเอง", "self_worth", ["มีค่า", "ไม่มีค่า"], s.self_worth)}
-          ${textInput("ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ", "good_person_trait", s.good_person_trait)}
-          ${textInput("ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ", "good_society_trait", s.good_society_trait)}
-          ${textInput("ข้าพเจ้าอยากประกอบอาชีพ", "dream_career", s.dream_career)}
-          ${textInput("เพราะ (เหตุผลที่อยากประกอบอาชีพ)", "dream_career_reason", s.dream_career_reason)}
-        </div>
-      `;
-
-      const isOtherCounselor = s.counselor_needed === "อื่น ๆ";
-      const counselorOpts = ["บิดา", "มารดา", "ครูแนะแนว", "ครูที่ปรึกษา", "เพื่อน", "อื่น ๆ"];
-
-      const sec9Problems = `
+      const isOther = v.counselor_needed === "อื่น ๆ";
+      const sec9Html = card(
+        "๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้",
+        `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          ${PP9_ITEMS.map(item => {
-            const cur = pp9State[item.key] || "ไม่มี";
+          ${PP8_SEC3_TO_9_CONFIG.sec9Items.map(item => {
+            const cur = v.pp9[item.key] || "ไม่มี";
             return `
               <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">${esc(item.label)}</label>
-                <select name="${item.key}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <select name="${esc(item.key)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="ไม่มี" ${cur === "ไม่มี" ? "selected" : ""}>ไม่มี</option>
-                  <option value="${esc(item.tickText)}" ${cur === item.tickText ? "selected" : ""}>${esc(item.tickText)}</option>
+                  <option value="${esc(item.problemOption)}" ${cur === item.problemOption ? "selected" : ""}>${esc(item.problemOption)}</option>
                 </select>
               </div>
             `;
           }).join("")}
         </div>
 
-        <div data-counselor-wrap class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+        <div data-sec9-counselor-block class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200">
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">บุคคลที่ต้องการขอความช่วยเหลือ / ปรึกษา</label>
-            <select name="counselor_needed" onchange="toggleCounselorOther(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <select name="counselor_needed" onchange="onCounselorDropdownChange(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
               <option value="">-- เลือก --</option>
-              ${counselorOpts.map(opt => `<option value="${esc(opt)}" ${s.counselor_needed === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
+              ${PP8_SEC3_TO_9_CONFIG.sec9CounselorOptions.map(opt => `<option value="${esc(opt)}" ${v.counselor_needed === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
             </select>
           </div>
-          <div data-counselor-other-box class="${isOtherCounselor ? "" : "hidden"}">
+          <div data-counselor-specify-wrap class="${isOther ? "" : "hidden"}">
             <label class="block text-xs font-semibold text-rose-700 mb-1">ระบุบุคคลที่ต้องการขอความช่วยเหลือ (บังคับกรอกเมื่อเลือก อื่น ๆ)</label>
-            <input type="text" name="counselor_other" value="${esc(s.counselor_other || "")}" ${isOtherCounselor ? "required" : ""} placeholder="โปรดระบุ..." class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm bg-white" />
+            <input type="text" name="counselor_other" value="${esc(v.counselor_other || "")}" ${isOther ? "required" : ""} placeholder="โปรดระบุ..." class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm bg-white" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
-          ${textInput("ผู้กรอกข้อมูล", "sign_name", s.sign_name || ((s.first_name || "") + (s.last_name ? " " + s.last_name : "")).trim())}
-          ${textInput("วันที่กรอกข้อมูล", "sign_date", s.sign_date)}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200">
+          ${renderBlank("ผู้กรอกข้อมูล", "sign_name", v.sign_name)}
+          ${renderBlank("วันที่กรอกข้อมูล", "sign_date", v.sign_date)}
         </div>
-      `;
+        `
+      );
 
-      return `
-        ${photoInsertBlock}
-        ${section("๑. ประวัติส่วนตัวนักเรียน / ๒. ข้อมูลครอบครัวและสุขภาพ", sec1And2)}
-        ${section("๓. ด้านเกี่ยวกับเศรษฐกิจ", sec3Economy)}
-        ${section("๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน", sec4Env)}
-        ${section("๕. ปัญหาที่กำลังประสบขณะนี้ (ด้านเกี่ยวกับการเรียน)", sec5Study)}
-        ${section("๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ", sec6Social)}
-        ${section("๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม / ๘. เป้าหมายของชีวิตในอนาคต", sec7And8)}
-        ${section("๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้", sec9Problems)}
-      `;
+      return sec3Html + sec4Html + sec5Html + sec6Html + sec7Html + sec8Html + sec9Html;
     }
 
-    function collectPp8FormData(formEl) {
-      const fd = new FormData(formEl);
-      const obj = {};
-      fd.forEach((v, k) => { obj[k] = v; });
+    function packSec3To9Payload(rawFormObj) {
+      const obj = Object.assign({}, rawFormObj);
 
       if (obj.counselor_needed === "อื่น ๆ" && !String(obj.counselor_other || "").trim()) {
         throw new Error("กรุณาระบุบุคคลที่ต้องการขอความช่วยเหลือ เมื่อเลือก อื่น ๆ");
@@ -1058,12 +434,12 @@
         obj.counselor_other = "";
       }
 
-      const pp9Obj = {};
-      PP9_ITEMS.forEach(item => {
-        pp9Obj[item.key] = obj[item.key] || "ไม่มี";
+      const pp9Map = {};
+      PP8_SEC3_TO_9_CONFIG.sec9Items.forEach(item => {
+        pp9Map[item.key] = obj[item.key] === item.problemOption ? item.problemOption : "ไม่มี";
         delete obj[item.key];
       });
-      obj.current_problems = JSON.stringify(pp9Obj);
+      obj.current_problems = JSON.stringify(pp9Map);
 
       const extraObj = {
         family_imp_1: obj.family_imp_1 || "",
@@ -1081,1080 +457,512 @@
         gpa_m6_2: obj.gpa_m6_2 || "",
         close_friend_class: obj.close_friend_class || ""
       };
+
       obj.family_improvement = [extraObj.family_imp_1, extraObj.family_imp_2].filter(Boolean).join(" / ");
       obj.learning_issues = [extraObj.study_prob_1, extraObj.study_prob_2].filter(Boolean).join(" / ");
       obj.gpa_history_json = JSON.stringify(extraObj);
 
-      [
-        "family_imp_1", "family_imp_2", "study_prob_1", "study_prob_2",
-        "gpa_m1", "gpa_m2", "gpa_m3", "gpa_m4_1", "gpa_m4_2",
-        "gpa_m5_1", "gpa_m5_2", "gpa_m6_1", "gpa_m6_2", "close_friend_class"
-      ].forEach(k => delete obj[k]);
-
+      Object.keys(extraObj).forEach(k => delete obj[k]);
       return obj;
     }
 
-    function onStudentFormPhotoSelected(e) {
-      const file = e.target.files[0];
-      if (!file || !file.type.startsWith("image/")) {
-        showToast("กรุณาเลือกไฟล์รูปภาพ", "error");
-        return;
-      }
-      compressImageFile(file, compressed => {
-        AppState.formPhotoPayload = { base64: compressed.dataUrl.split(",")[1], mimeType: "image/jpeg" };
-        const img = document.getElementById("formStudentPhotoPreview");
-        const ph = document.getElementById("formStudentPhotoPlaceholder");
-        if (img) { img.src = compressed.dataUrl; img.classList.remove("hidden"); }
-        if (ph) ph.classList.add("hidden");
+    function renderSec3To9ReportHtml(student = {}) {
+      const v = parseSec3To9Values(student);
+      const box = checked => `<span class="pp8-box">${checked ? "✓" : ""}</span>`;
+      const counselorText = v.counselor_needed === "อื่น ๆ"
+        ? `อื่น ๆ (${v.counselor_other || ""})`
+        : (v.counselor_needed || "....................");
+
+      return `
+        <div class="space-y-3 text-xs leading-relaxed">
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๓. ด้านเกี่ยวกับเศรษฐกิจ</div>
+            <p>เงินใช้จ่ายในการมาโรงเรียนประมาณวันละ <u>${esc(v.daily_allowance || "......")}</u> บาท งานพิเศษที่ทำคือ <u>${esc(v.part_time_job || "................")}</u> รายได้เฉลี่ยวันละ <u>${esc(v.part_time_income || "......")}</u> บาท</p>
+            <p class="mt-1">ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า: ${["มากเกินไป", "พอดี", "ไม่พอใช้บางครั้ง", "น้อยเกินไป"].map(o => `${box(v.expense_opinion === o)}${esc(o)}`).join(" ")}</p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน</div>
+            <p>โรงเรียนของข้าพเจ้า: ${["น่าเรียนมาก", "น่าเรียนพอควร", "ไม่น่าเรียนเลย"].map(o => `${box(v.school_feeling === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">บรรยากาศในโรงเรียน: ${["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"].map(o => `${box(v.school_warmth === o)}${esc(o)}`).join(" ")} &nbsp;|&nbsp; ${["สามัคคีกัน", "ต่างคนต่างอยู่", "แยกกันหลายหมู่"].map(o => `${box(v.school_unity === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">บรรยากาศของบ้านข้าพเจ้า: ${["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"].map(o => `${box(v.home_warmth === o)}${esc(o)}`).join(" ")} &nbsp;|&nbsp; ${["สามัคคีกัน", "ต่างคนต่างอยู่", "ไม่ลงรอยกันทั้งบ้าน", "เงียบเหงาน่าเบื่อ"].map(o => `${box(v.home_atmosphere === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">สิ่งที่ข้าพเจ้าอยากให้ครอบครัวของข้าพเจ้าปรับปรุง คือ ๑. <u>${esc(v.family_imp_1 || "....................")}</u> ๒. <u>${esc(v.family_imp_2 || "....................")}</u></p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๕. ด้านเกี่ยวกับการเรียน</div>
+            <p>ปัจจุบันข้าพเจ้า: ${["เรียนไม่เข้าใจ", "เบื่อเรียนบางวิชา", "เรียนไม่ทันเพื่อน"].map(o => `${box(v.study_prob_1 === o)}${esc(o)}`).join(" ")} ${["อยากเลิกเรียน", "ต้องการให้เพื่อนช่วย", "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้"].map(o => `${box(v.study_prob_2 === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">สาเหตุของปัญหาทางการเรียน เพราะ <u>${esc(v.learning_issue_cause || "........................................")}</u></p>
+            <p class="mt-1">ผลการเรียนเฉลี่ย — ม.๑: <u>${esc(v.gpa_m1 || "....")}</u> | ม.๒: <u>${esc(v.gpa_m2 || "....")}</u> | ม.๓: <u>${esc(v.gpa_m3 || "....")}</u> | ม.๔ (๑/๒): <u>${esc(v.gpa_m4_1 || "....")}</u> / <u>${esc(v.gpa_m4_2 || "....")}</u> | ม.๕ (๑/๒): <u>${esc(v.gpa_m5_1 || "....")}</u> / <u>${esc(v.gpa_m5_2 || "....")}</u> | ม.๖ (๑/๒): <u>${esc(v.gpa_m6_1 || "....")}</u> / <u>${esc(v.gpa_m6_2 || "....")}</u></p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ</div>
+            <p>ข้าพเจ้ามีเพื่อนสนิท คือ <u>${esc(v.close_friend || "..................")}</u> ชั้น <u>${esc(v.close_friend_class || "........")}</u></p>
+            <p class="mt-1">เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น: ${["ผู้นำ", "ผู้ตาม", "ผู้นำบางโอกาสผู้ตามบางโอกาส"].map(o => `${box(v.group_role === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">ข้าพเจ้าเข้ากับเพื่อนได้: ${["ง่าย", "ค่อนข้างง่าย", "ยาก"].map(o => `${box(v.peer_adaptation === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ: ${["ทำด้วยความกระตือรือร้น", "ทำเพราะเลี่ยงไม่ได้", "พยายามหลีกเลี่ยง"].map(o => `${box(v.adult_obedience === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ: ${["ทำงานมากกว่าเพื่อน", "ทำงานเท่ากับเพื่อน", "ทำงานน้อยกว่าเพื่อน"].map(o => `${box(v.group_work === o)}${esc(o)}`).join(" ")}</p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม</div>
+            <p>ข้าพเจ้ารู้สึกว่าโลกนี้: ${["น่าอยู่", "ไม่น่าอยู่"].map(o => `${box(v.world_view === o)}${esc(o)}`).join(" ")} &nbsp;&nbsp; ข้าพเจ้ารู้สึกว่าตัวเอง: ${["มีค่า", "ไม่มีค่า"].map(o => `${box(v.self_worth === o)}${esc(o)}`).join(" ")}</p>
+            <p class="mt-1">ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ <u>${esc(v.good_person_trait || "........................................")}</u></p>
+            <p class="mt-1">ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ <u>${esc(v.good_society_trait || "........................................")}</u></p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๘. เป้าหมายของชีวิตในอนาคต</div>
+            <p>ข้าพเจ้าอยากประกอบอาชีพ <u>${esc(v.dream_career || "....................")}</u> เพราะ <u>${esc(v.dream_career_reason || "........................................")}</u></p>
+          </div>
+
+          <div class="border border-slate-300 p-3 rounded-lg">
+            <div class="font-bold mb-1.5">๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              ${PP8_SEC3_TO_9_CONFIG.sec9Items.map(item => {
+                const hasProblem = (v.pp9[item.key] || "ไม่มี") === item.problemOption;
+                return `<div>${box(hasProblem)}${esc(item.label)}</div>`;
+              }).join("")}
+            </div>
+            <p class="mt-2">ข้าพเจ้าต้องการความช่วยเหลือ / ปรึกษา จาก: <u>${esc(counselorText)}</u></p>
+            <div class="mt-3 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-4">
+              <div>ผู้กรอกข้อมูล: <u>${esc(v.sign_name || "........................................")}</u></div>
+              <div>วันที่กรอกข้อมูล: <u>${esc(v.sign_date || "......../......../........")}</u></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =======================================================================
+    // 3. API CLIENT
+    // =======================================================================
+    async function apiCall(action, payload = {}) {
+      const body = Object.assign({ action, token: STATE.token }, payload);
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
       });
+      const json = await res.json();
+      if (!json.success && json.code === "UNAUTHORIZED") {
+        STATE.token = "";
+        STATE.user = null;
+        sessionStorage.removeItem("pp8_token");
+        sessionStorage.removeItem("pp8_user");
+        render();
+      }
+      return json;
     }
 
-    async function openStudentModal(studentId = "") {
-      AppState.formPhotoPayload = null;
-      const st = studentId ? AppState.students.find(x => x.student_id === studentId) || {} : {};
-      document.getElementById("st_student_id").value = st.student_id || "";
-      document.getElementById("studentModalTitle").textContent = studentId ? "แก้ไขระเบียนนักเรียน (ปพ.๘)" : "เพิ่มระเบียนนักเรียนใหม่ (ปพ.๘)";
-      document.getElementById("studentFormContainer").innerHTML = buildPp8FieldsHtml(st, true);
-      document.getElementById("saveStudentBtn").classList.toggle("hidden", AppState.user.role === "EXECUTIVE");
-
-      if (st.photo_file_id) {
-        const pRes = await callApi("getPhotoBase64", { fileId: st.photo_file_id }, false);
-        if (pRes.success && pRes.dataUrl) {
-          const img = document.getElementById("formStudentPhotoPreview");
-          const ph = document.getElementById("formStudentPhotoPlaceholder");
-          if (img) { img.src = pRes.dataUrl; img.classList.remove("hidden"); }
-          if (ph) ph.classList.add("hidden");
+    async function loadBootstrap() {
+      const res = await apiCall("getBootstrapData");
+      if (res.success && res.data) {
+        STATE.settings = res.data.settings || {};
+        STATE.students = res.data.students || [];
+        STATE.followUps = res.data.followUps || [];
+        STATE.photos = res.data.photos || [];
+        STATE.pendingSubmissions = res.data.pendingSubmissions || [];
+        STATE.classrooms = res.data.classrooms || [];
+        STATE.users = res.data.users || [];
+        if (!STATE.reportStudentId && STATE.students.length > 0) {
+          STATE.reportStudentId = STATE.students[0].student_id;
         }
       }
-
-      const modal = document.getElementById("studentModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
     }
 
-    function closeStudentModal() {
-      const modal = document.getElementById("studentModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
+    // =======================================================================
+    // 4. RENDERERS
+    // =======================================================================
+    function render() {
+      const root = document.getElementById("app");
+      const urlParams = new URLSearchParams(window.location.search);
+      const linkToken = urlParams.get("link");
 
-    async function submitStudentForm(e) {
-      e.preventDefault();
-      try {
-        const studentObj = collectPp8FormData(e.target);
-        studentObj.student_id = document.getElementById("st_student_id").value || "";
-        studentObj.academic_year = studentObj.academic_year || AppState.settings.academic_year || "2569";
-
-        const payload = { student: studentObj };
-        if (AppState.formPhotoPayload) {
-          payload.photoBase64 = AppState.formPhotoPayload.base64;
-          payload.photoMimeType = AppState.formPhotoPayload.mimeType;
+      if (linkToken) {
+        root.innerHTML = renderStudentLinkView(linkToken);
+        if (!STATE.tempLinkData && linkToken !== STATE.tempLinkToken) {
+          STATE.tempLinkToken = linkToken;
+          validateStudentLink(linkToken);
         }
-
-        const res = await callApi("saveStudent", payload, true, "กำลังบันทึกระเบียนนักเรียน...");
-        if (res.success) {
-          showToast(res.message, "success");
-          closeStudentModal();
-          await refreshAllData();
-        } else {
-          showToast(res.message, "error");
-        }
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    }
-
-    async function confirmDeleteStudent(studentId, name) {
-      const ok = await openConfirm("ยืนยันการลบข้อมูล", `ต้องการลบ/จัดเก็บถาวรข้อมูลของ "${name}" ใช่หรือไม่?`);
-      if (!ok) return;
-      const res = await callApi("deleteStudent", { studentId }, true, "กำลังลบข้อมูล...");
-      if (res.success) {
-        showToast(res.message, "success");
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    async function handleImportFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async evt => {
-        const wb = XLSX.read(evt.target.result, { type: "binary" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws);
-        if (!rows.length) { showToast("ไม่พบข้อมูลในไฟล์", "error"); return; }
-        const res = await callApi("importStudents", { rows }, true, "กำลังนำเข้าข้อมูล...");
-        if (res.success) { showToast(res.message, "success"); await refreshAllData(); }
-        else { showToast(res.message, "error"); }
-      };
-      reader.readAsBinaryString(file);
-      e.target.value = "";
-    }
-
-    function exportStudentsExcel() {
-      if (!AppState.students.length) { showToast("ไม่มีข้อมูลสำหรับส่งออก", "error"); return; }
-      const ws = XLSX.utils.json_to_sheet(AppState.students);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Students");
-      XLSX.writeFile(wb, "Students_PP8_" + (AppState.settings.academic_year || "2569") + ".xlsx");
-      showToast("ส่งออกไฟล์ Excel เรียบร้อยแล้ว", "success");
-    }
-
-    async function createTempLinkPrompt() {
-      const gradeLevel = prompt("ระบุระดับชั้น (เช่น ม.1):");
-      if (!gradeLevel) return;
-      const room = prompt("ระบุห้องเรียน (เช่น 1):");
-      if (!room) return;
-      const res = await callApi("createStudentTempLink", { gradeLevel, room, hours: 48, academicYear: AppState.settings.academic_year || "2569" });
-      if (res.success) {
-        const link = `${window.location.origin}${window.location.pathname}?link=${encodeURIComponent(res.linkToken)}`;
-        prompt("คัดลอกลิงก์ชั่วคราว (48 ชั่วโมง) ส่งให้นักเรียน:", link);
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    async function initStudentTempLink(linkToken) {
-      showView("studentLink");
-      const res = await callApi("validateStudentLink", { linkToken }, true, "กำลังตรวจสอบลิงก์...");
-      if (!res.success) {
-        document.getElementById("studentLinkView").innerHTML = `<div class="max-w-md mx-auto glass-card rounded-2xl p-8 text-center"><p class="text-rose-600 font-bold text-lg">${esc(res.message)}</p></div>`;
         return;
       }
-      if (res.branding) { AppState.settings = res.branding; applyBrandingToUI(); }
-      document.getElementById("linkHeaderLine1").textContent = res.branding?.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)";
-      document.getElementById("linkHeaderLine2").textContent = res.branding?.school_header_line2 || "";
-      document.getElementById("linkSchoolName").textContent = res.branding?.school_name || "";
-      document.getElementById("linkScopeText").textContent = `สำหรับนักเรียนชั้น ${res.data.gradeLevel}/${res.data.room} ปีการศึกษา ${res.data.academicYear}`;
-      document.getElementById("studentLinkFields").innerHTML = buildPp8FieldsHtml({}, false);
-      document.getElementById("studentLinkForm").dataset.linkToken = linkToken;
-    }
 
-    async function submitStudentViaLink(e) {
-      e.preventDefault();
-      try {
-        const linkToken = e.target.dataset.linkToken;
-        const student = collectPp8FormData(e.target);
-        const res = await callApi("submitStudentFormByLink", { linkToken, student }, true, "กำลังส่งข้อมูล...");
-        if (res.success) { showToast(res.message, "success"); e.target.reset(); }
-        else { showToast(res.message, "error"); }
-      } catch (err) {
-        showToast(err.message, "error");
+      if (!STATE.token || !STATE.user) {
+        root.innerHTML = renderLoginView();
+        return;
       }
-    }
 
-    async function approveSubmission(recordId) {
-      const res = await callApi("approveStudentSubmission", { recordId }, true, "กำลังอนุมัติข้อมูล...");
-      if (res.success) { showToast(res.message, "success"); await refreshAllData(); }
-      else { showToast(res.message, "error"); }
-    }
-
-    // =======================================================================
-    // 3. HELP WORKFLOW: บันทึกการช่วยเหลือ -> แผนการช่วยเหลือ -> ผลการช่วยเหลือ
-    // =======================================================================
-    function renderRecordHelpPage(container) {
-      const role = AppState.user.role;
-      const isAdminOrExec = (role === "ADMIN" || role === "EXECUTIVE");
-
-      container.innerHTML = `
-        <form id="recordHelpForm" onsubmit="submitNewHelpRecord(event)" class="glass-card rounded-2xl p-6 max-w-3xl space-y-4">
-          <h3 class="font-bold text-slate-800 text-base">บันทึกการช่วยเหลือ (บันทึกแล้วจะย้ายไปอยู่เมนู แผนการช่วยเหลือ อัตโนมัติ)</h3>
-
-          ${isAdminOrExec ? `
-            <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col">
+          <header class="bg-blue-950 text-white px-4 py-3 shadow no-print">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
               <div>
-                <label class="block text-xs font-semibold text-blue-950 mb-1">ระบุระดับชั้น (ส่งตรงถึงครูประจำชั้นห้องนี้)</label>
-                <input type="text" id="helpTargetGrade" name="grade_level" required placeholder="เช่น ม.1" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" />
+                <div class="font-bold text-base">${esc(STATE.settings.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)")}</div>
+                <div class="text-xs text-blue-200">${esc(STATE.settings.school_name || "")} • ${esc(STATE.user.fullName)} (${esc(STATE.user.role)})</div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-blue-950 mb-1">ระบุห้องเรียน</label>
-                <input type="text" id="helpTargetRoom" name="room" required placeholder="เช่น 1" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" />
-              </div>
+              <nav class="flex flex-wrap gap-2 text-xs">
+                <button onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-lg ${STATE.view === 'dashboard' ? 'bg-blue-600 font-semibold' : 'bg-blue-900 hover:bg-blue-800'}">ภาพรวม</button>
+                <button onclick="switchView('students')" class="px-3 py-1.5 rounded-lg ${STATE.view === 'students' ? 'bg-blue-600 font-semibold' : 'bg-blue-900 hover:bg-blue-800'}">ข้อมูลนักเรียน</button>
+                <button onclick="switchView('form')" class="px-3 py-1.5 rounded-lg ${STATE.view === 'form' ? 'bg-blue-600 font-semibold' : 'bg-blue-900 hover:bg-blue-800'}">กรอก/แก้ไขระเบียน</button>
+                <button onclick="switchView('report')" class="px-3 py-1.5 rounded-lg ${STATE.view === 'report' ? 'bg-blue-600 font-semibold' : 'bg-blue-900 hover:bg-blue-800'}">ใบรายงาน ปพ.๘</button>
+                <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600">ออกจากระบบ</button>
+              </nav>
             </div>
-          ` : ""}
+          </header>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">เลือกนักเรียนจากทะเบียน (ถ้ามี)</label>
-              <select id="helpStudentSelect" onchange="onSelectStudentForHelp(this.value)" class="w-full px-3 py-2 rounded-xl border text-sm bg-white">
-                <option value="">-- เลือกนักเรียน หรือกรอกชื่อด้านล่าง --</option>
-                ${AppState.students.map(s => `<option value="${esc(s.student_id)}">${esc(s.student_code)} - ${esc(s.first_name)} ${esc(s.last_name)} (${esc(s.grade_level)}/${esc(s.room)})</option>`).join("")}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุลนักเรียน</label>
-              <input type="text" id="helpStudentName" name="student_name" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-          </div>
-
-          ${!isAdminOrExec ? `
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">ระดับชั้น</label>
-                <input type="text" id="helpTargetGrade" name="grade_level" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">ห้องเรียน</label>
-                <input type="text" id="helpTargetRoom" name="room" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-              </div>
-            </div>
-          ` : ""}
-
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">ปัญหาและความต้องการช่วยเหลือ</label>
-            <input type="text" name="problem_summary" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทการช่วยเหลือ</label>
-              <input type="text" name="help_type" placeholder="เช่น ทุนการศึกษา / ให้คำปรึกษา / ประสานผู้ปกครอง" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">วันนัดหมายติดตาม</label>
-              <input type="date" name="appointment_date" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">แนวทาง/แผนการช่วยเหลือ</label>
-            <textarea name="action_plan" rows="3" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
-          </div>
-
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow">
-            บันทึกและส่งไปยัง แผนการช่วยเหลือ
-          </button>
-        </form>
-      `;
-    }
-
-    function onSelectStudentForHelp(studentId) {
-      const st = AppState.students.find(s => s.student_id === studentId);
-      if (!st) return;
-      document.getElementById("helpStudentName").value = `${st.prefix || ""}${st.first_name} ${st.last_name}`.trim();
-      const gEl = document.getElementById("helpTargetGrade");
-      const rEl = document.getElementById("helpTargetRoom");
-      if (gEl) gEl.value = st.grade_level || "";
-      if (rEl) rEl.value = st.room || "";
-    }
-
-    async function submitNewHelpRecord(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const studentId = document.getElementById("helpStudentSelect")?.value || "";
-      const help = {
-        student_id: studentId,
-        student_name: fd.get("student_name"),
-        grade_level: fd.get("grade_level"),
-        room: fd.get("room"),
-        problem_summary: fd.get("problem_summary"),
-        help_type: fd.get("help_type"),
-        appointment_date: fd.get("appointment_date"),
-        action_plan: fd.get("action_plan"),
-        responsible_person: AppState.user.fullName,
-        academic_year: AppState.settings.academic_year || "2569",
-        semester: AppState.settings.semester || "1"
-      };
-
-      const res = await callApi("createHelpRecord", { help }, true, "กำลังบันทึกการช่วยเหลือ...");
-      if (res.success) {
-        showToast(res.message, "success");
-        AppState.activeMenu = "planHelp";
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    function renderPlanHelpPage(container) {
-      const planItems = AppState.followUps.filter(f => (f.stage_status || "PLAN") === "PLAN");
-      const canAction = AppState.user.role !== "EXECUTIVE";
-
-      container.innerHTML = `
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-slate-800">รายชื่อนักเรียนในเมนู "แผนการช่วยเหลือ" (${planItems.length} รายการ)</h3>
-          </div>
-          ${!planItems.length ? `<p class="text-center text-slate-400 py-8 text-sm">ไม่มีรายการที่อยู่ระหว่างดำเนินการช่วยเหลือ</p>` : `
-            <div class="space-y-3">
-              ${planItems.map(item => `
-                <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                      <span class="font-bold text-slate-900">${esc(item.student_name || "-")}</span>
-                      <span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 font-medium">ชั้น ${esc(item.grade_level)}/${esc(item.room)}</span>
-                    </div>
-                    <p class="text-xs text-slate-600"><b>ปัญหา:</b> ${esc(item.problem_summary)} | <b>แนวทาง:</b> ${esc(item.action_plan || "-")}</p>
-                    <p class="text-xs text-slate-400">ผู้รับผิดชอบ: ${esc(item.responsible_person || "-")} • นัดติดตาม: ${esc(item.appointment_date || "-")}</p>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button onclick="viewHelpDetail('${esc(item.followup_id)}')" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">
-                      ดูข้อมูล
-                    </button>
-                    ${canAction ? `
-                      <button onclick="runHelpPlanAction('${esc(item.followup_id)}', 'IN_PROGRESS')" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm">
-                        ยังดำเนินการช่วยเหลือ
-                      </button>
-                      <button onclick="runHelpPlanAction('${esc(item.followup_id)}', 'COMPLETE')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">
-                        เสร็จสิ้นกระบวนการช่วยเหลือ
-                      </button>
-                    ` : ""}
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          `}
+          <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+            ${renderCurrentView()}
+          </main>
         </div>
       `;
     }
 
-    function viewHelpDetail(followupId) {
-      const item = AppState.followUps.find(f => f.followup_id === followupId);
-      if (!item) return;
-      document.getElementById("detailModalTitle").textContent = "รายละเอียดการช่วยเหลือ: " + (item.student_name || "");
-      document.getElementById("detailModalBody").innerHTML = `
-        <div class="space-y-2 text-sm">
-          <p><b>ชั้น/ห้อง:</b> ${esc(item.grade_level)}/${esc(item.room)}</p>
-          <p><b>ปัญหาและความต้องการช่วยเหลือ:</b> ${esc(item.problem_summary)}</p>
-          <p><b>ประเภทการช่วยเหลือ:</b> ${esc(item.help_type || "-")}</p>
-          <p><b>แนวทางช่วยเหลือ:</b> ${esc(item.action_plan || "-")}</p>
-          <p><b>วันนัดหมายติดตาม:</b> ${esc(item.appointment_date || "-")}</p>
-          <p><b>ผู้รับผิดชอบ:</b> ${esc(item.responsible_person || "-")}</p>
-          <p><b>สถานะปัจจุบัน:</b> ${esc(item.followup_status || "-")}</p>
+    function renderLoginView() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <form onsubmit="handleLoginSubmit(event)" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 w-full max-w-md space-y-4">
+            <h1 class="text-lg font-bold text-blue-950 text-center">เข้าสู่ระบบระเบียนสะสมนักเรียน (ปพ.๘)</h1>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อผู้ใช้งาน</label>
+              <input name="username" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">รหัสผ่าน</label>
+              <input type="password" name="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">เข้าสู่ระบบ</button>
+          </form>
         </div>
       `;
-      const m = document.getElementById("detailModal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
     }
 
-    function closeDetailModal() {
-      const m = document.getElementById("detailModal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
+    function renderCurrentView() {
+      if (STATE.view === "students") return renderStudentsTableView();
+      if (STATE.view === "form") return renderStudentFormView(STATE.editingStudent || {});
+      if (STATE.view === "report") return renderPp8ReportView();
+      return renderDashboardView();
     }
 
-    async function runHelpPlanAction(followupId, actionType) {
-      let resultDetail = "";
-      if (actionType === "COMPLETE") {
-        resultDetail = prompt("สรุปผลการช่วยเหลือ (ถ้ามี):") || "ดำเนินการช่วยเหลือครบถ้วนเรียบร้อยแล้ว";
-      }
-      const res = await callApi("updateHelpPlanAction", { followupId, actionType, resultDetail }, true, "กำลังอัปเดตสถานะ...");
-      if (res.success) {
-        showToast(res.message, "success");
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    function renderResultHelpPage(container) {
-      const completedItems = AppState.followUps.filter(f => f.stage_status === "COMPLETED");
-      const s = AppState.settings || {};
-
-      container.innerHTML = `
-        <div class="glass-card rounded-2xl p-4 no-print flex justify-between items-center">
-          <div class="text-sm font-bold text-slate-800">นักเรียนที่ได้รับการช่วยเหลือเรียบร้อยแล้ว (${completedItems.length} รายการ)</div>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
-            📄 รายงานผลเสนอผู้บริหาร (พิมพ์/PDF)
-          </button>
-        </div>
-
-        <div class="glass-card print-sheet rounded-2xl p-6 md:p-8 space-y-5">
-          <div class="text-center border-b-2 border-slate-800 pb-4">
-            ${s.school_logo_data_url ? `<img src="${s.school_logo_data_url}" alt="ตราโรงเรียน" class="w-16 h-16 object-contain mx-auto mb-2" />` : ""}
-            <div class="text-lg font-bold text-slate-900">${esc(s.school_name || "โรงเรียน")}</div>
-            <div class="text-sm font-semibold text-blue-900">รายงานผลการช่วยเหลือนักเรียน (เสร็จสิ้นกระบวนการ) เพื่อเสนอผู้บริหาร</div>
-            <div class="text-xs text-slate-500 mt-1">ปีการศึกษา ${esc(s.academic_year || "2569")} • วันที่จัดทำ ${new Date().toLocaleDateString("th-TH-u-ca-buddhist")}</div>
+    function renderDashboardView() {
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">จำนวนนักเรียนทั้งหมด</div>
+            <div class="text-2xl font-bold text-blue-950 mt-1">${STATE.students.length}</div>
           </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">รายการรอตรวจสอบจากลิงก์</div>
+            <div class="text-2xl font-bold text-amber-600 mt-1">${STATE.pendingSubmissions.length}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">รายการช่วยเหลือ/ติดตาม</div>
+            <div class="text-2xl font-bold text-emerald-700 mt-1">${STATE.followUps.length}</div>
+          </div>
+        </div>
+      `;
+    }
 
-          ${!completedItems.length ? `<p class="text-center text-slate-400 py-8 text-sm">ยังไม่มีรายการที่เสร็จสิ้นกระบวนการช่วยเหลือ</p>` : `
-            <table class="w-full text-xs border-collapse border border-slate-300">
+    function renderStudentsTableView() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-blue-950">รายชื่อนักเรียน</h2>
+            <button onclick="startNewStudentForm()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">+ เพิ่มนักเรียนใหม่</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
               <thead>
-                <tr class="bg-slate-100">
-                  <th class="border p-2">ลำดับ</th>
-                  <th class="border p-2">ชื่อ-นามสกุล</th>
-                  <th class="border p-2">ชั้น/ห้อง</th>
-                  <th class="border p-2">ปัญหา</th>
-                  <th class="border p-2">ผลการช่วยเหลือ</th>
-                  <th class="border p-2">ผู้รับผิดชอบ</th>
+                <tr class="border-b border-slate-200 text-slate-600 text-xs">
+                  <th class="py-2 px-3">รหัสนักเรียน</th>
+                  <th class="py-2 px-3">ชื่อ - นามสกุล</th>
+                  <th class="py-2 px-3">ชั้น/ห้อง</th>
+                  <th class="py-2 px-3">จัดการ</th>
                 </tr>
               </thead>
               <tbody>
-                ${completedItems.map((c, idx) => `
-                  <tr>
-                    <td class="border p-2 text-center">${idx + 1}</td>
-                    <td class="border p-2">${esc(c.student_name || "-")}</td>
-                    <td class="border p-2">${esc(c.grade_level)}/${esc(c.room)}</td>
-                    <td class="border p-2">${esc(c.problem_summary)}</td>
-                    <td class="border p-2">${esc(c.result_detail || "ช่วยเหลือเรียบร้อย")}</td>
-                    <td class="border p-2">${esc(c.responsible_person || "-")}</td>
+                ${STATE.students.map(st => `
+                  <tr class="border-b border-slate-100">
+                    <td class="py-2 px-3">${esc(st.student_code)}</td>
+                    <td class="py-2 px-3">${esc((st.prefix || "") + (st.first_name || "") + " " + (st.last_name || ""))}</td>
+                    <td class="py-2 px-3">${esc((st.grade_level || "") + "/" + (st.room || ""))}</td>
+                    <td class="py-2 px-3 flex gap-2">
+                      <button onclick="openEditStudent('${esc(st.student_id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs">แก้ไข</button>
+                      <button onclick="openStudentReport('${esc(st.student_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 text-xs">ดู ปพ.๘</button>
+                    </td>
                   </tr>
                 `).join("")}
               </tbody>
             </table>
-          `}
-
-          <div class="grid grid-cols-2 gap-8 pt-10 text-center text-xs">
-            <div>
-              <p>ลงชื่อ ...................................................... ผู้รายงาน</p>
-              <p class="mt-1">( ${esc(AppState.user.fullName || "............................................")} )</p>
-              <p class="text-slate-500">ครูประจำชั้น / ผู้รับผิดชอบ</p>
-            </div>
-            <div>
-              <p>ลงชื่อ ...................................................... ผู้รับทราบ/อนุมัติ</p>
-              <p class="mt-1">( ${esc(s.director_name || "............................................")} )</p>
-              <p class="text-slate-500">ผู้อำนวยการสถานศึกษา</p>
-            </div>
           </div>
         </div>
       `;
     }
 
-    // =======================================================================
-    // 4. PHOTO GALLERY
-    // =======================================================================
-    function renderPhotosPage(container) {
-      const canEdit = AppState.user.role !== "EXECUTIVE";
-      container.innerHTML = `
-        ${canEdit ? `
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <h3 class="font-bold text-slate-800">ถ่ายภาพหรืออัปโหลดรูปภาพนักเรียน</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    function renderStudentFormView(student = {}) {
+      return `
+        <form onsubmit="handleSaveStudentSubmit(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h2 class="text-base font-bold text-blue-950">${student.student_id ? "แก้ไขระเบียนสะสมนักเรียน (ปพ.๘)" : "บันทึกข้อมูลระเบียนสะสมนักเรียนใหม่ (ปพ.๘)"}</h2>
+            <button type="button" onclick="switchView('students')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs">กลับหน้ารายชื่อ</button>
+          </div>
+
+          <input type="hidden" name="student_id" value="${esc(student.student_id || "")}" />
+
+          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/40 space-y-3">
+            <h3 class="font-bold text-blue-900 text-sm border-b border-slate-200 pb-2">ข้อมูลทั่วไปของนักเรียน</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">เลือกนักเรียน</label>
-                <select id="photoStudentSelect" class="w-full px-3 py-2 rounded-xl border text-sm bg-white">
-                  <option value="">-- เลือกนักเรียน --</option>
-                  ${AppState.students.map(s => `<option value="${esc(s.student_id)}">${esc(s.first_name)} ${esc(s.last_name)} (เลขที่ ${esc(s.number_in_class || "-")} ห้อง ${esc(s.room || "-")})</option>`).join("")}
-                </select>
+                <label class="block text-xs font-medium text-slate-700 mb-1">รหัสนักเรียน</label>
+                <input type="text" name="student_code" value="${esc(student.student_code || "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">ถ่ายภาพจากกล้อง</label>
-                <input type="file" accept="image/*" capture="environment" onchange="onPhotoSelected(event)" class="w-full text-xs" />
+                <label class="block text-xs font-medium text-slate-700 mb-1">คำนำหน้า</label>
+                <input type="text" name="prefix" value="${esc(student.prefix || "")}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">หรือเลือกไฟล์จากอุปกรณ์</label>
-                <input type="file" accept="image/*" onchange="onPhotoSelected(event)" class="w-full text-xs" />
+                <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ</label>
+                <input type="text" name="first_name" value="${esc(student.first_name || "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
-            </div>
-            <div id="photoPreviewBox" class="hidden items-center gap-4 p-3 rounded-xl bg-slate-50 border">
-              <img id="photoPreviewImg" src="" class="w-24 h-24 object-cover rounded-xl border" />
-              <div class="flex-1">
-                <p id="photoPreviewInfo" class="text-xs text-slate-600"></p>
-                <button onclick="doUploadStudentPhoto()" class="mt-2 px-4 py-1.5 rounded-xl bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800">อัปโหลดรูปภาพ</button>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">นามสกุล</label>
+                <input type="text" name="last_name" value="${esc(student.last_name || "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
-            </div>
-          </div>
-        ` : ""}
-
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="font-bold text-slate-800">คลังรูปภาพ (${AppState.photos.length} รูป)</h3>
-            <input id="photoSearchInput" oninput="renderPhotoGrid()" type="text" placeholder="ค้นหาตาม ชื่อ หรือ เลขที่ หรือ ห้อง..." class="px-3 py-1.5 rounded-xl border text-sm w-full sm:w-72" />
-          </div>
-          <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
-        </div>
-      `;
-      renderPhotoGrid();
-    }
-
-    function compressImageFile(file, callback) {
-      const img = new Image();
-      const reader = new FileReader();
-      reader.onload = ev => {
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxSide = 900;
-          let w = img.width, h = img.height;
-          if (w > h && w > maxSide) { h = (h * maxSide) / w; w = maxSide; }
-          else if (h > maxSide) { w = (w * maxSide) / h; h = maxSide; }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          callback({ dataUrl: canvas.toDataURL("image/jpeg", 0.78), width: Math.round(w), height: Math.round(h) });
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function onPhotoSelected(e) {
-      const file = e.target.files[0];
-      if (!file || !file.type.startsWith("image/")) { showToast("กรุณาเลือกไฟล์รูปภาพ", "error"); return; }
-      compressImageFile(file, c => {
-        pendingCompressedPhoto = { base64Data: c.dataUrl.split(",")[1], mimeType: "image/jpeg" };
-        document.getElementById("photoPreviewImg").src = c.dataUrl;
-        document.getElementById("photoPreviewInfo").textContent = `บีบอัดภาพเรียบร้อย (${c.width}x${c.height} px)`;
-        const box = document.getElementById("photoPreviewBox");
-        box.classList.remove("hidden"); box.classList.add("flex");
-      });
-    }
-
-    async function doUploadStudentPhoto() {
-      const studentId = document.getElementById("photoStudentSelect").value;
-      if (!studentId || !pendingCompressedPhoto) { showToast("กรุณาเลือกนักเรียนและรูปภาพ", "error"); return; }
-      const st = AppState.students.find(s => s.student_id === studentId) || {};
-      const res = await callApi("uploadPhoto", {
-        studentId: st.student_id, studentName: st.first_name || "นักเรียน",
-        numberInClass: st.number_in_class || "0", room: st.room || "0",
-        gradeLevel: st.grade_level || "", academicYear: AppState.settings.academic_year || "2569",
-        base64Data: pendingCompressedPhoto.base64Data, mimeType: pendingCompressedPhoto.mimeType, category: "PROFILE"
-      }, true, "กำลังอัปโหลดรูปภาพ...");
-      if (res.success) {
-        showToast(res.message, "success");
-        pendingCompressedPhoto = null;
-        document.getElementById("photoPreviewBox").classList.add("hidden");
-        await refreshAllData();
-      } else { showToast(res.message, "error"); }
-    }
-
-    function renderPhotoGrid() {
-      const q = (document.getElementById("photoSearchInput")?.value || "").toLowerCase();
-      const grid = document.getElementById("photoGrid");
-      const items = AppState.photos.filter(p => {
-        const st = AppState.students.find(s => s.student_id === p.student_id) || {};
-        const hay = `${p.file_name || ""} ${st.first_name || ""} ${st.last_name || ""} ${st.number_in_class || ""} ${p.room || ""}`.toLowerCase();
-        return !q || hay.includes(q);
-      });
-      if (!items.length) { grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 text-sm">ไม่พบรูปภาพในคลัง</p>`; return; }
-      grid.innerHTML = items.map(p => `
-        <div class="border rounded-2xl p-2.5 bg-white flex flex-col justify-between gap-2">
-          <div onclick="openPhotoFromDrive('${esc(p.drive_file_id)}', '${esc(p.file_name)}')" class="aspect-square rounded-xl bg-slate-100 flex items-center justify-center cursor-pointer hover:opacity-90 text-xs text-slate-500 font-medium">🔍 คลิกเปิดดูภาพ</div>
-          <div>
-            <p class="text-xs font-semibold text-slate-800 truncate">${esc(p.file_name)}</p>
-            <p class="text-[11px] text-slate-400">${esc(p.uploaded_at || "")}</p>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function openPhotoFromDrive(fileId, caption) {
-      const res = await callApi("getPhotoBase64", { fileId }, true, "กำลังโหลดรูปภาพ...");
-      if (res.success && res.dataUrl) {
-        document.getElementById("lightboxImg").src = res.dataUrl;
-        document.getElementById("lightboxCaption").textContent = caption;
-        const lb = document.getElementById("photoLightbox");
-        lb.classList.remove("hidden"); lb.classList.add("flex");
-      } else { showToast(res.message || "ไม่สามารถเปิดดูรูปภาพได้", "error"); }
-    }
-
-    function closePhotoLightbox() {
-      const lb = document.getElementById("photoLightbox");
-      lb.classList.add("hidden"); lb.classList.remove("flex");
-    }
-
-    // =======================================================================
-    // 5. REPORTS (เหมือนต้นฉบับ ปพ.๘ + ตรา/ชื่อโรงเรียนจากการตั้งค่า + กรอบรูป)
-    // =======================================================================
-    function renderReportsPage(container) {
-      container.innerHTML = `
-        <div class="glass-card rounded-2xl p-4 no-print flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <select id="reportType" onchange="renderReportSheet()" class="px-3 py-2 rounded-xl border text-sm bg-white font-medium">
-              <option value="pp8_individual">1. รายงาน ปพ.๘ รายบุคคล พร้อมรูปภาพ</option>
-              <option value="class_summary">2. รายงานสรุปรายชั้นเรียน</option>
-              <option value="school_overview">3. รายงานภาพรวมสถานศึกษา</option>
-              <option value="help_progress">4. รายงานความก้าวหน้าการให้ความช่วยเหลือ</option>
-              <option value="followup_result">5. รายงานผลการติดตามช่วยเหลือ</option>
-            </select>
-            <select id="reportStudentSelect" onchange="renderReportSheet()" class="px-3 py-2 rounded-xl border text-sm bg-white">
-              ${AppState.students.map(s => `<option value="${esc(s.student_id)}">${esc(s.student_code)} - ${esc(s.first_name)} ${esc(s.last_name)}</option>`).join("")}
-            </select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">🖨️ พิมพ์ A4 / บันทึก PDF</button>
-            <button onclick="exportStudentsExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">📊 ส่งออก Excel (.xlsx)</button>
-          </div>
-        </div>
-
-        <div id="reportOutputArea" class="glass-card print-sheet rounded-2xl p-6 md:p-8 max-w-4xl mx-auto"></div>
-      `;
-      renderReportSheet();
-    }
-
-    function chkBox(checked) {
-      return `<span class="pp8-box">${checked ? "✓" : ""}</span>`;
-    }
-
-    async function renderReportSheet() {
-      const s = AppState.settings || {};
-      const type = document.getElementById("reportType")?.value || "pp8_individual";
-      const stId = document.getElementById("reportStudentSelect")?.value || (AppState.students[0]?.student_id || "");
-      const st = AppState.students.find(x => x.student_id === stId) || {};
-      const extraData = parseJsonSafe(st.gpa_history_json) || {};
-      const pp9State = parseJsonSafe(st.current_problems) || {};
-
-      let photoFrameHtml = `
-        <div class="w-24 h-32 border border-slate-700 flex items-center justify-center text-[11px] text-slate-500 text-center p-1">
-          รูปถ่ายนักเรียน
-        </div>
-      `;
-      if (st.photo_file_id) {
-        const pRes = await callApi("getPhotoBase64", { fileId: st.photo_file_id }, false);
-        if (pRes.success && pRes.dataUrl) {
-          photoFrameHtml = `<img src="${pRes.dataUrl}" alt="รูปถ่ายนักเรียน" class="w-24 h-32 object-cover border border-slate-700" />`;
-        }
-      }
-
-      const logoHtml = s.school_logo_data_url
-        ? `<img src="${s.school_logo_data_url}" alt="ตราโรงเรียน" class="w-14 h-14 object-contain mx-auto mb-1" />`
-        : "";
-
-      const headerBlock = `
-        <div class="text-center border-b border-slate-800 pb-3 mb-4">
-          ${logoHtml}
-          <div class="text-base font-bold text-slate-900">${esc(s.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)")}</div>
-          <div class="text-sm font-semibold text-slate-800">${esc(s.school_name || "โรงเรียน")}</div>
-          ${s.school_header_line2 ? `<div class="text-xs text-slate-600">${esc(s.school_header_line2)}</div>` : ""}
-          <div class="text-[11px] text-slate-500 mt-0.5">คำชี้แจง: ให้นักเรียนกรอกข้อมูลส่วนตัว และ กา ✓ ในช่อง ☐ ให้ครบถ้วน สมบูรณ์ (ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ) • ปีการศึกษา ${esc(s.academic_year || "2569")}</div>
-        </div>
-      `;
-
-      let bodyHtml = "";
-      if (type === "pp8_individual") {
-        const counselorDisplay = st.counselor_needed === "อื่น ๆ"
-          ? `อื่น ๆ (${st.counselor_other || ""})`
-          : (st.counselor_needed || "....................");
-
-        bodyHtml = `
-          <div class="flex justify-between items-start gap-4 mb-3 text-xs">
-            <div>
-              <div><b>ดล.๐๑</b> &nbsp;&nbsp; <b>เลขที่:</b> <u>${esc(st.number_in_class || "........")}</u> &nbsp;&nbsp; <b>ชื่อครูที่ปรึกษา:</b> <u>${esc(st.advisor_name || "............................")}</u></div>
-            </div>
-            <div>${photoFrameHtml}</div>
-          </div>
-
-          <div class="space-y-3 text-xs leading-relaxed">
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๑. ประวัติส่วนตัวนักเรียน</div>
-              <p>ชื่อ <u>${esc(st.prefix || "")}${esc(st.first_name || "....................")}</u> นามสกุล <u>${esc(st.last_name || "....................")}</u> ชั้น ม. <u>${esc(st.grade_level || "....")}/${esc(st.room || "....")}</u> ชื่อเล่น <u>${esc(st.nickname || "........")}</u> เลขประจำตัว <u>${esc(st.student_code || "............")}</u> โทรศัพท์ <u>${esc(st.phone || "............")}</u></p>
-              <p class="mt-1">เกิดวันที่ <u>${esc(st.birth_date || "..../..../........")}</u> สถานที่เกิด บ้านเลขที่ <u>${esc(st.birth_house_no || "....")}</u> หมู่ที่ <u>${esc(st.birth_moo || "....")}</u> บ้าน <u>${esc(st.birth_village || "..........")}</u> ตำบล <u>${esc(st.birth_subdistrict || "..........")}</u> อำเภอ <u>${esc(st.birth_district || "..........")}</u> จังหวัด <u>${esc(st.birth_province || "..........")}</u></p>
-              <p class="mt-1">อาศัยอยู่กับ <u>${esc(st.lives_with || "................")}</u> ระยะทางจากบ้านถึงโรงเรียน ประมาณ <u>${esc(st.distance_km || "......")}</u> กิโลเมตร ความสามารถ (พิเศษ) <u>${esc(st.special_talent || "....................")}</u></p>
-              <p class="mt-1">เดินทางมาโรงเรียนโดย: ${chkBox(st.commute_method === "เดิน")}เดิน ${chkBox(st.commute_method === "รถจักรยาน")}รถจักรยาน ${chkBox(st.commute_method === "รถจักรยานยนต์")}รถจักรยานยนต์ ${chkBox(st.commute_method === "รถรับส่ง")}รถรับส่ง ${chkBox(st.commute_method === "อื่น ๆ")}อื่น ๆ (ระบุ) <u>${esc(st.commute_other || "..........")}</u></p>
-              <p class="mt-1">งานอดิเรกของข้าพเจ้า <u>${esc(st.hobby || "....................")}</u> หน้าที่รับผิดชอบภายในบ้านที่ทำนอกเหนือการเรียน คือ <u>${esc(st.home_duty || "..............................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๒. ข้อมูลครอบครัวและผู้อุปการะ</div>
-              <p>ชื่อบิดา <u>${esc(st.father_name || "....................")}</u> อายุ <u>${esc(st.father_age || "....")}</u> ปี อาชีพ <u>${esc(st.father_job || "..............")}</u> ชื่อมารดา <u>${esc(st.mother_name || "....................")}</u> อายุ <u>${esc(st.mother_age || "....")}</u> ปี อาชีพ <u>${esc(st.mother_job || "..............")}</u></p>
-              <p class="mt-1">ที่อยู่บิดา/มารดา <u>${esc(st.parent_address || "..............................")}</u> โทรศัพท์ <u>${esc(st.parent_phone || "............")}</u></p>
-              <p class="mt-1">เป็นบุตรคนที่ <u>${esc(st.child_order || "..")}</u> ในจำนวนพี่น้องร่วมสายโลหิต <u>${esc(st.siblings_total || "..")}</u> คน เป็นชาย <u>${esc(st.siblings_male || "..")}</u> คน หญิง <u>${esc(st.siblings_female || "..")}</u> คน ประกอบอาชีพแล้ว <u>${esc(st.siblings_working || "..")}</u> คน อยู่ในความอุปการะของครอบครัว <u>${esc(st.siblings_dependent || "..")}</u> คน</p>
-              <p class="mt-1">สถานภาพบิดา มารดา: ${chkBox(st.parent_status === "อยู่ด้วยกัน")}อยู่ด้วยกัน ${chkBox(st.parent_status === "แยกกันอยู่")}แยกกันอยู่ ${chkBox(st.parent_status === "หย่าร้างกัน")}หย่าร้างกัน ${chkBox(st.parent_status === "อื่น ๆ")}อื่น ๆ ระบุ <u>${esc(st.parent_status_other || "........")}</u></p>
-              <p class="mt-1">รายได้ของครอบครัว: ${chkBox(String(st.family_income).includes("๒๗,๐๐๐") || String(st.family_income).includes("27,000"))}ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป ${chkBox(String(st.family_income).includes("๒๐,๐๐๐ - ๒๖,๙๙๙") || String(st.family_income).includes("20,000"))}๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี ${chkBox(String(st.family_income).includes("น้อยกว่า"))}น้อยกว่า ๒๐,๐๐๐ บาทต่อปี</p>
-              <p class="mt-1">ผู้ออกค่าใช้จ่ายในการเรียนให้คือ <u>${esc(st.sponsor_name || "....................")}</u> เกี่ยวข้องเป็น <u>${esc(st.sponsor_relation || "....................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๒. ด้านเกี่ยวกับสุขภาพ</div>
-              <p>น้ำหนัก <u>${esc(st.weight_kg || "......")}</u> กิโลกรัม ส่วนสูง <u>${esc(st.height_cm || "......")}</u> ซม. โรคประจำตัว <u>${esc(st.chronic_disease || "....................")}</u></p>
-              <p class="mt-1">โรคที่เคยเป็น <u>${esc(st.past_illness || "....................")}</u> ประวัติอุบัติเหตุและการรักษา <u>${esc(st.accident_history || "..............................")}</u> สถานที่เข้ารับการรักษา <u>${esc(st.hospital_history || "....................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๓. ด้านเกี่ยวกับเศรษฐกิจ</div>
-              <p>ข้าพเจ้ามีเงินใช้จ่ายในการมาโรงเรียนประมาณวันละ <u>${esc(st.daily_allowance || "......")}</u> บาท ข้าพเจ้ามีงานพิเศษทำคือ <u>${esc(st.part_time_job || "................")}</u> รายได้เฉลี่ยวันละ <u>${esc(st.part_time_income || "......")}</u> บาท</p>
-              <p class="mt-1">ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า: ${chkBox(st.expense_opinion === "มากเกินไป")}มากเกินไป ${chkBox(st.expense_opinion === "พอดี")}พอดี ${chkBox(st.expense_opinion === "ไม่พอใช้บางครั้ง")}ไม่พอใช้บางครั้ง ${chkBox(st.expense_opinion === "น้อยเกินไป")}น้อยเกินไป</p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน</div>
-              <p>โรงเรียนของข้าพเจ้า: ${chkBox(st.school_feeling === "น่าเรียนมาก")}น่าเรียนมาก ${chkBox(st.school_feeling === "น่าเรียนพอควร")}น่าเรียนพอควร ${chkBox(st.school_feeling === "ไม่น่าเรียนเลย")}ไม่น่าเรียนเลย</p>
-              <p class="mt-1">บรรยากาศในโรงเรียน: ${chkBox(st.school_warmth === "อบอุ่นมาก")}อบอุ่นมาก ${chkBox(st.school_warmth === "อบอุ่นพอควร")}อบอุ่นพอควร ${chkBox(st.school_warmth === "ห่างเหินกัน")}ห่างเหินกัน &nbsp;|&nbsp; ${chkBox(st.school_unity === "สามัคคีกัน")}สามัคคีกัน ${chkBox(st.school_unity === "ต่างคนต่างอยู่")}ต่างคนต่างอยู่ ${chkBox(st.school_unity === "แยกกันหลายหมู่")}แยกกันหลายหมู่</p>
-              <p class="mt-1">บรรยากาศของบ้านข้าพเจ้า: ${chkBox(st.home_warmth === "อบอุ่นมาก")}อบอุ่นมาก ${chkBox(st.home_warmth === "อบอุ่นพอควร")}อบอุ่นพอควร ${chkBox(st.home_warmth === "ห่างเหินกัน")}ห่างเหินกัน &nbsp;|&nbsp; ${chkBox(st.home_atmosphere === "สามัคคีกัน")}สามัคคีกัน ${chkBox(st.home_atmosphere === "ต่างคนต่างอยู่")}ต่างคนต่างอยู่ ${chkBox(st.home_atmosphere === "ไม่ลงรอยกันทั้งบ้าน")}ไม่ลงรอยกันทั้งบ้าน ${chkBox(st.home_atmosphere === "เงียบเหงาน่าเบื่อ")}เงียบเหงาน่าเบื่อ</p>
-              <p class="mt-1">สิ่งที่ข้าพเจ้าอยากให้ครอบครัวของข้าพเจ้าปรับปรุง คือ ๑. <u>${esc(extraData.family_imp_1 || st.family_improvement || "....................")}</u> ๒. <u>${esc(extraData.family_imp_2 || "....................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๕. ปัญหาที่กำลังประสบขณะนี้ (ด้านเกี่ยวกับการเรียน)</div>
-              <p>ปัจจุบันข้าพเจ้า: ${chkBox(extraData.study_prob_1 === "เรียนไม่เข้าใจ")}เรียนไม่เข้าใจ ${chkBox(extraData.study_prob_1 === "เบื่อเรียนบางวิชา")}เบื่อเรียนบางวิชา ${chkBox(extraData.study_prob_1 === "เรียนไม่ทันเพื่อน")}เรียนไม่ทันเพื่อน ${chkBox(extraData.study_prob_2 === "อยากเลิกเรียน")}อยากเลิกเรียน ${chkBox(extraData.study_prob_2 === "ต้องการให้เพื่อนช่วย")}ต้องการให้เพื่อนช่วย ${chkBox(extraData.study_prob_2 === "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้")}ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้</p>
-              <p class="mt-1">สาเหตุของปัญหาทางการเรียน เพราะ <u>${esc(st.learning_issue_cause || "........................................")}</u></p>
-              <p class="mt-1">ผลการเรียนเฉลี่ย — ม.๑: <u>${esc(extraData.gpa_m1 || "....")}</u> | ม.๒: <u>${esc(extraData.gpa_m2 || "....")}</u> | ม.๓: <u>${esc(extraData.gpa_m3 || "....")}</u> | ม.๔ (๑/๒): <u>${esc(extraData.gpa_m4_1 || "....")}</u> / <u>${esc(extraData.gpa_m4_2 || "....")}</u> | ม.๕ (๑/๒): <u>${esc(extraData.gpa_m5_1 || "....")}</u> / <u>${esc(extraData.gpa_m5_2 || "....")}</u> | ม.๖ (๑/๒): <u>${esc(extraData.gpa_m6_1 || "....")}</u> / <u>${esc(extraData.gpa_m6_2 || "....")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ</div>
-              <p>ข้าพเจ้ามีเพื่อนสนิท คือ <u>${esc(st.close_friend || "..................")}</u> ชั้น <u>${esc(extraData.close_friend_class || "........")}</u></p>
-              <p class="mt-1">เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น: ${chkBox(st.group_role === "ผู้นำ")}ผู้นำ ${chkBox(st.group_role === "ผู้ตาม")}ผู้ตาม ${chkBox(st.group_role === "ผู้นำบางโอกาสผู้ตามบางโอกาส")}ผู้นำบางโอกาสผู้ตามบางโอกาส</p>
-              <p class="mt-1">ข้าพเจ้าเข้ากับเพื่อนได้: ${chkBox(st.peer_adaptation === "ง่าย")}ง่าย ${chkBox(st.peer_adaptation === "ค่อนข้างง่าย")}ค่อนข้างง่าย ${chkBox(st.peer_adaptation === "ยาก")}ยาก</p>
-              <p class="mt-1">เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ: ${chkBox(st.adult_obedience === "ทำด้วยความกระตือรือร้น")}ทำด้วยความกระตือรือร้น ${chkBox(st.adult_obedience === "ทำเพราะเลี่ยงไม่ได้")}ทำเพราะเลี่ยงไม่ได้ ${chkBox(st.adult_obedience === "พยายามหลีกเลี่ยง")}พยายามหลีกเลี่ยง</p>
-              <p class="mt-1">เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ: ${chkBox(st.group_work === "ทำงานมากกว่าเพื่อน")}ทำงานมากกว่าเพื่อน ${chkBox(st.group_work === "ทำงานเท่ากับเพื่อน")}ทำงานเท่ากับเพื่อน ${chkBox(st.group_work === "ทำงานน้อยกว่าเพื่อน")}ทำงานน้อยกว่าเพื่อน</p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม</div>
-              <p>ข้าพเจ้ารู้สึกว่าโลกนี้: ${chkBox(st.world_view === "น่าอยู่")}น่าอยู่ ${chkBox(st.world_view === "ไม่น่าอยู่")}ไม่น่าอยู่ &nbsp;&nbsp; ข้าพเจ้ารู้สึกว่าตัวเอง: ${chkBox(st.self_worth === "มีค่า")}มีค่า ${chkBox(st.self_worth === "ไม่มีค่า")}ไม่มีค่า</p>
-              <p class="mt-1">ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ <u>${esc(st.good_person_trait || "........................................")}</u></p>
-              <p class="mt-1">ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ <u>${esc(st.good_society_trait || "........................................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๘. เป้าหมายของชีวิตในอนาคต</div>
-              <p>ข้าพเจ้าอยากประกอบอาชีพ <u>${esc(st.dream_career || "....................")}</u> เพราะ <u>${esc(st.dream_career_reason || "........................................")}</u></p>
-            </div>
-
-            <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                ${PP9_ITEMS.map(item => {
-                  const selVal = pp9State[item.key] || "ไม่มี";
-                  const isChecked = selVal !== "ไม่มี";
-                  return `<div>${chkBox(isChecked)}${esc(item.label)}</div>`;
-                }).join("")}
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">ระดับชั้น</label>
+                <input type="text" name="grade_level" value="${esc(student.grade_level || "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
-              <p class="mt-2">ข้าพเจ้าต้องการความช่วยเหลือ / ปรึกษา จาก: <u>${esc(counselorDisplay)}</u></p>
-              <div class="mt-3 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-4">
-                <div>ผู้กรอกข้อมูล: <u>${esc(st.sign_name || "........................................")}</u></div>
-                <div>วันที่กรอกข้อมูล: <u>${esc(st.sign_date || "......../......../........")}</u></div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">ห้อง</label>
+                <input type="text" name="room" value="${esc(student.room || "")}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
-            </div>
-          </div>
-        `;
-      } else {
-        bodyHtml = `
-          <p class="text-sm mb-3">จำนวนนักเรียน: <b>${AppState.students.length}</b> คน | กลุ่มเสี่ยง: <b>${AppState.students.filter(x => x.risk_level === "เสี่ยง").length}</b> คน | รายการช่วยเหลือ: <b>${AppState.followUps.length}</b> รายการ</p>
-          <table class="w-full text-xs border-collapse border border-slate-300">
-            <thead>
-              <tr class="bg-slate-100">
-                <th class="border p-2">รหัส</th>
-                <th class="border p-2">ชื่อ-นามสกุล</th>
-                <th class="border p-2">ชั้น/ห้อง</th>
-                <th class="border p-2">สถานะข้อมูล</th>
-                <th class="border p-2">ความเสี่ยง</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${AppState.students.map(x => `
-                <tr>
-                  <td class="border p-2">${esc(x.student_code)}</td>
-                  <td class="border p-2">${esc(x.first_name)} ${esc(x.last_name)}</td>
-                  <td class="border p-2">${esc(x.grade_level)}/${esc(x.room)}</td>
-                  <td class="border p-2">${esc(x.completeness_status || "ยังไม่กรอก")}</td>
-                  <td class="border p-2">${esc(x.risk_level || "ไม่เสี่ยง")}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-      }
-
-      const signBlock = `
-        <div class="grid grid-cols-2 gap-8 mt-8 pt-4 text-center text-xs">
-          <div>
-            <p>ลงชื่อ ...................................................... ผู้รายงาน</p>
-            <p class="mt-1">( ${esc(st.advisor_name || AppState.user.fullName || "............................................")} )</p>
-            <p class="text-slate-500">ครูประจำชั้น / ผู้รับผิดชอบ</p>
-          </div>
-          <div>
-            <p>ลงชื่อ ...................................................... ผู้อนุมัติ</p>
-            <p class="mt-1">( ${esc(s.director_name || "............................................")} )</p>
-            <p class="text-slate-500">ผู้อำนวยการสถานศึกษา</p>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("reportOutputArea").innerHTML = headerBlock + bodyHtml + signBlock;
-    }
-
-    // =======================================================================
-    // 6. USERS MANAGEMENT (Admin: เพิ่ม, แก้ไข, ลบ, เลื่อนเปิด/ระงับ ทุกระดับ)
-    // =======================================================================
-    function renderUsersPage(container) {
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <form id="userForm" onsubmit="submitUserForm(event)" class="glass-card rounded-2xl p-5 space-y-3 h-fit">
-            <h3 id="userFormTitle" class="font-bold text-slate-800">เพิ่มบัญชีผู้ใช้งาน</h3>
-            <input type="hidden" id="usr_id" name="user_id" />
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล</label>
-              <input type="text" id="usr_full_name" name="full_name" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
-              <input type="text" id="usr_username" name="username" required class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">รหัสผ่าน (เว้นว่างหากแก้ไขโดยไม่เปลี่ยนรหัส)</label>
-              <input type="password" id="usr_password" name="password" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ระดับสิทธิ์</label>
-              <select id="usr_role" name="role" class="w-full px-3 py-2 rounded-xl border text-sm bg-white">
-                <option value="TEACHER">ครู / ครูประจำชั้น (TEACHER)</option>
-                <option value="EXECUTIVE">ผู้บริหาร (EXECUTIVE)</option>
-                <option value="ADMIN">ผู้ดูแลระบบ (ADMIN)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ห้องที่รับผิดชอบ (คั่นด้วยจุลภาค เช่น ม.1/1,ม.1/2 หรือ ALL)</label>
-              <input type="text" id="usr_classrooms" name="classrooms" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div class="flex gap-2">
-              <button type="submit" class="flex-1 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">บันทึกผู้ใช้งาน</button>
-              <button type="button" onclick="resetUserForm()" class="px-3 py-2 rounded-xl border text-slate-600 text-xs">ล้างฟอร์ม</button>
-            </div>
-          </form>
-
-          <div class="lg:col-span-2 glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-slate-800 mb-3">รายชื่อผู้ใช้งานทุกระดับ (${AppState.users.length} บัญชี)</h3>
-            ${!AppState.users.length ? `<p class="text-sm text-slate-400 py-6 text-center">ยังไม่มีบัญชีผู้ใช้งานเพิ่มเติม</p>` : `
-              <div class="space-y-2.5 text-sm">
-                ${AppState.users.map(u => {
-                  const isActive = u.status === "ACTIVE";
-                  return `
-                    <div class="p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
-                      <div>
-                        <div class="font-bold text-slate-900">${esc(u.full_name)} <span class="text-xs font-normal text-slate-500">(@${esc(u.username)})</span></div>
-                        <div class="text-xs text-blue-700 font-medium">สิทธิ์: ${esc(u.role)} • ห้อง: ${esc(u.assigned_classrooms || "-")}</div>
-                      </div>
-                      <div class="flex items-center gap-3">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium">
-                          <input type="checkbox" ${isActive ? "checked" : ""} onchange="toggleUserSwitch('${esc(u.user_id)}', this.checked)" class="w-4 h-4 accent-emerald-600 rounded" />
-                          <span class="${isActive ? "text-emerald-700" : "text-amber-700"}">${isActive ? "เปิดใช้งาน" : "ระงับ"}</span>
-                        </label>
-                        <button onclick="editUserRow('${esc(u.user_id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium hover:bg-blue-100">แก้ไข</button>
-                        <button onclick="confirmDeleteUser('${esc(u.user_id)}', '${esc(u.full_name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100">ลบ</button>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    function editUserRow(userId) {
-      const u = AppState.users.find(x => x.user_id === userId);
-      if (!u) return;
-      document.getElementById("userFormTitle").textContent = "แก้ไขบัญชีผู้ใช้งาน: " + u.full_name;
-      document.getElementById("usr_id").value = u.user_id;
-      document.getElementById("usr_full_name").value = u.full_name || "";
-      document.getElementById("usr_username").value = u.username || "";
-      document.getElementById("usr_password").value = "";
-      document.getElementById("usr_role").value = u.role || "TEACHER";
-      let clsArr = [];
-      try { clsArr = JSON.parse(u.assigned_classrooms || "[]"); } catch(e){}
-      document.getElementById("usr_classrooms").value = Array.isArray(clsArr) ? clsArr.join(",") : (u.assigned_classrooms || "");
-    }
-
-    function resetUserForm() {
-      document.getElementById("userFormTitle").textContent = "เพิ่มบัญชีผู้ใช้งาน";
-      document.getElementById("userForm").reset();
-      document.getElementById("usr_id").value = "";
-    }
-
-    async function submitUserForm(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const rawClass = (fd.get("classrooms") || "").split(",").map(x => x.trim()).filter(Boolean);
-      const userId = fd.get("user_id") || "";
-      const password = fd.get("password") || "";
-      if (!userId && !password) {
-        showToast("กรุณากรอกรหัสผ่านสำหรับบัญชีใหม่", "error");
-        return;
-      }
-      const res = await callApi("saveUser", {
-        user: {
-          user_id: userId,
-          full_name: fd.get("full_name"),
-          username: fd.get("username"),
-          password: password,
-          role: fd.get("role"),
-          assignedClassrooms: rawClass
-        }
-      }, true, "กำลังบันทึกข้อมูลผู้ใช้งาน...");
-      if (res.success) {
-        showToast(res.message, "success");
-        resetUserForm();
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    async function toggleUserSwitch(userId, isChecked) {
-      const nextStatus = isChecked ? "ACTIVE" : "SUSPENDED";
-      const res = await callApi("toggleUserStatus", { userId, status: nextStatus }, true, "กำลังเปลี่ยนสถานะบัญชี...");
-      if (res.success) {
-        showToast(res.message, "success");
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    async function confirmDeleteUser(userId, fullName) {
-      const ok = await openConfirm("ยืนยันการลบผู้ใช้งาน", `ต้องการลบผู้ใช้งาน "${fullName}" ออกจากระบบใช่หรือไม่?`);
-      if (!ok) return;
-      const res = await callApi("deleteUser", { userId }, true, "กำลังลบผู้ใช้งาน...");
-      if (res.success) {
-        showToast(res.message, "success");
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
-      }
-    }
-
-    // =======================================================================
-    // 7. SETTINGS
-    // =======================================================================
-    function renderSettingsPage(container) {
-      const s = AppState.settings || {};
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <form onsubmit="submitSystemSettings(event)" class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="font-bold text-slate-800">ตั้งค่าโรงเรียนและหัวกระดาษรายงาน</h3>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อโรงเรียน</label>
-              <input type="text" name="school_name" value="${esc(s.school_name || "")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ข้อความหัวกระดาษบรรทัดหลัก</label>
-              <input type="text" name="school_header_line1" value="${esc(s.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ข้อความหัวกระดาษบรรทัดรอง / สังกัด</label>
-              <input type="text" name="school_header_line2" value="${esc(s.school_header_line2 || "")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อผู้อำนวยการสถานศึกษา (ผู้ลงนาม)</label>
-              <input type="text" name="director_name" value="${esc(s.director_name || "")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">ปีการศึกษา</label>
-                <input type="text" name="academic_year" value="${esc(s.academic_year || "2569")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">ภาคเรียน</label>
-                <input type="text" name="semester" value="${esc(s.semester || "1")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                <input type="text" name="academic_year" value="${esc(student.academic_year || STATE.settings.academic_year || "2569")}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
               </div>
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 text-white text-sm font-semibold">บันทึกการตั้งค่า</button>
-          </form>
+          </div>
 
-          <div class="glass-card rounded-2xl p-5 space-y-4 h-fit">
-            <h3 class="font-bold text-slate-800">อัปโหลดตรา/โลโก้โรงเรียนสำหรับหัวกระดาษ</h3>
-            <div class="flex items-center gap-4">
-              <img id="settingLogoPreview" src="${esc(s.school_logo_data_url || "")}" alt="โลโก้ปัจจุบัน" class="w-20 h-20 object-contain rounded-2xl border bg-slate-50 p-1 ${s.school_logo_data_url ? "" : "hidden"}" />
-              <div class="flex-1 space-y-2">
-                <input type="file" accept="image/*" onchange="handleUploadLogo(event)" class="text-xs w-full" />
-                <p class="text-xs text-slate-500">ตราโรงเรียนและชื่อโรงเรียนจะถูกนำไปแสดงบนหัวกระดาษรายงาน ปพ.๘ อัตโนมัติ</p>
+          ${renderSec3To9FormHtml(student)}
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" onclick="switchView('students')" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 text-sm">ยกเลิก</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">บันทึกข้อมูลระเบียน</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function renderPp8ReportView() {
+      const student = STATE.students.find(s => s.student_id === STATE.reportStudentId) || STATE.students[0] || {};
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-700">เลือกนักเรียน:</label>
+              <select onchange="onReportStudentChange(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                ${STATE.students.map(s => `
+                  <option value="${esc(s.student_id)}" ${s.student_id === student.student_id ? "selected" : ""}>
+                    ${esc((s.student_code || "") + " - " + (s.prefix || "") + (s.first_name || "") + " " + (s.last_name || ""))}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">พิมพ์ใบรายงาน ปพ.๘</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto print-sheet space-y-4">
+            <div class="text-center border-b border-slate-300 pb-3">
+              <div class="font-bold text-base">${esc(STATE.settings.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)")}</div>
+              <div class="text-xs text-slate-700">${esc(STATE.settings.school_name || "")} ${esc(STATE.settings.school_header_line2 || "")}</div>
+              <div class="text-xs mt-1">
+                ชื่อ-นามสกุล: <u>${esc((student.prefix || "") + (student.first_name || "") + " " + (student.last_name || ""))}</u>
+                &nbsp;&nbsp; รหัสประจำตัว: <u>${esc(student.student_code || "............")}</u>
+                &nbsp;&nbsp; ชั้น/ห้อง: <u>${esc((student.grade_level || "....") + "/" + (student.room || "...."))}</u>
               </div>
             </div>
-            <hr />
-            <button onclick="downloadBackupJson()" class="w-full py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
-              💾 สำรองข้อมูลทั้งระบบ (.json)
-            </button>
+
+            ${renderSec3To9ReportHtml(student)}
           </div>
         </div>
       `;
     }
 
-    async function submitSystemSettings(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const settings = {};
-      fd.forEach((v, k) => settings[k] = v);
-      const res = await callApi("saveSettings", { settings }, true, "กำลังบันทึกการตั้งค่า...");
-      if (res.success) {
-        AppState.settings = res.settings || settings;
-        applyBrandingToUI();
-        showToast(res.message, "success");
-      } else { showToast(res.message, "error"); }
-    }
+    function renderStudentLinkView(linkToken) {
+      if (!STATE.tempLinkData) {
+        return `
+          <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow p-6 max-w-md w-full text-center text-sm text-slate-600">
+              กำลังตรวจสอบลิงก์กรอกข้อมูล...
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="max-w-4xl mx-auto p-4 sm:p-6">
+          <form onsubmit="handleStudentLinkSubmit(event, '${esc(linkToken)}')" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+            <div class="border-b border-slate-200 pb-3">
+              <h1 class="text-base font-bold text-blue-950">แบบกรอกข้อมูลระเบียนสะสมนักเรียน (ปพ.๘)</h1>
+              <p class="text-xs text-slate-600">ชั้น ${esc(STATE.tempLinkData.gradeLevel || "")}/${esc(STATE.tempLinkData.room || "")} ปีการศึกษา ${esc(STATE.tempLinkData.academicYear || "")}</p>
+            </div>
 
-    async function handleUploadLogo(e) {
-      const file = e.target.files[0];
-      if (!file || !file.type.startsWith("image/")) { showToast("กรุณาเลือกไฟล์รูปภาพโลโก้", "error"); return; }
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        const dataUrl = ev.target.result;
-        const res = await callApi("uploadSchoolLogo", { base64Data: dataUrl.split(",")[1], mimeType: file.type }, true, "กำลังอัปโหลดโลโก้โรงเรียน...");
-        if (res.success) {
-          AppState.settings.school_logo_data_url = res.logoDataUrl || dataUrl;
-          applyBrandingToUI();
-          const prev = document.getElementById("settingLogoPreview");
-          if (prev) { prev.src = AppState.settings.school_logo_data_url; prev.classList.remove("hidden"); }
-          showToast(res.message, "success");
-        } else { showToast(res.message, "error"); }
-      };
-      reader.readAsDataURL(file);
-    }
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">รหัสนักเรียน</label>
+                <input type="text" name="student_code" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ</label>
+                <input type="text" name="first_name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">นามสกุล</label>
+                <input type="text" name="last_name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
 
-    async function downloadBackupJson() {
-      const res = await callApi("exportFullBackup", {}, true, "กำลังสร้างไฟล์สำรองข้อมูล...");
-      if (res.success && res.backup) {
-        const blob = new Blob([JSON.stringify(res.backup, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "backup_student_pp8_" + Date.now() + ".json";
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว", "success");
-      } else { showToast(res.message, "error"); }
+            ${renderSec3To9FormHtml({})}
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">ส่งข้อมูล</button>
+            </div>
+          </form>
+        </div>
+      `;
     }
 
     // =======================================================================
-    // UI HELPERS
+    // 5. EVENT HANDLERS
     // =======================================================================
-    function showToast(msg, type = "info") {
-      const colors = { success: "bg-emerald-700 text-white", error: "bg-rose-700 text-white", info: "bg-slate-800 text-white" };
-      const el = document.createElement("div");
-      el.className = `px-4 py-3 rounded-2xl shadow-lg text-sm font-medium ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      document.getElementById("toastContainer").appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+    function switchView(viewName) {
+      STATE.view = viewName;
+      render();
     }
 
-    function showLoading(text) {
-      document.getElementById("loadingText").textContent = text || "กำลังประมวลผล...";
-      const el = document.getElementById("loadingOverlay");
-      el.classList.remove("hidden"); el.classList.add("flex");
+    function startNewStudentForm() {
+      STATE.editingStudent = {};
+      STATE.view = "form";
+      render();
     }
 
-    function hideLoading() {
-      const el = document.getElementById("loadingOverlay");
-      el.classList.add("hidden"); el.classList.remove("flex");
+    function openEditStudent(studentId) {
+      const found = STATE.students.find(s => s.student_id === studentId);
+      STATE.editingStudent = found ? Object.assign({}, found) : {};
+      STATE.view = "form";
+      render();
     }
 
-    function openConfirm(title, message) {
-      document.getElementById("confirmTitle").textContent = title;
-      document.getElementById("confirmMessage").textContent = message;
-      const modal = document.getElementById("confirmModal");
-      modal.classList.remove("hidden"); modal.classList.add("flex");
-      return new Promise(resolve => { confirmResolver = resolve; });
+    function openStudentReport(studentId) {
+      STATE.reportStudentId = studentId;
+      STATE.view = "report";
+      render();
     }
 
-    function closeConfirm(result) {
-      const modal = document.getElementById("confirmModal");
-      modal.classList.add("hidden"); modal.classList.remove("flex");
-      if (confirmResolver) { confirmResolver(result); confirmResolver = null; }
+    function onReportStudentChange(studentId) {
+      STATE.reportStudentId = studentId;
+      render();
     }
 
-    function phoneBadge(phone) {
-      const p = String(phone || "").trim();
-      if (!p) return `<span class="text-xs text-slate-400">-</span>`;
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile) return `<a href="tel:${esc(p)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium">📞 ${esc(p)}</a>`;
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs">📞 ${esc(p)}</span>`;
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const res = await apiCall("login", {
+        username: fd.get("username"),
+        password: fd.get("password")
+      });
+      if (!res.success) {
+        alert(res.message || "เข้าสู่ระบบไม่สำเร็จ");
+        return;
+      }
+      STATE.token = res.token;
+      STATE.user = res.user;
+      sessionStorage.setItem("pp8_token", res.token);
+      sessionStorage.setItem("pp8_user", JSON.stringify(res.user));
+      await loadBootstrap();
+      STATE.view = "dashboard";
+      render();
     }
 
-    function uniqueValues(arr, key) {
-      return [...new Set(arr.map(x => x[key]).filter(Boolean))];
+    async function handleLogout() {
+      await apiCall("logout");
+      STATE.token = "";
+      STATE.user = null;
+      sessionStorage.removeItem("pp8_token");
+      sessionStorage.removeItem("pp8_user");
+      render();
     }
 
-    function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function collectFormObject(formEl) {
+      const raw = {};
+      const fd = new FormData(formEl);
+      fd.forEach((val, key) => {
+        raw[key] = val;
+      });
+      return packSec3To9Payload(raw);
     }
+
+    async function handleSaveStudentSubmit(event) {
+      event.preventDefault();
+      try {
+        const studentPayload = collectFormObject(event.target);
+        const res = await apiCall("saveStudent", { student: studentPayload });
+        if (!res.success) {
+          alert(res.message || "บันทึกข้อมูลไม่สำเร็จ");
+          return;
+        }
+        await loadBootstrap();
+        if (res.student && res.student.student_id) {
+          STATE.reportStudentId = res.student.student_id;
+        }
+        STATE.view = "students";
+        render();
+        alert(res.message || "บันทึกข้อมูลเรียบร้อยแล้ว");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function validateStudentLink(linkToken) {
+      const res = await apiCall("validateStudentLink", { linkToken });
+      if (!res.success) {
+        alert(res.message || "ลิงก์ไม่ถูกต้องหรือหมดอายุ");
+        return;
+      }
+      STATE.tempLinkData = res.data;
+      STATE.settings = res.branding || {};
+      render();
+    }
+
+    async function handleStudentLinkSubmit(event, linkToken) {
+      event.preventDefault();
+      try {
+        const studentPayload = collectFormObject(event.target);
+        const res = await apiCall("submitStudentFormByLink", {
+          linkToken,
+          student: studentPayload
+        });
+        if (!res.success) {
+          alert(res.message || "ส่งข้อมูลไม่สำเร็จ");
+          return;
+        }
+        alert(res.message || "ส่งข้อมูลเรียบร้อยแล้ว");
+        event.target.reset();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // =======================================================================
+    // 6. INITIALIZE
+    // =======================================================================
+    (async function init() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (!urlParams.get("link") && STATE.token) {
+        await loadBootstrap();
+      }
+      render();
+    })();
   </script>
 </body>
 </html>
