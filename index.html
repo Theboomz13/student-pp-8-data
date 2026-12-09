@@ -89,7 +89,7 @@
     </div>
   </div>
 
-  <!-- Detail Modal (สำหรับดูรายละเอียดในแผนการช่วยเหลือ / แก้ไขผู้ใช้) -->
+  <!-- Detail Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between border-b pb-3 mb-4">
@@ -267,7 +267,21 @@
       formPhotoPayload: null
     };
 
+    const PP9_ITEMS = [
+      { key: "p9_1", label: "๙.๑ เรื่องครอบครัว", tickText: "มีปัญหาเรื่องครอบครัว" },
+      { key: "p9_2", label: "๙.๒ เรื่องการเรียน", tickText: "มีปัญหาเรื่องการเรียน" },
+      { key: "p9_3", label: "๙.๓ เรื่องสุขภาพ", tickText: "มีปัญหาเรื่องสุขภาพ" },
+      { key: "p9_4", label: "๙.๔ เรื่องเศรษฐกิจ", tickText: "มีปัญหาเรื่องเศรษฐกิจ" },
+      { key: "p9_5", label: "๙.๕ เรื่องการคบเพื่อน", tickText: "มีปัญหาเรื่องการคบเพื่อน" },
+      { key: "p9_6", label: "๙.๖ เรื่องการวางตัวในสังคม", tickText: "มีปัญหาเรื่องการวางตัวในสังคม" },
+      { key: "p9_7", label: "๙.๗ เรื่องการใช้เวลาว่าง", tickText: "มีปัญหาเรื่องการใช้เวลาว่าง" },
+      { key: "p9_8", label: "๙.๘ เรื่องการเลือกอาชีพ", tickText: "มีปัญหาเรื่องการเลือกอาชีพ" },
+      { key: "p9_9", label: "๙.๙ เรื่องการเลือกศึกษาต่อ", tickText: "มีปัญหาเรื่องการเลือกศึกษาต่อ" },
+      { key: "p9_10", label: "๙.๑๐ เรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน", tickText: "มีปัญหาเรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน" }
+    ];
+
     let confirmResolver = null;
+    let pendingCompressedPhoto = null;
 
     // =======================================================================
     // API CLIENT
@@ -443,7 +457,7 @@
     }
 
     // =======================================================================
-    // SIDEBAR MENUS (ตามชื่อเมนูที่อัปเดต)
+    // SIDEBAR MENUS
     // =======================================================================
     function buildSidebarMenu() {
       const role = AppState.user.role;
@@ -685,7 +699,7 @@
     }
 
     // =======================================================================
-    // 2. STUDENT MANAGEMENT & FORM WITH PHOTO INSERTION
+    // 2. STUDENT MANAGEMENT & PP8 FORM BUILDER
     // =======================================================================
     function renderStudentsPage(container) {
       const canEdit = AppState.user.role !== "EXECUTIVE";
@@ -802,32 +816,54 @@
       `;
     }
 
-    function buildPp8FieldsHtml(s = {}, includePhotoBox = true) {
-      const field = (label, name, type = "text", options = null) => {
-        const val = esc(s[name] || "");
-        if (type === "select" && Array.isArray(options)) {
-          return `
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
-              <select name="${name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="">-- เลือก --</option>
-                ${options.map(o => `<option value="${esc(o)}" ${s[name] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
-              </select>
-            </div>
-          `;
-        }
-        return `
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
-            <input type="${type}" name="${name}" value="${val}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        `;
-      };
+    function parseJsonSafe(val) {
+      if (!val) return null;
+      if (typeof val === "object") return val;
+      try {
+        const t = String(val).trim();
+        if (t.startsWith("{") || t.startsWith("[")) return JSON.parse(t);
+      } catch (e) {}
+      return null;
+    }
 
-      const section = (title, inner) => `
+    function toggleCounselorOther(selectEl) {
+      const wrap = selectEl.closest("[data-counselor-wrap]");
+      if (!wrap) return;
+      const box = wrap.querySelector("[data-counselor-other-box]");
+      const input = wrap.querySelector("input[name='counselor_other']");
+      const isOther = selectEl.value === "อื่น ๆ";
+      if (box) box.classList.toggle("hidden", !isOther);
+      if (input) {
+        input.required = isOther;
+        if (!isOther) input.value = "";
+      }
+    }
+
+    function buildPp8FieldsHtml(s = {}, includePhotoBox = true) {
+      const extraData = parseJsonSafe(s.gpa_history_json) || {};
+      const pp9State = parseJsonSafe(s.current_problems) || {};
+
+      const dropdown = (label, name, options, currentVal) => `
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
+          <select name="${name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="">-- เลือก --</option>
+            ${options.map(o => `<option value="${esc(o)}" ${currentVal === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
+          </select>
+        </div>
+      `;
+
+      const textInput = (label, name, currentVal = "", placeholder = "") => `
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">${label}</label>
+          <input type="text" name="${name}" value="${esc(currentVal || "")}" placeholder="${esc(placeholder)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+        </div>
+      `;
+
+      const section = (title, bodyContent) => `
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/40 space-y-3">
           <h4 class="font-bold text-blue-900 text-sm border-b border-slate-200 pb-2">${title}</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${inner}</div>
+          ${bodyContent}
         </div>
       `;
 
@@ -845,80 +881,217 @@
         </div>
       ` : "";
 
+      const sec1And2 = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${textInput("เลขที่", "number_in_class", s.number_in_class)}
+          ${textInput("ชื่อครูที่ปรึกษา", "advisor_name", s.advisor_name)}
+          ${textInput("รหัสนักเรียน", "student_code", s.student_code)}
+          ${textInput("คำนำหน้า", "prefix", s.prefix)}
+          ${textInput("ชื่อ", "first_name", s.first_name)}
+          ${textInput("นามสกุล", "last_name", s.last_name)}
+          ${textInput("ชื่อเล่น", "nickname", s.nickname)}
+          ${textInput("ระดับชั้น (เช่น ม.1)", "grade_level", s.grade_level)}
+          ${textInput("ห้องเรียน", "room", s.room)}
+          ${textInput("เบอร์โทรศัพท์", "phone", s.phone)}
+          ${textInput("วัน เดือน ปี พ.ศ. เกิด", "birth_date", s.birth_date)}
+          ${textInput("สถานที่เกิด บ้านเลขที่", "birth_house_no", s.birth_house_no)}
+          ${textInput("หมู่ที่เกิด", "birth_moo", s.birth_moo)}
+          ${textInput("บ้านเกิด", "birth_village", s.birth_village)}
+          ${textInput("ตำบลเกิด", "birth_subdistrict", s.birth_subdistrict)}
+          ${textInput("อำเภอเกิด", "birth_district", s.birth_district)}
+          ${textInput("จังหวัดเกิด", "birth_province", s.birth_province)}
+          ${textInput("อาศัยอยู่กับ", "lives_with", s.lives_with)}
+          ${textInput("ระยะทางถึงโรงเรียน (กม.)", "distance_km", s.distance_km)}
+          ${dropdown("เดินทางมาโรงเรียนโดย", "commute_method", ["เดิน", "รถจักรยาน", "รถจักรยานยนต์", "รถรับส่ง", "อื่น ๆ"], s.commute_method)}
+          ${textInput("เดินทางอื่น ๆ (ระบุ)", "commute_other", s.commute_other)}
+          ${textInput("ความสามารถ (พิเศษ)", "special_talent", s.special_talent)}
+          ${textInput("งานอดิเรกของข้าพเจ้า", "hobby", s.hobby)}
+          ${textInput("หน้าที่รับผิดชอบภายในบ้าน", "home_duty", s.home_duty)}
+          ${textInput("ชื่อบิดา", "father_name", s.father_name)}
+          ${textInput("อายุบิดา (ปี)", "father_age", s.father_age)}
+          ${textInput("อาชีพบิดา", "father_job", s.father_job)}
+          ${textInput("ชื่อมารดา", "mother_name", s.mother_name)}
+          ${textInput("อายุมารดา (ปี)", "mother_age", s.mother_age)}
+          ${textInput("อาชีพมารดา", "mother_job", s.mother_job)}
+          ${textInput("ที่อยู่บิดา/มารดา", "parent_address", s.parent_address)}
+          ${textInput("โทรศัพท์ผู้ปกครอง", "parent_phone", s.parent_phone)}
+          ${textInput("เป็นบุตรคนที่", "child_order", s.child_order)}
+          ${textInput("พี่น้องร่วมสายโลหิต (คน)", "siblings_total", s.siblings_total)}
+          ${textInput("พี่น้องชาย (คน)", "siblings_male", s.siblings_male)}
+          ${textInput("พี่น้องหญิง (คน)", "siblings_female", s.siblings_female)}
+          ${textInput("ประกอบอาชีพแล้ว (คน)", "siblings_working", s.siblings_working)}
+          ${textInput("อยู่ในความอุปการะ (คน)", "siblings_dependent", s.siblings_dependent)}
+          ${dropdown("สถานภาพบิดา มารดา", "parent_status", ["อยู่ด้วยกัน", "แยกกันอยู่", "หย่าร้างกัน", "อื่น ๆ"], s.parent_status)}
+          ${textInput("สถานภาพอื่น ๆ (ระบุ)", "parent_status_other", s.parent_status_other)}
+          ${dropdown("รายได้ของครอบครัว", "family_income", ["ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป", "๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี", "น้อยกว่า ๒๐,๐๐๐ บาทต่อปี"], s.family_income)}
+          ${textInput("ผู้ออกค่าใช้จ่ายในการเรียนให้คือ", "sponsor_name", s.sponsor_name)}
+          ${textInput("เกี่ยวข้องเป็น", "sponsor_relation", s.sponsor_relation)}
+          ${textInput("น้ำหนัก (กิโลกรัม)", "weight_kg", s.weight_kg)}
+          ${textInput("ส่วนสูง (ซม.)", "height_cm", s.height_cm)}
+          ${textInput("โรคประจำตัว", "chronic_disease", s.chronic_disease)}
+          ${textInput("โรคที่เคยเป็น", "past_illness", s.past_illness)}
+          ${textInput("ประวัติอุบัติเหตุ / การรักษา", "accident_history", s.accident_history)}
+          ${textInput("สถานที่เข้ารับการรักษา", "hospital_history", s.hospital_history)}
+        </div>
+      `;
+
+      const sec3Economy = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${textInput("เงินใช้จ่ายในการมาโรงเรียนประมาณวันละ (บาท)", "daily_allowance", s.daily_allowance)}
+          ${textInput("งานพิเศษที่ทำคือ", "part_time_job", s.part_time_job)}
+          ${textInput("รายได้เฉลี่ยวันละ (บาท)", "part_time_income", s.part_time_income)}
+          ${dropdown("ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า", "expense_opinion", ["มากเกินไป", "พอดี", "ไม่พอใช้บางครั้ง", "น้อยเกินไป"], s.expense_opinion)}
+        </div>
+      `;
+
+      const sec4Env = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${dropdown("โรงเรียนของข้าพเจ้า", "school_feeling", ["น่าเรียนมาก", "น่าเรียนพอควร", "ไม่น่าเรียนเลย"], s.school_feeling)}
+          ${dropdown("บรรยากาศในโรงเรียน (แถวที่ ๑)", "school_warmth", ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"], s.school_warmth)}
+          ${dropdown("บรรยากาศในโรงเรียน (แถวที่ ๒)", "school_unity", ["สามัคคีกัน", "ต่างคนต่างอยู่", "แยกกันหลายหมู่"], s.school_unity)}
+          ${dropdown("บรรยากาศของบ้านข้าพเจ้า (แถวที่ ๑)", "home_warmth", ["อบอุ่นมาก", "อบอุ่นพอควร", "ห่างเหินกัน"], s.home_warmth)}
+          ${dropdown("บรรยากาศของบ้านข้าพเจ้า (แถวที่ ๒)", "home_atmosphere", ["สามัคคีกัน", "ต่างคนต่างอยู่", "ไม่ลงรอยกันทั้งบ้าน", "เงียบเหงาน่าเบื่อ"], s.home_atmosphere)}
+          ${textInput("สิ่งที่อยากให้ครอบครัวปรับปรุง ๑", "family_imp_1", extraData.family_imp_1 || s.family_improvement || "")}
+          ${textInput("สิ่งที่อยากให้ครอบครัวปรับปรุง ๒", "family_imp_2", extraData.family_imp_2 || "")}
+        </div>
+      `;
+
+      const sec5Study = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${dropdown("ปัจจุบันข้าพเจ้า (กลุ่มที่ ๑)", "study_prob_1", ["เรียนไม่เข้าใจ", "เบื่อเรียนบางวิชา", "เรียนไม่ทันเพื่อน"], extraData.study_prob_1 || "")}
+          ${dropdown("ปัจจุบันข้าพเจ้า (กลุ่มที่ ๒)", "study_prob_2", ["อยากเลิกเรียน", "ต้องการให้เพื่อนช่วย", "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้"], extraData.study_prob_2 || "")}
+          ${textInput("สาเหตุของปัญหาทางการเรียน เพราะ", "learning_issue_cause", s.learning_issue_cause)}
+          ${textInput("เกรดเฉลี่ย ม.๑", "gpa_m1", extraData.gpa_m1 || "")}
+          ${textInput("เกรดเฉลี่ย ม.๒", "gpa_m2", extraData.gpa_m2 || "")}
+          ${textInput("เกรดเฉลี่ย ม.๓", "gpa_m3", extraData.gpa_m3 || "")}
+          ${textInput("ม.๔ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m4_1", extraData.gpa_m4_1 || "")}
+          ${textInput("ม.๔ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m4_2", extraData.gpa_m4_2 || "")}
+          ${textInput("ม.๕ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m5_1", extraData.gpa_m5_1 || "")}
+          ${textInput("ม.๕ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m5_2", extraData.gpa_m5_2 || "")}
+          ${textInput("ม.๖ ภาคเรียนที่ ๑ เกรดเฉลี่ย", "gpa_m6_1", extraData.gpa_m6_1 || "")}
+          ${textInput("ม.๖ ภาคเรียนที่ ๒ เกรดเฉลี่ย", "gpa_m6_2", extraData.gpa_m6_2 || "")}
+        </div>
+      `;
+
+      const sec6Social = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${textInput("ข้าพเจ้ามีเพื่อนสนิท คือ", "close_friend", s.close_friend)}
+          ${textInput("เพื่อนสนิทอยู่ชั้น", "close_friend_class", extraData.close_friend_class || "")}
+          ${dropdown("เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น", "group_role", ["ผู้นำ", "ผู้ตาม", "ผู้นำบางโอกาสผู้ตามบางโอกาส"], s.group_role)}
+          ${dropdown("ข้าพเจ้าเข้ากับเพื่อนได้", "peer_adaptation", ["ง่าย", "ค่อนข้างง่าย", "ยาก"], s.peer_adaptation)}
+          ${dropdown("เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ", "adult_obedience", ["ทำด้วยความกระตือรือร้น", "ทำเพราะเลี่ยงไม่ได้", "พยายามหลีกเลี่ยง"], s.adult_obedience)}
+          ${dropdown("เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ", "group_work", ["ทำงานมากกว่าเพื่อน", "ทำงานเท่ากับเพื่อน", "ทำงานน้อยกว่าเพื่อน"], s.group_work)}
+        </div>
+      `;
+
+      const sec7And8 = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${dropdown("ข้าพเจ้ารู้สึกว่าโลกนี้", "world_view", ["น่าอยู่", "ไม่น่าอยู่"], s.world_view)}
+          ${dropdown("ข้าพเจ้ารู้สึกว่าตัวเอง", "self_worth", ["มีค่า", "ไม่มีค่า"], s.self_worth)}
+          ${textInput("ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ", "good_person_trait", s.good_person_trait)}
+          ${textInput("ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ", "good_society_trait", s.good_society_trait)}
+          ${textInput("ข้าพเจ้าอยากประกอบอาชีพ", "dream_career", s.dream_career)}
+          ${textInput("เพราะ (เหตุผลที่อยากประกอบอาชีพ)", "dream_career_reason", s.dream_career_reason)}
+        </div>
+      `;
+
+      const isOtherCounselor = s.counselor_needed === "อื่น ๆ";
+      const counselorOpts = ["บิดา", "มารดา", "ครูแนะแนว", "ครูที่ปรึกษา", "เพื่อน", "อื่น ๆ"];
+
+      const sec9Problems = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${PP9_ITEMS.map(item => {
+            const cur = pp9State[item.key] || "ไม่มี";
+            return `
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">${esc(item.label)}</label>
+                <select name="${item.key}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ไม่มี" ${cur === "ไม่มี" ? "selected" : ""}>ไม่มี</option>
+                  <option value="${esc(item.tickText)}" ${cur === item.tickText ? "selected" : ""}>${esc(item.tickText)}</option>
+                </select>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div data-counselor-wrap class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">บุคคลที่ต้องการขอความช่วยเหลือ / ปรึกษา</label>
+            <select name="counselor_needed" onchange="toggleCounselorOther(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="">-- เลือก --</option>
+              ${counselorOpts.map(opt => `<option value="${esc(opt)}" ${s.counselor_needed === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}
+            </select>
+          </div>
+          <div data-counselor-other-box class="${isOtherCounselor ? "" : "hidden"}">
+            <label class="block text-xs font-semibold text-rose-700 mb-1">ระบุบุคคลที่ต้องการขอความช่วยเหลือ (บังคับกรอกเมื่อเลือก อื่น ๆ)</label>
+            <input type="text" name="counselor_other" value="${esc(s.counselor_other || "")}" ${isOtherCounselor ? "required" : ""} placeholder="โปรดระบุ..." class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+          ${textInput("ผู้กรอกข้อมูล", "sign_name", s.sign_name || ((s.first_name || "") + (s.last_name ? " " + s.last_name : "")).trim())}
+          ${textInput("วันที่กรอกข้อมูล", "sign_date", s.sign_date)}
+        </div>
+      `;
+
       return `
         ${photoInsertBlock}
-        ${section("ข้อมูลเบื้องต้นและ ๑. ประวัติส่วนตัวนักเรียน",
-          field("เลขที่", "number_in_class") +
-          field("ครูที่ปรึกษา", "advisor_name") +
-          field("รหัสนักเรียน", "student_code") +
-          field("คำนำหน้า", "prefix") +
-          field("ชื่อ", "first_name") +
-          field("นามสกุล", "last_name") +
-          field("ชื่อเล่น", "nickname") +
-          field("ระดับชั้น (เช่น ม.1)", "grade_level") +
-          field("ห้องเรียน", "room") +
-          field("เบอร์โทรศัพท์", "phone") +
-          field("วัน เดือน ปี พ.ศ. เกิด", "birth_date") +
-          field("บ้านเลขที่เกิด", "birth_house_no") +
-          field("หมู่ที่เกิด", "birth_moo") +
-          field("บ้าน/ชุมชนเกิด", "birth_village") +
-          field("ตำบลเกิด", "birth_subdistrict") +
-          field("อำเภอเกิด", "birth_district") +
-          field("จังหวัดเกิด", "birth_province") +
-          field("อาศัยอยู่กับ", "lives_with") +
-          field("ระยะทางถึงโรงเรียน (กม.)", "distance_km") +
-          field("การเดินทางมาโรงเรียน", "commute_method", "select", ["เดิน", "รถจักรยาน", "รถจักรยานยนต์", "รถรับส่ง", "อื่น ๆ"]) +
-          field("เดินทางอื่น ๆ (ระบุ)", "commute_other") +
-          field("ความสามารถพิเศษ", "special_talent") +
-          field("งานอดิเรก", "hobby") +
-          field("หน้าที่รับผิดชอบในบ้าน", "home_duty")
-        )}
-        ${section("๒. ข้อมูลครอบครัวและผู้อุปการะ",
-          field("ชื่อบิดา", "father_name") +
-          field("อายุบิดา (ปี)", "father_age") +
-          field("อาชีพบิดา", "father_job") +
-          field("ชื่อมารดา", "mother_name") +
-          field("อายุมารดา (ปี)", "mother_age") +
-          field("อาชีพมารดา", "mother_job") +
-          field("ที่อยู่บิดา/มารดา", "parent_address") +
-          field("โทรศัพท์ผู้ปกครอง", "parent_phone") +
-          field("เป็นบุตรคนที่", "child_order") +
-          field("พี่น้องร่วมสายโลหิต (คน)", "siblings_total") +
-          field("พี่น้องชาย / หญิง", "siblings_male") +
-          field("ประกอบอาชีพแล้ว (คน)", "siblings_working") +
-          field("สถานภาพบิดา-มารดา", "parent_status", "select", ["อยู่ด้วยกัน", "แยกกันอยู่", "หย่าร้างกัน", "อื่น ๆ"]) +
-          field("รายได้ครอบครัวต่อปี", "family_income", "select", ["ตั้งแต่ 27,000 บาทขึ้นไป", "20,000-26,999 บาท", "น้อยกว่า 20,000 บาท"]) +
-          field("ผู้ออกค่าใช้จ่าย/ความเกี่ยวข้อง", "sponsor_relation")
-        )}
-        ${section("๒. ด้านเกี่ยวกับสุขภาพ / ๓. เศรษฐกิจ / ๔. สิ่งแวดล้อม",
-          field("น้ำหนัก (กก.)", "weight_kg") +
-          field("ส่วนสูง (ซม.)", "height_cm") +
-          field("โรคที่เคยเป็น / ประจำตัว", "chronic_disease") +
-          field("ประวัติอุบัติเหตุและการรักษา", "accident_history") +
-          field("เงินไปโรงเรียน/วัน (บาท)", "daily_allowance") +
-          field("งานพิเศษ / รายได้เฉลี่ย/วัน", "part_time_job") +
-          field("ความคิดเห็นต่อค่าใช้จ่าย", "expense_opinion", "select", ["มากเกินไป", "พอดี", "ไม่พอใช้บางครั้ง", "น้อยเกินไป"]) +
-          field("บรรยากาศโรงเรียน", "school_feeling") +
-          field("บรรยากาศบ้าน", "home_atmosphere") +
-          field("สิ่งที่อยากให้ครอบครัวปรับปรุง", "family_improvement")
-        )}
-        ${section("๕. การเรียน / ๖. มนุษยสัมพันธ์ / ๗. สุขภาพจิต / ๘. เป้าหมาย / ๙. ปัญหา",
-          field("สภาพ/ปัญหาการเรียนปัจจุบัน", "learning_issues") +
-          field("สาเหตุปัญหาการเรียน", "learning_issue_cause") +
-          field("ผลการเรียนเฉลี่ย (GPAX)", "gpa_history_json") +
-          field("เพื่อนสนิท", "close_friend") +
-          field("บทบาทในกลุ่มเพื่อน", "group_role", "select", ["ผู้นำ", "ผู้ตาม", "ผู้นำบางโอกาส/ผู้ตามบางโอกาส"]) +
-          field("การเข้ากับเพื่อน", "peer_adaptation", "select", ["ง่าย", "ค่อนข้างง่าย", "ยาก"]) +
-          field("มุมมองต่อโลก", "world_view", "select", ["น่าอยู่", "ไม่น่าอยู่"]) +
-          field("คุณค่าในตนเอง", "self_worth", "select", ["มีค่า", "ไม่มีค่า"]) +
-          field("ลักษณะคนที่ดี / สังคมที่ดี", "good_person_trait") +
-          field("อาชีพที่อยากประกอบ", "dream_career") +
-          field("เหตุผลที่อยากประกอบอาชีพนี้", "dream_career_reason") +
-          field("ปัญหาที่ประสบปัจจุบัน", "current_problems") +
-          field("บุคคลที่ต้องการขอความช่วยเหลือ", "counselor_needed") +
-          field("ผู้กรอก/วันที่กรอกข้อมูล", "sign_date")
-        )}
+        ${section("๑. ประวัติส่วนตัวนักเรียน / ๒. ข้อมูลครอบครัวและสุขภาพ", sec1And2)}
+        ${section("๓. ด้านเกี่ยวกับเศรษฐกิจ", sec3Economy)}
+        ${section("๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน", sec4Env)}
+        ${section("๕. ปัญหาที่กำลังประสบขณะนี้ (ด้านเกี่ยวกับการเรียน)", sec5Study)}
+        ${section("๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ", sec6Social)}
+        ${section("๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม / ๘. เป้าหมายของชีวิตในอนาคต", sec7And8)}
+        ${section("๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้", sec9Problems)}
       `;
+    }
+
+    function collectPp8FormData(formEl) {
+      const fd = new FormData(formEl);
+      const obj = {};
+      fd.forEach((v, k) => { obj[k] = v; });
+
+      if (obj.counselor_needed === "อื่น ๆ" && !String(obj.counselor_other || "").trim()) {
+        throw new Error("กรุณาระบุบุคคลที่ต้องการขอความช่วยเหลือ เมื่อเลือก อื่น ๆ");
+      }
+      if (obj.counselor_needed !== "อื่น ๆ") {
+        obj.counselor_other = "";
+      }
+
+      const pp9Obj = {};
+      PP9_ITEMS.forEach(item => {
+        pp9Obj[item.key] = obj[item.key] || "ไม่มี";
+        delete obj[item.key];
+      });
+      obj.current_problems = JSON.stringify(pp9Obj);
+
+      const extraObj = {
+        family_imp_1: obj.family_imp_1 || "",
+        family_imp_2: obj.family_imp_2 || "",
+        study_prob_1: obj.study_prob_1 || "",
+        study_prob_2: obj.study_prob_2 || "",
+        gpa_m1: obj.gpa_m1 || "",
+        gpa_m2: obj.gpa_m2 || "",
+        gpa_m3: obj.gpa_m3 || "",
+        gpa_m4_1: obj.gpa_m4_1 || "",
+        gpa_m4_2: obj.gpa_m4_2 || "",
+        gpa_m5_1: obj.gpa_m5_1 || "",
+        gpa_m5_2: obj.gpa_m5_2 || "",
+        gpa_m6_1: obj.gpa_m6_1 || "",
+        gpa_m6_2: obj.gpa_m6_2 || "",
+        close_friend_class: obj.close_friend_class || ""
+      };
+      obj.family_improvement = [extraObj.family_imp_1, extraObj.family_imp_2].filter(Boolean).join(" / ");
+      obj.learning_issues = [extraObj.study_prob_1, extraObj.study_prob_2].filter(Boolean).join(" / ");
+      obj.gpa_history_json = JSON.stringify(extraObj);
+
+      [
+        "family_imp_1", "family_imp_2", "study_prob_1", "study_prob_2",
+        "gpa_m1", "gpa_m2", "gpa_m3", "gpa_m4_1", "gpa_m4_2",
+        "gpa_m5_1", "gpa_m5_2", "gpa_m6_1", "gpa_m6_2", "close_friend_class"
+      ].forEach(k => delete obj[k]);
+
+      return obj;
     }
 
     function onStudentFormPhotoSelected(e) {
@@ -967,24 +1140,27 @@
 
     async function submitStudentForm(e) {
       e.preventDefault();
-      const formData = new FormData(e.target);
-      const studentObj = { student_id: document.getElementById("st_student_id").value || "" };
-      formData.forEach((v, k) => { studentObj[k] = v; });
-      studentObj.academic_year = studentObj.academic_year || AppState.settings.academic_year || "2569";
+      try {
+        const studentObj = collectPp8FormData(e.target);
+        studentObj.student_id = document.getElementById("st_student_id").value || "";
+        studentObj.academic_year = studentObj.academic_year || AppState.settings.academic_year || "2569";
 
-      const payload = { student: studentObj };
-      if (AppState.formPhotoPayload) {
-        payload.photoBase64 = AppState.formPhotoPayload.base64;
-        payload.photoMimeType = AppState.formPhotoPayload.mimeType;
-      }
+        const payload = { student: studentObj };
+        if (AppState.formPhotoPayload) {
+          payload.photoBase64 = AppState.formPhotoPayload.base64;
+          payload.photoMimeType = AppState.formPhotoPayload.mimeType;
+        }
 
-      const res = await callApi("saveStudent", payload, true, "กำลังบันทึกระเบียนนักเรียน...");
-      if (res.success) {
-        showToast(res.message, "success");
-        closeStudentModal();
-        await refreshAllData();
-      } else {
-        showToast(res.message, "error");
+        const res = await callApi("saveStudent", payload, true, "กำลังบันทึกระเบียนนักเรียน...");
+        if (res.success) {
+          showToast(res.message, "success");
+          closeStudentModal();
+          await refreshAllData();
+        } else {
+          showToast(res.message, "error");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
       }
     }
 
@@ -1058,13 +1234,15 @@
 
     async function submitStudentViaLink(e) {
       e.preventDefault();
-      const linkToken = e.target.dataset.linkToken;
-      const fd = new FormData(e.target);
-      const student = {};
-      fd.forEach((v, k) => student[k] = v);
-      const res = await callApi("submitStudentFormByLink", { linkToken, student }, true, "กำลังส่งข้อมูล...");
-      if (res.success) { showToast(res.message, "success"); e.target.reset(); }
-      else { showToast(res.message, "error"); }
+      try {
+        const linkToken = e.target.dataset.linkToken;
+        const student = collectPp8FormData(e.target);
+        const res = await callApi("submitStudentFormByLink", { linkToken, student }, true, "กำลังส่งข้อมูล...");
+        if (res.success) { showToast(res.message, "success"); e.target.reset(); }
+        else { showToast(res.message, "error"); }
+      } catch (err) {
+        showToast(err.message, "error");
+      }
     }
 
     async function approveSubmission(recordId) {
@@ -1382,8 +1560,6 @@
       renderPhotoGrid();
     }
 
-    let pendingCompressedPhoto = null;
-
     function compressImageFile(file, callback) {
       const img = new Image();
       const reader = new FileReader();
@@ -1469,7 +1645,7 @@
     }
 
     // =======================================================================
-    // 5. REPORTS (เหมือนต้นฉบับ ปพ.๘_2.pdf + ตรา/ชื่อโรงเรียนจากการตั้งค่า + กรอบรูป)
+    // 5. REPORTS (เหมือนต้นฉบับ ปพ.๘ + ตรา/ชื่อโรงเรียนจากการตั้งค่า + กรอบรูป)
     // =======================================================================
     function renderReportsPage(container) {
       container.innerHTML = `
@@ -1506,6 +1682,8 @@
       const type = document.getElementById("reportType")?.value || "pp8_individual";
       const stId = document.getElementById("reportStudentSelect")?.value || (AppState.students[0]?.student_id || "");
       const st = AppState.students.find(x => x.student_id === stId) || {};
+      const extraData = parseJsonSafe(st.gpa_history_json) || {};
+      const pp9State = parseJsonSafe(st.current_problems) || {};
 
       let photoFrameHtml = `
         <div class="w-24 h-32 border border-slate-700 flex items-center justify-center text-[11px] text-slate-500 text-center p-1">
@@ -1529,20 +1707,15 @@
           <div class="text-base font-bold text-slate-900">${esc(s.school_header_line1 || "ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)")}</div>
           <div class="text-sm font-semibold text-slate-800">${esc(s.school_name || "โรงเรียน")}</div>
           ${s.school_header_line2 ? `<div class="text-xs text-slate-600">${esc(s.school_header_line2)}</div>` : ""}
-          <div class="text-[11px] text-slate-500 mt-0.5">คำชี้แจง: ข้อมูลระเบียนสะสมนักเรียนรายบุคคล ปีการศึกษา ${esc(s.academic_year || "2569")}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">คำชี้แจง: ให้นักเรียนกรอกข้อมูลส่วนตัว และ กา ✓ ในช่อง ☐ ให้ครบถ้วน สมบูรณ์ (ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ) • ปีการศึกษา ${esc(s.academic_year || "2569")}</div>
         </div>
       `;
 
       let bodyHtml = "";
       if (type === "pp8_individual") {
-        const problemsList = [
-          "๙.๑ เรื่องครอบครัว", "๙.๖ เรื่องการวางตัวในสังคม",
-          "๙.๒ เรื่องการเรียน", "๙.๗ เรื่องการใช้เวลาว่าง",
-          "๙.๓ เรื่องสุขภาพ", "๙.๘ เรื่องการเลือกอาชีพ",
-          "๙.๔ เรื่องเศรษฐกิจ", "๙.๙ เรื่องการเลือกศึกษาต่อ",
-          "๙.๕ เรื่องการคบเพื่อน", "๙.๑๐ เรื่องการปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน"
-        ];
-        const curProb = String(st.current_problems || "");
+        const counselorDisplay = st.counselor_needed === "อื่น ๆ"
+          ? `อื่น ๆ (${st.counselor_other || ""})`
+          : (st.counselor_needed || "....................");
 
         bodyHtml = `
           <div class="flex justify-between items-start gap-4 mb-3 text-xs">
@@ -1559,7 +1732,7 @@
               <p class="mt-1">เกิดวันที่ <u>${esc(st.birth_date || "..../..../........")}</u> สถานที่เกิด บ้านเลขที่ <u>${esc(st.birth_house_no || "....")}</u> หมู่ที่ <u>${esc(st.birth_moo || "....")}</u> บ้าน <u>${esc(st.birth_village || "..........")}</u> ตำบล <u>${esc(st.birth_subdistrict || "..........")}</u> อำเภอ <u>${esc(st.birth_district || "..........")}</u> จังหวัด <u>${esc(st.birth_province || "..........")}</u></p>
               <p class="mt-1">อาศัยอยู่กับ <u>${esc(st.lives_with || "................")}</u> ระยะทางจากบ้านถึงโรงเรียน ประมาณ <u>${esc(st.distance_km || "......")}</u> กิโลเมตร ความสามารถ (พิเศษ) <u>${esc(st.special_talent || "....................")}</u></p>
               <p class="mt-1">เดินทางมาโรงเรียนโดย: ${chkBox(st.commute_method === "เดิน")}เดิน ${chkBox(st.commute_method === "รถจักรยาน")}รถจักรยาน ${chkBox(st.commute_method === "รถจักรยานยนต์")}รถจักรยานยนต์ ${chkBox(st.commute_method === "รถรับส่ง")}รถรับส่ง ${chkBox(st.commute_method === "อื่น ๆ")}อื่น ๆ (ระบุ) <u>${esc(st.commute_other || "..........")}</u></p>
-              <p class="mt-1">งานอดิเรกของข้าพเจ้า <u>${esc(st.hobby || "....................")}</u> หน้าที่รับผิดชอบภายในบ้านที่ทำนอกเหนือการเรียน <u>${esc(st.home_duty || "..............................")}</u></p>
+              <p class="mt-1">งานอดิเรกของข้าพเจ้า <u>${esc(st.hobby || "....................")}</u> หน้าที่รับผิดชอบภายในบ้านที่ทำนอกเหนือการเรียน คือ <u>${esc(st.home_duty || "..............................")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
@@ -1568,43 +1741,51 @@
               <p class="mt-1">ที่อยู่บิดา/มารดา <u>${esc(st.parent_address || "..............................")}</u> โทรศัพท์ <u>${esc(st.parent_phone || "............")}</u></p>
               <p class="mt-1">เป็นบุตรคนที่ <u>${esc(st.child_order || "..")}</u> ในจำนวนพี่น้องร่วมสายโลหิต <u>${esc(st.siblings_total || "..")}</u> คน เป็นชาย <u>${esc(st.siblings_male || "..")}</u> คน หญิง <u>${esc(st.siblings_female || "..")}</u> คน ประกอบอาชีพแล้ว <u>${esc(st.siblings_working || "..")}</u> คน อยู่ในความอุปการะของครอบครัว <u>${esc(st.siblings_dependent || "..")}</u> คน</p>
               <p class="mt-1">สถานภาพบิดา มารดา: ${chkBox(st.parent_status === "อยู่ด้วยกัน")}อยู่ด้วยกัน ${chkBox(st.parent_status === "แยกกันอยู่")}แยกกันอยู่ ${chkBox(st.parent_status === "หย่าร้างกัน")}หย่าร้างกัน ${chkBox(st.parent_status === "อื่น ๆ")}อื่น ๆ ระบุ <u>${esc(st.parent_status_other || "........")}</u></p>
-              <p class="mt-1">รายได้ของครอบครัว: ${chkBox(String(st.family_income).includes("27,000") || String(st.family_income).includes("๒๗,๐๐๐"))}ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป ${chkBox(String(st.family_income).includes("20,000") || String(st.family_income).includes("๒๐,๐๐๐"))}๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี ${chkBox(String(st.family_income).includes("น้อยกว่า"))}น้อยกว่า ๒๐,๐๐๐ บาทต่อปี</p>
-              <p class="mt-1">ผู้ออกค่าใช้จ่ายในการเรียนให้คือ <u>${esc(st.sponsor_relation || "....................")}</u></p>
+              <p class="mt-1">รายได้ของครอบครัว: ${chkBox(String(st.family_income).includes("๒๗,๐๐๐") || String(st.family_income).includes("27,000"))}ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป ${chkBox(String(st.family_income).includes("๒๐,๐๐๐ - ๒๖,๙๙๙") || String(st.family_income).includes("20,000"))}๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี ${chkBox(String(st.family_income).includes("น้อยกว่า"))}น้อยกว่า ๒๐,๐๐๐ บาทต่อปี</p>
+              <p class="mt-1">ผู้ออกค่าใช้จ่ายในการเรียนให้คือ <u>${esc(st.sponsor_name || "....................")}</u> เกี่ยวข้องเป็น <u>${esc(st.sponsor_relation || "....................")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๒. ด้านเกี่ยวกับสุขภาพ</div>
-              <p>น้ำหนัก <u>${esc(st.weight_kg || "......")}</u> กิโลกรัม ส่วนสูง <u>${esc(st.height_cm || "......")}</u> ซม. โรคที่เคยเป็น/โรคประจำตัว <u>${esc(st.chronic_disease || "....................")}</u></p>
-              <p class="mt-1">ประวัติอุบัติเหตุและการรักษา <u>${esc(st.accident_history || "..............................")}</u> สถานที่เข้ารับการรักษา <u>${esc(st.hospital_place || "....................")}</u></p>
+              <p>น้ำหนัก <u>${esc(st.weight_kg || "......")}</u> กิโลกรัม ส่วนสูง <u>${esc(st.height_cm || "......")}</u> ซม. โรคประจำตัว <u>${esc(st.chronic_disease || "....................")}</u></p>
+              <p class="mt-1">โรคที่เคยเป็น <u>${esc(st.past_illness || "....................")}</u> ประวัติอุบัติเหตุและการรักษา <u>${esc(st.accident_history || "..............................")}</u> สถานที่เข้ารับการรักษา <u>${esc(st.hospital_history || "....................")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๓. ด้านเกี่ยวกับเศรษฐกิจ</div>
-              <p>ข้าพเจ้ามีเงินใช้จ่ายในการมาโรงเรียนประมาณวันละ <u>${esc(st.daily_allowance || "......")}</u> บาท งานพิเศษที่ทำคือ <u>${esc(st.part_time_job || "................")}</u> รายได้เฉลี่ยวันละ <u>${esc(st.part_time_income || "......")}</u> บาท</p>
+              <p>ข้าพเจ้ามีเงินใช้จ่ายในการมาโรงเรียนประมาณวันละ <u>${esc(st.daily_allowance || "......")}</u> บาท ข้าพเจ้ามีงานพิเศษทำคือ <u>${esc(st.part_time_job || "................")}</u> รายได้เฉลี่ยวันละ <u>${esc(st.part_time_income || "......")}</u> บาท</p>
               <p class="mt-1">ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า: ${chkBox(st.expense_opinion === "มากเกินไป")}มากเกินไป ${chkBox(st.expense_opinion === "พอดี")}พอดี ${chkBox(st.expense_opinion === "ไม่พอใช้บางครั้ง")}ไม่พอใช้บางครั้ง ${chkBox(st.expense_opinion === "น้อยเกินไป")}น้อยเกินไป</p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน</div>
-              <p>โรงเรียนของข้าพเจ้า / บรรยากาศในโรงเรียน: <u>${esc(st.school_feeling || "..........................")}</u></p>
-              <p class="mt-1">บรรยากาศของบ้านข้าพเจ้า: <u>${esc(st.home_atmosphere || "..........................")}</u> สิ่งที่อยากให้ครอบครัวปรับปรุง คือ <u>${esc(st.family_improvement || "..........................")}</u></p>
+              <p>โรงเรียนของข้าพเจ้า: ${chkBox(st.school_feeling === "น่าเรียนมาก")}น่าเรียนมาก ${chkBox(st.school_feeling === "น่าเรียนพอควร")}น่าเรียนพอควร ${chkBox(st.school_feeling === "ไม่น่าเรียนเลย")}ไม่น่าเรียนเลย</p>
+              <p class="mt-1">บรรยากาศในโรงเรียน: ${chkBox(st.school_warmth === "อบอุ่นมาก")}อบอุ่นมาก ${chkBox(st.school_warmth === "อบอุ่นพอควร")}อบอุ่นพอควร ${chkBox(st.school_warmth === "ห่างเหินกัน")}ห่างเหินกัน &nbsp;|&nbsp; ${chkBox(st.school_unity === "สามัคคีกัน")}สามัคคีกัน ${chkBox(st.school_unity === "ต่างคนต่างอยู่")}ต่างคนต่างอยู่ ${chkBox(st.school_unity === "แยกกันหลายหมู่")}แยกกันหลายหมู่</p>
+              <p class="mt-1">บรรยากาศของบ้านข้าพเจ้า: ${chkBox(st.home_warmth === "อบอุ่นมาก")}อบอุ่นมาก ${chkBox(st.home_warmth === "อบอุ่นพอควร")}อบอุ่นพอควร ${chkBox(st.home_warmth === "ห่างเหินกัน")}ห่างเหินกัน &nbsp;|&nbsp; ${chkBox(st.home_atmosphere === "สามัคคีกัน")}สามัคคีกัน ${chkBox(st.home_atmosphere === "ต่างคนต่างอยู่")}ต่างคนต่างอยู่ ${chkBox(st.home_atmosphere === "ไม่ลงรอยกันทั้งบ้าน")}ไม่ลงรอยกันทั้งบ้าน ${chkBox(st.home_atmosphere === "เงียบเหงาน่าเบื่อ")}เงียบเหงาน่าเบื่อ</p>
+              <p class="mt-1">สิ่งที่ข้าพเจ้าอยากให้ครอบครัวของข้าพเจ้าปรับปรุง คือ ๑. <u>${esc(extraData.family_imp_1 || st.family_improvement || "....................")}</u> ๒. <u>${esc(extraData.family_imp_2 || "....................")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
-              <div class="font-bold mb-1.5">๕. ด้านเกี่ยวกับการเรียน</div>
-              <p>ปัจจุบันข้าพเจ้า / สภาพปัญหาการเรียน: <u>${esc(st.learning_issues || "..........................")}</u> สาเหตุของปัญหาทางการเรียน เพราะ <u>${esc(st.learning_issue_cause || "..........................")}</u></p>
-              <p class="mt-1">ผลการเรียนเฉลี่ย (GPAX): <u>${esc(st.gpa_history_json || "....................")}</u></p>
+              <div class="font-bold mb-1.5">๕. ปัญหาที่กำลังประสบขณะนี้ (ด้านเกี่ยวกับการเรียน)</div>
+              <p>ปัจจุบันข้าพเจ้า: ${chkBox(extraData.study_prob_1 === "เรียนไม่เข้าใจ")}เรียนไม่เข้าใจ ${chkBox(extraData.study_prob_1 === "เบื่อเรียนบางวิชา")}เบื่อเรียนบางวิชา ${chkBox(extraData.study_prob_1 === "เรียนไม่ทันเพื่อน")}เรียนไม่ทันเพื่อน ${chkBox(extraData.study_prob_2 === "อยากเลิกเรียน")}อยากเลิกเรียน ${chkBox(extraData.study_prob_2 === "ต้องการให้เพื่อนช่วย")}ต้องการให้เพื่อนช่วย ${chkBox(extraData.study_prob_2 === "ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้")}ต้องการครูที่เข้าใจและเป็นที่ปรึกษาได้</p>
+              <p class="mt-1">สาเหตุของปัญหาทางการเรียน เพราะ <u>${esc(st.learning_issue_cause || "........................................")}</u></p>
+              <p class="mt-1">ผลการเรียนเฉลี่ย — ม.๑: <u>${esc(extraData.gpa_m1 || "....")}</u> | ม.๒: <u>${esc(extraData.gpa_m2 || "....")}</u> | ม.๓: <u>${esc(extraData.gpa_m3 || "....")}</u> | ม.๔ (๑/๒): <u>${esc(extraData.gpa_m4_1 || "....")}</u> / <u>${esc(extraData.gpa_m4_2 || "....")}</u> | ม.๕ (๑/๒): <u>${esc(extraData.gpa_m5_1 || "....")}</u> / <u>${esc(extraData.gpa_m5_2 || "....")}</u> | ม.๖ (๑/๒): <u>${esc(extraData.gpa_m6_1 || "....")}</u> / <u>${esc(extraData.gpa_m6_2 || "....")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๖. ด้านเกี่ยวกับมนุษยสัมพันธ์ และบุคลิกภาพ</div>
-              <p>ข้าพเจ้ามีเพื่อนสนิท คือ <u>${esc(st.close_friend || "..................")}</u> เมื่ออยู่ในกลุ่มเพื่อนมักเป็น: <u>${esc(st.group_role || "............")}</u> การเข้ากับเพื่อน: <u>${esc(st.peer_adaptation || "..........")}</u></p>
+              <p>ข้าพเจ้ามีเพื่อนสนิท คือ <u>${esc(st.close_friend || "..................")}</u> ชั้น <u>${esc(extraData.close_friend_class || "........")}</u></p>
+              <p class="mt-1">เมื่ออยู่ในกลุ่มเพื่อนข้าพเจ้ามักเป็น: ${chkBox(st.group_role === "ผู้นำ")}ผู้นำ ${chkBox(st.group_role === "ผู้ตาม")}ผู้ตาม ${chkBox(st.group_role === "ผู้นำบางโอกาสผู้ตามบางโอกาส")}ผู้นำบางโอกาสผู้ตามบางโอกาส</p>
+              <p class="mt-1">ข้าพเจ้าเข้ากับเพื่อนได้: ${chkBox(st.peer_adaptation === "ง่าย")}ง่าย ${chkBox(st.peer_adaptation === "ค่อนข้างง่าย")}ค่อนข้างง่าย ${chkBox(st.peer_adaptation === "ยาก")}ยาก</p>
+              <p class="mt-1">เมื่อผู้ใหญ่ใช้งานข้าพเจ้ามักจะ: ${chkBox(st.adult_obedience === "ทำด้วยความกระตือรือร้น")}ทำด้วยความกระตือรือร้น ${chkBox(st.adult_obedience === "ทำเพราะเลี่ยงไม่ได้")}ทำเพราะเลี่ยงไม่ได้ ${chkBox(st.adult_obedience === "พยายามหลีกเลี่ยง")}พยายามหลีกเลี่ยง</p>
+              <p class="mt-1">เมื่อมีกิจกรรมกลุ่ม ข้าพเจ้ามักจะ: ${chkBox(st.group_work === "ทำงานมากกว่าเพื่อน")}ทำงานมากกว่าเพื่อน ${chkBox(st.group_work === "ทำงานเท่ากับเพื่อน")}ทำงานเท่ากับเพื่อน ${chkBox(st.group_work === "ทำงานน้อยกว่าเพื่อน")}ทำงานน้อยกว่าเพื่อน</p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๗. ด้านเกี่ยวกับสุขภาพจิตและค่านิยม</div>
               <p>ข้าพเจ้ารู้สึกว่าโลกนี้: ${chkBox(st.world_view === "น่าอยู่")}น่าอยู่ ${chkBox(st.world_view === "ไม่น่าอยู่")}ไม่น่าอยู่ &nbsp;&nbsp; ข้าพเจ้ารู้สึกว่าตัวเอง: ${chkBox(st.self_worth === "มีค่า")}มีค่า ${chkBox(st.self_worth === "ไม่มีค่า")}ไม่มีค่า</p>
-              <p class="mt-1">ข้าพเจ้าคิดว่าคนที่ดีและสังคมที่ดีควรมีลักษณะ: <u>${esc(st.good_person_trait || "........................................")}</u></p>
+              <p class="mt-1">ข้าพเจ้าคิดว่าคนที่ดีควรมีลักษณะ <u>${esc(st.good_person_trait || "........................................")}</u></p>
+              <p class="mt-1">ข้าพเจ้าคิดว่าสังคมที่ดีควรมีลักษณะ <u>${esc(st.good_society_trait || "........................................")}</u></p>
             </div>
 
             <div class="border border-slate-300 p-3 rounded-lg">
@@ -1615,10 +1796,17 @@
             <div class="border border-slate-300 p-3 rounded-lg">
               <div class="font-bold mb-1.5">๙. ปัญหาที่ข้าพเจ้ากำลังประสบอยู่ในขณะนี้</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                ${problemsList.map(p => `<div>${chkBox(curProb.includes(p.split(" ")[1] || p))}${p}</div>`).join("")}
+                ${PP9_ITEMS.map(item => {
+                  const selVal = pp9State[item.key] || "ไม่มี";
+                  const isChecked = selVal !== "ไม่มี";
+                  return `<div>${chkBox(isChecked)}${esc(item.label)}</div>`;
+                }).join("")}
               </div>
-              <p class="mt-2">ข้าพเจ้าต้องการความช่วยเหลือ / ปรึกษา จาก: <u>${esc(st.counselor_needed || "........................................")}</u></p>
-              <p class="mt-2 text-right">ผู้กรอกข้อมูล ลงชื่อ <u>${esc(st.sign_name || (st.first_name || "") + " " + (st.last_name || ""))}</u> วันที่ <u>${esc(st.sign_date || "..../..../........")}</u></p>
+              <p class="mt-2">ข้าพเจ้าต้องการความช่วยเหลือ / ปรึกษา จาก: <u>${esc(counselorDisplay)}</u></p>
+              <div class="mt-3 pt-2 border-t border-slate-200 flex flex-wrap justify-between gap-4">
+                <div>ผู้กรอกข้อมูล: <u>${esc(st.sign_name || "........................................")}</u></div>
+                <div>วันที่กรอกข้อมูล: <u>${esc(st.sign_date || "......../......../........")}</u></div>
+              </div>
             </div>
           </div>
         `;
