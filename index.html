@@ -11,6 +11,7 @@
       font-family: 'Sarabun', sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
+      margin: 0;
     }
     .pp8-box {
       display: inline-flex;
@@ -26,14 +27,9 @@
       vertical-align: -2px;
       background: #ffffff;
     }
-    .solid-deep-purple-bg {
+    .login-page-bg {
       background-color: #2e1065;
-      background-image: linear-gradient(150deg, #2e1065 0%, #3b0764 55%, #4c1d95 100%);
-    }
-    .solid-purple-panel {
-      background-color: #3b0764;
-      position: relative;
-      overflow: hidden;
+      background-image: linear-gradient(135deg, #2e1065 0%, #3b0764 55%, #4c1d95 100%);
     }
     @media print {
       .no-print {
@@ -666,7 +662,7 @@
 
     function renderSchoolEmblemSvg() {
       return `
-        <svg viewBox="0 0 96 96" class="w-16 h-16 mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ตราสัญลักษณ์โรงเรียนกมลาไสย">
+        <svg viewBox="0 0 96 96" class="w-16 h-16 mx-auto block" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ตราสัญลักษณ์โรงเรียนกมลาไสย">
           <circle cx="48" cy="48" r="42" fill="#F5F3FF" stroke="#4C1D95" stroke-width="3" />
           <circle cx="48" cy="48" r="35" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="3 2" />
           <path d="M48 24C41 32 37 40 48 54C59 40 55 32 48 24Z" fill="#6D28D9" stroke="#2E1065" stroke-width="1.5" />
@@ -677,75 +673,44 @@
       `;
     }
 
-    function renderCampusSceneSvg() {
+    function renderCampusIllustrationSvg() {
       return `
-        <svg viewBox="0 0 820 520" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="skyDeepPurple" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2E1065" />
-              <stop offset="55%" stop-color="#3B0764" />
-              <stop offset="100%" stop-color="#4C1D95" />
-            </linearGradient>
-            <linearGradient id="hillGreenSolid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#22C55E" />
-              <stop offset="100%" stop-color="#15803D" />
-            </linearGradient>
-          </defs>
-          <rect width="820" height="520" fill="url(#skyDeepPurple)" />
-          <circle cx="145" cy="245" r="24" fill="#6D28D9" fill-opacity="0.65" />
-          <circle cx="545" cy="210" r="32" fill="#FACC15" />
-          <path d="M90 120 Q110 100 135 112 Q155 100 175 118 Q190 132 170 142 L95 142 Q78 134 90 120 Z" fill="#A78BFA" fill-opacity="0.45" />
-          <path d="M360 88 Q378 72 398 82 Q415 72 432 86 Q444 98 428 106 L365 106 Q350 98 360 88 Z" fill="#A78BFA" fill-opacity="0.38" />
-
-          <path d="M0 370 Q210 325 430 365 T820 350 L820 520 L0 520 Z" fill="url(#hillGreenSolid)" />
-          <path d="M335 520 Q395 430 432 365 L478 365 Q525 435 610 520 Z" fill="#FDE047" />
-
-          <g transform="translate(345, 250)">
-            <polygon points="85,0 0,48 170,48" fill="#B91C1C" />
-            <rect x="14" y="48" width="142" height="76" fill="#FEF3C7" stroke="#78350F" stroke-width="2" />
-            <rect x="70" y="76" width="30" height="48" fill="#78350F" />
-            <rect x="28" y="64" width="24" height="20" rx="2" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5" />
-            <rect x="118" y="64" width="24" height="20" rx="2" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5" />
-            <line x1="85" y1="0" x2="85" y2="-28" stroke="#F8FAFC" stroke-width="3" />
-            <polygon points="86,-26 114,-19 86,-12" fill="#E11D48" />
+        <svg viewBox="0 0 680 340" class="w-full max-w-2xl h-auto rounded-2xl shadow-lg block" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="680" height="340" fill="#3B0764" />
+          <circle cx="110" cy="70" r="16" fill="#7C3AED" fill-opacity="0.45" />
+          <circle cx="520" cy="65" r="24" fill="#FACC15" />
+          <path d="M0 245 Q170 210 340 242 T680 232 L680 340 L0 340 Z" fill="#16A34A" />
+          <path d="M295 340 Q328 282 346 242 L378 242 Q408 285 458 340 Z" fill="#FDE047" />
+          <g transform="translate(278, 152)">
+            <polygon points="62,0 0,34 124,34" fill="#DC2626" />
+            <rect x="10" y="34" width="104" height="58" fill="#FEF3C7" stroke="#78350F" stroke-width="2" />
+            <rect x="51" y="54" width="22" height="38" fill="#78350F" />
+            <rect x="20" y="46" width="18" height="15" rx="2" fill="#38BDF8" />
+            <rect x="86" y="46" width="18" height="15" rx="2" fill="#38BDF8" />
+            <line x1="62" y1="0" x2="62" y2="-20" stroke="#F8FAFC" stroke-width="2.5" />
+            <polygon points="63,-19 85,-14 63,-9" fill="#F43F5E" />
           </g>
-
-          <g transform="translate(65, 310)">
-            <rect x="24" y="55" width="14" height="45" fill="#78350F" />
-            <circle cx="31" cy="36" r="34" fill="#166534" />
-            <circle cx="14" cy="44" r="22" fill="#15803D" />
-            <circle cx="48" cy="44" r="22" fill="#15803D" />
+          <g transform="translate(88, 224)">
+            <polygon points="28,0 0,22 56,22" fill="#2563EB" />
+            <rect x="6" y="22" width="44" height="32" fill="#F8FAFC" />
+            <rect x="23" y="33" width="10" height="21" fill="#92400E" />
           </g>
-          <g transform="translate(675, 315)">
-            <rect x="24" y="55" width="14" height="45" fill="#78350F" />
-            <circle cx="31" cy="36" r="34" fill="#166534" />
-            <circle cx="14" cy="44" r="22" fill="#15803D" />
-            <circle cx="48" cy="44" r="22" fill="#15803D" />
+          <g transform="translate(534, 228)">
+            <polygon points="28,0 0,22 56,22" fill="#2563EB" />
+            <rect x="6" y="22" width="44" height="32" fill="#F8FAFC" />
+            <rect x="23" y="33" width="10" height="21" fill="#92400E" />
           </g>
-
-          <g transform="translate(135, 355)">
-            <polygon points="36,0 0,28 72,28" fill="#1D4ED8" />
-            <rect x="8" y="28" width="56" height="42" fill="#F8FAFC" />
-            <rect x="29" y="42" width="14" height="28" fill="#92400E" />
+          <g transform="translate(182, 184)">
+            <path d="M12 0C5.37 0 0 5.37 0 12C0 21 12 33 12 33C12 33 24 21 24 12C24 5.37 18.63 0 12 0Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="4.5" fill="#FFFFFF" />
           </g>
-
-          <g transform="translate(575, 362)">
-            <polygon points="34,0 0,26 68,26" fill="#2563EB" />
-            <rect x="8" y="26" width="52" height="40" fill="#F8FAFC" />
-            <rect x="28" y="40" width="12" height="26" fill="#92400E" />
+          <g transform="translate(328, 114)">
+            <path d="M12 0C5.37 0 0 5.37 0 12C0 21 12 33 12 33C12 33 24 21 24 12C24 5.37 18.63 0 12 0Z" fill="#F43F5E" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="4.5" fill="#FFFFFF" />
           </g>
-
-          <g transform="translate(235, 312)">
-            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
-          </g>
-          <g transform="translate(416, 202)">
-            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
-          </g>
-          <g transform="translate(512, 326)">
-            <path d="M16 0C7.16 0 0 7.16 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.16 24.84 0 16 0Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="16" cy="16" r="6" fill="#FFFFFF" />
+          <g transform="translate(454, 192)">
+            <path d="M12 0C5.37 0 0 5.37 0 12C0 21 12 33 12 33C12 33 24 21 24 12C24 5.37 18.63 0 12 0Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="4.5" fill="#FFFFFF" />
           </g>
         </svg>
       `;
@@ -754,88 +719,87 @@
     function renderLoginView() {
       const inputType = STATE.showLoginPassword ? "text" : "password";
       return `
-        <div class="min-h-screen w-full overflow-x-hidden flex flex-col lg:flex-row solid-deep-purple-bg">
-          <!-- ฝั่งซ้าย: ฉากประกอบ + ข้อความตามที่ปรากฏ -->
-          <div class="solid-purple-panel flex-1 min-h-[280px] lg:min-h-screen flex flex-col justify-between p-6 sm:p-10 text-white">
-            <div class="absolute inset-0 w-full h-full pointer-events-none">
-              ${renderCampusSceneSvg()}
+        <div class="min-h-screen w-full login-page-bg text-white flex flex-col justify-between p-5 sm:p-8">
+          <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+            <!-- ฝั่งซ้าย: ข้อความและภาพประกอบ -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="space-y-2">
+                <h1 class="text-2xl sm:text-4xl font-bold leading-snug text-white">
+                  ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย
+                </h1>
+                <p class="text-base sm:text-lg font-medium text-purple-100">
+                  บันทึกความห่วงใย ใส่ใจดูแลนักเรียน
+                </p>
+                <p class="text-sm text-purple-200">
+                  ทุกการบันทึก หมายถึงบันทึกความห่วงใย
+                </p>
+              </div>
+              <div>
+                ${renderCampusIllustrationSvg()}
+              </div>
             </div>
 
-            <div class="relative z-10 max-w-2xl space-y-2 drop-shadow">
-              <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
-                ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย
-              </h1>
-              <p class="text-sm sm:text-lg font-medium text-purple-100">
-                บันทึกความห่วงใย ใส่ใจดูแลนักเรียน
-              </p>
-              <p class="text-xs sm:text-sm text-purple-100/95 max-w-xl leading-relaxed">
-                ทุกการบันทึก หมายถึงบันทึกความห่วงใย
-              </p>
-            </div>
-
-            <div class="relative z-10 text-[11px] sm:text-xs text-purple-100/95 drop-shadow">
-              ออกแบบโดย ครูกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียน || กมลาไสย
-            </div>
-          </div>
-
-          <!-- ฝั่งขวา: การ์ดล็อกอินสีขาวทึบขอบมน (แสดงครบถ้วนไม่ล้นจอ) -->
-          <div class="solid-deep-purple-bg w-full lg:w-[440px] xl:w-[480px] shrink-0 flex items-center justify-center p-5 sm:p-8">
-            <form onsubmit="handleLoginSubmit(event)" class="bg-white rounded-3xl shadow-2xl border border-purple-200/40 p-6 sm:p-8 w-full max-w-md space-y-4">
-              <div class="text-center space-y-2">
-                ${renderSchoolEmblemSvg()}
-                <div class="pt-1">
+            <!-- ฝั่งขวา: กล่องล็อกอินสีขาวขอบมน -->
+            <div class="lg:col-span-5 flex justify-center">
+              <form onsubmit="handleLoginSubmit(event)" class="bg-white text-slate-900 rounded-3xl shadow-2xl border border-purple-200 p-6 sm:p-8 w-full max-w-md space-y-4">
+                <div class="text-center space-y-2">
+                  ${renderSchoolEmblemSvg()}
                   <div class="text-base sm:text-lg font-bold text-purple-950 leading-snug">
                     ระบบบันทึกระเบียนนักเรียน ปพ.๘ โรงเรียนกมลาไสย
                   </div>
-                  <div class="text-sm font-semibold text-purple-700 mt-0.5">
+                  <div class="text-sm font-semibold text-purple-700">
                     โรงเรียนกมลาไสย
                   </div>
                 </div>
-              </div>
 
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1 text-center">ชื่อผู้ใช้</label>
-                <input
-                  name="username"
-                  required
-                  placeholder="กรอกชื่อผู้ใช้"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-700 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
-                />
-              </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1 text-center">ชื่อผู้ใช้</label>
+                  <input
+                    name="username"
+                    required
+                    placeholder="กรอกชื่อผู้ใช้"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-700 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
+                  />
+                </div>
 
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1 text-center">รหัสผ่าน</label>
-                <input
-                  type="${inputType}"
-                  name="password"
-                  required
-                  placeholder="กรอกรหัสผ่าน"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-700 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
-                />
-              </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1 text-center">รหัสผ่าน</label>
+                  <input
+                    type="${inputType}"
+                    name="password"
+                    required
+                    placeholder="กรอกรหัสผ่าน"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-700 focus:ring-2 focus:ring-purple-500/20 outline-none text-sm bg-white"
+                  />
+                </div>
 
-              <div class="flex justify-center">
+                <div class="flex justify-center">
+                  <button
+                    type="button"
+                    onclick="toggleLoginPasswordVisibility()"
+                    class="px-3 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-medium transition"
+                  >
+                    ${STATE.showLoginPassword ? "🙈 ซ่อนรหัสผ่าน" : "👁️ แสดง/ซ่อนรหัสผ่าน"}
+                  </button>
+                </div>
+
                 <button
-                  type="button"
-                  onclick="toggleLoginPasswordVisibility()"
-                  class="px-3 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-medium transition"
+                  type="submit"
+                  class="w-full py-2.5 rounded-xl bg-purple-800 hover:bg-purple-900 text-white text-sm font-bold shadow-md transition"
                 >
-                  ${STATE.showLoginPassword ? "🙈 ซ่อนรหัสผ่าน" : "👁️ แสดง/ซ่อนรหัสผ่าน"}
+                  เข้าสู่ระบบ
                 </button>
-              </div>
 
-              <button
-                type="submit"
-                class="w-full py-2.5 rounded-xl bg-purple-800 hover:bg-purple-900 text-white text-sm font-bold shadow-md transition"
-              >
-                เข้าสู่ระบบ
-              </button>
-
-              <p class="text-[11px] text-slate-500 text-center pt-1">
-                🔒 ข้อมูลนักเรียนเป็นความลับ ใช้เพื่อการดูแลช่วยเหลือเท่านั้น
-              </p>
-            </form>
+                <p class="text-[11px] text-slate-500 text-center pt-1">
+                  🔒 ข้อมูลนักเรียนเป็นความลับ ใช้เพื่อการดูแลช่วยเหลือเท่านั้น
+                </p>
+              </form>
+            </div>
           </div>
+
+          <footer class="max-w-7xl w-full mx-auto pt-6 text-center lg:text-left text-xs text-purple-200">
+            ออกแบบโดย ครูกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียน || กมลาไสย
+          </footer>
         </div>
       `;
     }
