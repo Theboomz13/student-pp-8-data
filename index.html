@@ -368,7 +368,7 @@ const metaStr=h=>JSON.stringify({logs:h.logs||[],res:h.res||'',end:h.end||''});
 const SET=()=>{const s=DB.settings||{};let sg=[];try{sg=JSON.parse(s.signers_json||'[]')}catch(e){}if(!sg.length)sg=[{role:'ผู้อำนวยการโรงเรียน',name:''}];return{school:s.school_name||'',area:s.school_header_line2||'',year:s.academic_year||'',logo:s.school_logo_data_url||'',signers:sg}};
 function mkMe(u){const rs=(u.assignedClassrooms||[]).map(String),f=rs.find(r=>/^\d+\/\d+$/.test(r))||'';return{id:u.userId,username:u.username,name:u.fullName,role:u.role,rooms:rs,all:rs.includes('ALL'),lv:f.split('/')[0]||'',rm:f.split('/')[1]||''}}
 async function loadAll(){const d=(await api('getBootstrapData')).data;
- DB.settings=d.settings||{};DB.students=(d.students||[]).map(fromOld);DB.helps=(d.followUps||[]).map(fromHelp);DB.users=d.users||[];
+ if(d.me&&ME){const n=mkMe(d.me);Object.assign(ME,n);try{localStorage.setItem('pp8_user',JSON.stringify(ME))}catch(e){}}DB.settings=d.settings||{};DB.students=(d.students||[]).map(fromOld);DB.helps=(d.followUps||[]).map(fromHelp);DB.users=d.users||[];
  DB.pending=(d.pendingSubmissions||[]).filter(x=>x.approval_status==='PENDING');
  try{DB.brief=((await api('listAllStudentsBrief')).data||[]).map(x=>({id:x.student_id,code:String(x.student_code||''),pre:x.prefix||'',fn:x.first_name||'',ln:x.last_name||'',lv:String(x.grade_level||''),rm:String(x.room||'')}))}catch(e){DB.brief=[]}
  try{DB.hm=(await api('getHomeroomMap')).data||{}}catch(e){DB.hm={}}
