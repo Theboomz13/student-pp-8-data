@@ -163,6 +163,23 @@ dialog[open]{animation:up .3s both}dialog::backdrop{backdrop-filter:blur(2px)}
 @media print{#lg,#pub{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
+
+/* หน้าเข้าสู่ระบบ 2 คอลัมน์: ซ้ายการ์ตูน ขวากล่องล็อกอิน */
+#lg{background:linear-gradient(#a9dcf1 0%,#e3f4ee 62%,#cfeedd 100%);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);place-items:stretch;overflow:hidden}
+#lg .lgl{display:flex;align-items:flex-end;min-width:0;padding-bottom:34px;padding-left:2vw;pointer-events:none}
+#lg .lgl svg{display:block;flex:1 1 auto;width:100%;height:auto;max-width:920px;overflow:visible;stroke:none}
+#lg .lgr{position:relative;z-index:1;display:grid;place-items:center;padding:24px;min-width:0}
+#lg form{width:min(380px,100%);margin:0}
+#lg .credit{color:#fff;text-shadow:0 1px 3px #0a3a30;z-index:2}
+.ssun{transform-box:fill-box;transform-origin:center;animation:s-spin 36s linear infinite}
+.scl{animation:s-drift 50s linear infinite}
+.sflag{transform-box:fill-box;transform-origin:0 50%;animation:s-flag 1.6s ease-in-out infinite}
+.sbob{animation:s-bob 3s ease-in-out infinite}
+.swv{transform-box:fill-box;transform-origin:50% 8%;animation:s-wv 2.2s ease-in-out infinite}
+.sbub>g{animation:s-bob 3.4s ease-in-out infinite}
+@keyframes s-spin{to{transform:rotate(360deg)}}@keyframes s-drift{from{transform:translateX(-220px)}to{transform:translateX(950px)}}
+@keyframes s-flag{50%{transform:skewY(5deg) scaleX(.92)}}@keyframes s-bob{50%{transform:translateY(-5px)}}@keyframes s-wv{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
+@media(max-width:900px){#lg{grid-template-columns:1fr;grid-template-rows:minmax(0,34vh) auto;overflow-y:auto;align-content:start}#lg .lgl{padding:0;justify-content:center}#lg .lgl svg{max-width:520px}#lg .lgr{padding:16px 16px 60px}}
 </style>
 </head>
 <body>
@@ -181,16 +198,62 @@ dialog[open]{animation:up .3s both}dialog::backdrop{backdrop-filter:blur(2px)}
 <div id="pub"></div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast"></div>
-<div id="lg"><i class="blob" style="width:300px;height:300px;background:#f5c542;left:-60px;top:-40px"></i><i class="blob" style="width:380px;height:380px;background:#14a08f;right:-100px;bottom:-80px;animation-delay:-4s"></i>
-<form id="lgf" autocomplete="off"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></div><h2>เข้าสู่ระบบ</h2><p class="s">ระเบียนสะสมนักเรียน (ปพ.๘) และระบบช่วยเหลือนักเรียน</p>
+<div id="lg"><div class="lgl"><svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" class="scene-svg" role="img" aria-label="ครูชายและครูหญิงยืนกับนักเรียนหน้าโรงเรียน">
+<defs>
+<pattern id="win" width="42" height="84" patternUnits="userSpaceOnUse" x="130" y="250"><rect x="7" y="10" width="28" height="38" rx="3" fill="#9ed8ee" stroke="#0e5a54" stroke-width="3"/><path d="M21 10v38M7 29h28" stroke="#0e5a54" stroke-width="2"/></pattern>
+<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+<g id="sb"><ellipse cx="0" cy="2" rx="26" ry="6" fill="#0003"/><rect x="-14" y="-64" width="11" height="60" rx="5" fill="currentColor"/><rect x="3" y="-64" width="11" height="60" rx="5" fill="currentColor"/><rect x="-14" y="-26" width="11" height="22" fill="#fff"/><rect x="3" y="-26" width="11" height="22" fill="#fff"/><ellipse cx="-9" cy="-3" rx="9" ry="5" fill="#1b1b1b"/><ellipse cx="9" cy="-3" rx="9" ry="5" fill="#1b1b1b"/><rect x="-20" y="-90" width="40" height="36" rx="8" fill="#1e3a8a"/><rect x="-23" y="-164" width="46" height="80" rx="14" fill="#fff" stroke="#cfd8df" stroke-width="2"/><rect x="-35" y="-158" width="13" height="62" rx="6" fill="#fff" stroke="#cfd8df" stroke-width="2"/><rect x="22" y="-158" width="13" height="62" rx="6" fill="#fff" stroke="#cfd8df" stroke-width="2"/><circle cx="-29" cy="-94" r="7" fill="currentColor"/><circle cx="29" cy="-94" r="7" fill="currentColor"/><circle cx="0" cy="-186" r="23" fill="currentColor"/><path d="M-24 -188Q-24 -214 0 -214Q24 -214 24 -188Q14 -200 0 -200Q-14 -200 -24 -188Z" fill="#1b1b1b"/><circle cx="-8" cy="-184" r="2.4" fill="#222"/><circle cx="8" cy="-184" r="2.4" fill="#222"/><path d="M-7 -174Q0 -168 7 -174" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+<g id="sg"><ellipse cx="0" cy="2" rx="26" ry="6" fill="#0003"/><rect x="-13" y="-64" width="10" height="60" rx="5" fill="currentColor"/><rect x="3" y="-64" width="10" height="60" rx="5" fill="currentColor"/><rect x="-13" y="-26" width="10" height="22" fill="#fff"/><rect x="3" y="-26" width="10" height="22" fill="#fff"/><ellipse cx="-8" cy="-3" rx="9" ry="5" fill="#1b1b1b"/><ellipse cx="8" cy="-3" rx="9" ry="5" fill="#1b1b1b"/><path d="M-22 -100L22 -100L28 -58L-28 -58Z" fill="#1e3a8a"/><rect x="-22" y="-164" width="44" height="70" rx="14" fill="#fff" stroke="#cfd8df" stroke-width="2"/><rect x="-34" y="-158" width="12" height="60" rx="6" fill="#fff" stroke="#cfd8df" stroke-width="2"/><rect x="22" y="-158" width="12" height="60" rx="6" fill="#fff" stroke="#cfd8df" stroke-width="2"/><circle cx="-28" cy="-96" r="7" fill="currentColor"/><circle cx="28" cy="-96" r="7" fill="currentColor"/><circle cx="-26" cy="-190" r="9" fill="#1b1b1b"/><circle cx="26" cy="-190" r="9" fill="#1b1b1b"/><circle cx="0" cy="-186" r="23" fill="currentColor"/><path d="M-25 -184Q-26 -214 0 -214Q26 -214 25 -184Q22 -200 0 -202Q-22 -200 -25 -184Z" fill="#1b1b1b"/><path d="M-30 -196l8 4l-8 4zM30 -196l-8 4l8 4z" fill="#ef4444"/><circle cx="-8" cy="-184" r="2.4" fill="#222"/><circle cx="8" cy="-184" r="2.4" fill="#222"/><circle cx="-14" cy="-177" r="4" fill="#f9a8a8" opacity=".6"/><circle cx="14" cy="-177" r="4" fill="#f9a8a8" opacity=".6"/><path d="M-7 -174Q0 -168 7 -174" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+</defs>
+<!-- ท้องฟ้า ดวงอาทิตย์ เมฆ -->
+<g class="ssun"><g stroke="#ffd166" stroke-width="6" stroke-linecap="round"><path d="M690 20v-18M690 140v18M630 80h-18M750 80h18M648 38l-12-12M732 122l12 12M648 122l-12 12M732 38l12-12"/></g></g>
+<circle cx="690" cy="80" r="44" fill="url(#gs)"/>
+<g class="scl" style="animation-duration:46s"><path d="M60 90q0-24 26-24q8-20 34-14q22-6 28 16q26 0 26 22H60z" fill="#fff" opacity=".92"/></g>
+<g class="scl" style="animation-duration:62s;animation-delay:-30s"><path d="M300 50q0-18 20-18q6-14 26-10q16-4 20 12q20 0 20 16H300z" fill="#fff" opacity=".85"/></g>
+<!-- เนินเขา พื้น -->
+<path d="M-2000 400Q200 330 400 385T2800 380V900H-2000Z" fill="#8fd1b0"/>
+<path d="M-2000 446Q400 424 2800 446V900H-2000Z" fill="#5fae7f"/>
+<path d="M300 446H480L580 540H200Z" fill="#e8dcc0"/>
+<!-- ต้นไม้ -->
+<g><rect x="52" y="340" width="14" height="108" rx="5" fill="#7a5230"/><circle cx="59" cy="320" r="46" fill="#3f9b6a"/><circle cx="34" cy="344" r="28" fill="#4aaa77"/><circle cx="86" cy="346" r="28" fill="#4aaa77"/></g>
+<g><rect x="571" y="356" width="12" height="92" rx="5" fill="#7a5230"/><circle cx="577" cy="340" r="38" fill="#3f9b6a"/><circle cx="556" cy="360" r="22" fill="#4aaa77"/><circle cx="600" cy="360" r="22" fill="#4aaa77"/></g>
+<!-- อาคารเรียน -->
+<rect x="120" y="236" width="400" height="212" fill="#f6e6c4"/>
+<polygon points="108,238 320,160 532,238" fill="#0f766e"/><rect x="108" y="236" width="424" height="10" fill="#0a5a54"/>
+<rect x="130" y="250" width="124" height="168" fill="url(#win)"/><rect x="386" y="250" width="124" height="168" fill="url(#win)"/>
+<rect x="256" y="176" width="128" height="272" fill="#f0d9a6"/><polygon points="246,178 320,124 394,178" fill="#0a5a54"/>
+<circle cx="320" cy="156" r="15" fill="#fff" stroke="#0a5a54" stroke-width="3"/><path d="M320 146v10l7 4" stroke="#0a5a54" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="268" y="300" width="104" height="26" rx="5" fill="#0a5a54"/><text x="320" y="318" text-anchor="middle" font-size="13" fill="#fff" font-family="IBM Plex Sans Thai,sans-serif" font-weight="600">โรงเรียนกมลาไสย</text>
+<rect x="300" y="360" width="40" height="88" rx="4" fill="#8a5a3b"/><path d="M300 360a20 16 0 0140 0z" fill="#a87049"/><circle cx="333" cy="408" r="2.5" fill="#ffd166"/>
+<rect x="286" y="444" width="68" height="8" fill="#d9c9a3"/>
+<rect x="319" y="70" width="3" height="56" fill="#6b7280"/>
+<g class="sflag"><rect x="322" y="72" width="44" height="30" fill="#e11d48"/><rect x="322" y="78" width="44" height="18" fill="#fff"/><rect x="322" y="83" width="44" height="8" fill="#1d4ed8"/></g>
+<!-- ครูชาย -->
+<g transform="translate(250 470)"><g class="sbob"><ellipse cx="0" cy="2" rx="34" ry="7" fill="#0003"/><rect x="-19" y="-74" width="16" height="72" rx="5" fill="#2b3550"/><rect x="3" y="-74" width="16" height="72" rx="5" fill="#2b3550"/><ellipse cx="-11" cy="-2" rx="12" ry="5" fill="#1b1b1b"/><ellipse cx="11" cy="-2" rx="12" ry="5" fill="#1b1b1b"/><rect x="-6" y="-196" width="12" height="20" fill="#f1c9a5"/><rect x="-27" y="-186" width="54" height="118" rx="16" fill="#d9c28f"/><rect x="-27" y="-84" width="54" height="9" fill="#5b4326"/><rect x="8" y="-162" width="13" height="7" rx="2" fill="#fff"/>
+<rect x="-42" y="-180" width="15" height="80" rx="7" fill="#d9c28f" transform="rotate(7 -34 -180)"/><circle cx="-39" cy="-96" r="8" fill="#f1c9a5"/>
+<g class="swv"><rect x="27" y="-180" width="15" height="78" rx="7" fill="#d9c28f"/><circle cx="34" cy="-98" r="8" fill="#f1c9a5"/></g>
+<circle cx="0" cy="-212" r="26" fill="#f1c9a5"/><path d="M-27 -214Q-27 -246 0 -246Q27 -246 27 -214Q15 -230 0 -230Q-15 -230 -27 -214Z" fill="#2a2018"/><g fill="none" stroke="#333" stroke-width="2"><circle cx="-9" cy="-210" r="7"/><circle cx="9" cy="-210" r="7"/><path d="M-2 -210h4"/></g><circle cx="-9" cy="-210" r="2.3" fill="#222"/><circle cx="9" cy="-210" r="2.3" fill="#222"/><path d="M-8 -198Q0 -191 8 -198" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>
+<!-- ครูหญิง -->
+<g transform="translate(392 470)"><g class="sbob" style="animation-delay:-1.2s"><ellipse cx="0" cy="2" rx="32" ry="7" fill="#0003"/><rect x="-13" y="-56" width="10" height="54" rx="4" fill="#f1c9a5"/><rect x="3" y="-56" width="10" height="54" rx="4" fill="#f1c9a5"/><ellipse cx="-9" cy="-2" rx="11" ry="5" fill="#1b1b1b"/><ellipse cx="9" cy="-2" rx="11" ry="5" fill="#1b1b1b"/><rect x="-6" y="-194" width="12" height="20" fill="#f1c9a5"/><path d="M-26 -122L26 -122L34 -52L-34 -52Z" fill="#2b3550"/><rect x="-25" y="-184" width="50" height="68" rx="16" fill="#d9c28f"/><rect x="-40" y="-178" width="14" height="76" rx="7" fill="#d9c28f" transform="rotate(7 -33 -178)"/><circle cx="-37" cy="-98" r="8" fill="#f1c9a5"/><rect x="26" y="-178" width="14" height="76" rx="7" fill="#d9c28f" transform="rotate(-7 33 -178)"/><circle cx="37" cy="-98" r="8" fill="#f1c9a5"/>
+<circle cx="0" cy="-246" r="12" fill="#241a14"/><circle cx="0" cy="-210" r="26" fill="#f1c9a5"/><path d="M-28 -204Q-32 -248 0 -248Q32 -248 28 -204Q24 -230 0 -230Q-24 -230 -28 -204Z" fill="#241a14"/><circle cx="-9" cy="-208" r="2.3" fill="#222"/><circle cx="9" cy="-208" r="2.3" fill="#222"/><circle cx="-15" cy="-200" r="4.5" fill="#f9a8a8" opacity=".6"/><circle cx="15" cy="-200" r="4.5" fill="#f9a8a8" opacity=".6"/><path d="M-8 -198Q0 -191 8 -198" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>
+<!-- นักเรียน -->
+<g transform="translate(176 486) scale(.66)"><g class="sbob" style="animation-delay:-.5s"><use href="#sb" color="#e8b98f"/></g></g>
+<g transform="translate(212 492) scale(.62)"><g class="sbob" style="animation-delay:-2s"><use href="#sg" color="#f1c9a5"/></g></g>
+<g transform="translate(452 490) scale(.64)"><g class="sbob" style="animation-delay:-1.6s"><use href="#sg" color="#e8b98f"/></g></g>
+<g transform="translate(490 484) scale(.68)"><g class="sbob" style="animation-delay:-.9s"><use href="#sb" color="#f1c9a5"/></g></g>
+<!-- คำทักทาย -->
+<g class="sbub" font-family="IBM Plex Sans Thai,sans-serif" font-size="13" font-weight="600" fill="#0e3b3a" text-anchor="middle"><g><rect x="196" y="196" width="92" height="30" rx="15" fill="#fff" stroke="#0f766e" stroke-width="2"/><path d="M240 226l8 10l4-10z" fill="#fff" stroke="#0f766e" stroke-width="2"/><rect x="240" y="224" width="12" height="4" fill="#fff"/><text x="242" y="216">สวัสดีครับ</text></g><g style="animation-delay:-2s"><rect x="352" y="196" width="84" height="30" rx="15" fill="#fff" stroke="#0f766e" stroke-width="2"/><text x="394" y="216">สวัสดีค่ะ</text></g></g>
+</svg>
+</div>
+<div class="lgr"><form id="lgf" autocomplete="off"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></div><h2>เข้าสู่ระบบ</h2><p class="s">ระเบียนสะสมนักเรียน (ปพ.๘) และระบบช่วยเหลือนักเรียน</p>
 <label>ชื่อผู้ใช้</label><div class="ip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="lu" required></div>
 <label>รหัสผ่าน</label><div class="ip"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><input id="lp" type="password" required></div>
 <div id="le"></div><button class="btn p" style="width:100%;justify-content:center;padding:10px">เข้าสู่ระบบ</button>
-<p class="warn">เกิดปัญหาการเข้าระบบ ติดต่อผู้ดูแลระบบ</p></form>
+<p class="warn">เกิดปัญหาการเข้าระบบ ติดต่อผู้ดูแลระบบ</p></form></div>
 <div class="credit">พัฒนาระบบโดย นายกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียนโรงเรียน</div></div>
 <script>
-const API=''; // ← วาง URL เว็บแอป Apps Script (ลงท้าย /exec) ที่นี่
-const ROLE={admin:'แอดมิน',exec:'ผู้บริหาร',teacher:'ครู'};
+const WEB_APP_URL="https://script.google.com/macros/s/AKfycbyzOVc-zqiprv6la11a395FdEn0NwpYrPJXxPfvJOJ9dY0cBYqRoDc4xyruBsmB4Mpo/exec";
+const ROLE={ADMIN:'แอดมิน',EXECUTIVE:'ผู้บริหาร',TEACHER:'ครู'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={
@@ -203,9 +266,9 @@ print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
 shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/>',
 logout:'<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>',
-plus:'<path d="M12 5v14M5 12h14"/>',
-edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
 trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
@@ -214,38 +277,69 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
 school:'<path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/>',
 save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',
-x:'<path d="M6 6l12 12M18 6L6 18"/>',
-lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
-user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
 file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',
-img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'
-};
+pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 const th=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
-let TOKEN=sessionStorage.getItem('pp8t'),ME=null,view='dash',roomF='',nb=0,PEND=0,LS='';
-const DB={students:[],helps:[],users:[],settings:{signers:[]},links:[]};
-const stu=id=>DB.students.find(s=>s.id===id);
+let TOKEN=sessionStorage.getItem('pp8_token')||'',ME=JSON.parse(sessionStorage.getItem('pp8_user')||'null'),view='dash',roomF='',nb=0,LS='';
+const DB={students:[],brief:[],helps:[],users:[],pending:[],hm:{},settings:{}};
+const allS=()=>DB.students.concat(DB.brief.filter(b=>!DB.students.some(s=>s.id===b.id)));
+const stu=id=>allS().find(s=>s.id===id);
 const nm=s=>s?`${s.pre||''}${s.fn} ${s.ln}`:'(ไม่พบนักเรียน)';
 const cls=s=>s?`ม.${s.lv}/${s.rm}`:'';
-const mine=s=>!!(s&&ME&&ME.role==='teacher'&&ME.lv&&s.lv==ME.lv&&s.rm==ME.rm);
-const pend=h=>String(h.ack)==='0';
-const sk=(a,b)=>a.lv-b.lv||a.rm-b.rm||String(a.code).localeCompare(String(b.code),'th',{numeric:true});
-const canEdit=h=>ME.role!=='exec'&&(ME.role==='admin'||h.by===ME.id||mine(stu(h.sid)));
-const badge=()=>ME.role==='exec'?0:DB.helps.filter(h=>pend(h)&&(ME.role==='admin'||mine(stu(h.sid)))).length;
+const sk=(a,b)=>(+a.lv)-(+b.lv)||(+a.rm)-(+b.rm)||String(a.code).localeCompare(String(b.code),'th',{numeric:true});
+const roomOk=(lv,rm)=>!!ME&&(ME.all||ME.rooms.some(r=>r===lv+'/'+rm||r===String(lv)));
+const isA=()=>ME.role==='ADMIN',isX=()=>ME.role==='EXECUTIVE',isT=()=>ME.role==='TEACHER';
+const mine=s=>!!s&&isT()&&roomOk(s.lv,s.rm);
+const canEditS=s=>isA()||mine(s);
+const pend=h=>h.ack==='0';
+const canEdit=h=>!isX()&&(isA()||h.by===ME.username||roomOk(h.gr,h.rm));
+const badge=()=>isX()?0:DB.helps.filter(h=>pend(h)&&(isA()||roomOk(h.gr,h.rm))).length;
 const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
 const dlg=$('#dlg');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
-function api(a,d={}){
- if(!API)return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API (ดูตัวแปร API ในไฟล์ index.html)'));
- nb++;document.body.classList.add('busy');
- return fetch(API,{method:'POST',body:JSON.stringify({a,t:TOKEN,...d})}).then(r=>r.json()).then(j=>{
-  if(!j.ok){if(j.auth&&TOKEN){sessionStorage.removeItem('pp8t');location.reload()}throw new Error(j.err||'เกิดข้อผิดพลาด')}return j})
+function clearSess(){sessionStorage.removeItem('pp8_token');sessionStorage.removeItem('pp8_user')}
+/* ---------- เชื่อม Code.gs เดิม (action/token + ผลลัพธ์ success) ---------- */
+function api(action,data={}){nb++;document.body.classList.add('busy');
+ return fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...data})}).then(r=>r.json()).then(j=>{
+  if(!j.success){if(j.code==='UNAUTHORIZED'&&TOKEN){clearSess();location.reload()}throw new Error(j.message||'เกิดข้อผิดพลาด')}return j})
  .catch(e=>{throw e instanceof TypeError?new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'):e})
  .finally(()=>{if(!--nb)document.body.classList.remove('busy')})}
+/* ---------- แปลงข้อมูลระหว่างหน้าเว็บ (คีย์สั้น) กับชีตเดิม (คอลัมน์เดิม) ---------- */
+const MAP=[['code','student_code'],['no','number_in_class'],['lv','grade_level'],['rm','room'],['year','academic_year'],['pre','prefix'],['fn','first_name'],['ln','last_name'],['nick','nickname'],['tel','phone'],['bd','birth_date'],['bhn','birth_house_no'],['bmo','birth_moo'],['bvl','birth_village'],['bsd','birth_subdistrict'],['bdt','birth_district'],['bpr','birth_province'],['live','lives_with'],['dist','distance_km'],['trav','commute_method'],['trav2','commute_other'],['talent','special_talent'],['hobby','hobby'],['fa','father_name'],['faa','father_age'],['fao','father_job'],['mo','mother_name'],['moa','mother_age'],['moo','mother_job'],['pad','parent_address'],['ptel','parent_phone'],['nth','child_order'],['sib','siblings_total'],['sibm','siblings_male'],['sibf','siblings_female'],['sibw','siblings_working'],['sibs','siblings_dependent'],['ms','parent_status'],['ms2','parent_status_other'],['inc','family_income'],['payer','sponsor_name'],['payrel','sponsor_relation'],['wt','weight_kg'],['ht','height_cm'],['dis','chronic_disease'],['ill','past_illness'],['illy','hospital_year'],['trt','hospital_history'],['acc','accident_history'],['accy','accident_year'],['acch','hospital_place'],['dly','daily_allowance'],['jobs','part_time_job'],['jinc','part_time_income'],['exp','expense_opinion'],['sch','school_feeling'],['sa1','school_warmth'],['sa2','school_unity'],['ha1','home_warmth'],['ha2','home_atmosphere'],['cause','learning_issue_cause'],['fr','close_friend'],['lead','group_role'],['get','peer_adaptation'],['adu','adult_obedience'],['grp','group_work'],['wld','world_view'],['slf','self_worth'],['gp','good_person_trait'],['gs','good_society_trait'],['car','dream_career'],['why','dream_career_reason'],['hlp','counselor_needed'],['hlp2','counselor_other'],['filler','sign_name'],['fdate','sign_date']];
+const XTRA=[['im1','family_imp_1'],['im2','family_imp_2'],['st1','study_prob_1'],['st2','study_prob_2'],['g1','gpa_m1'],['g2','gpa_m2'],['g3','gpa_m3'],['g41','gpa_m4_1'],['g42','gpa_m4_2'],['g51','gpa_m5_1'],['g52','gpa_m5_2'],['g61','gpa_m6_1'],['g62','gpa_m6_2'],['frc','close_friend_class']];
+const P9=['ครอบครัว','การเรียน','สุขภาพ','เศรษฐกิจ','การคบเพื่อน','การวางตัวในสังคม','การใช้เวลาว่าง','การเลือกอาชีพ','การเลือกศึกษาต่อ','การปรับตัวเข้ากับครู-อาจารย์ในโรงเรียน'];
+const dstr=v=>{if(v==null||v==='')return '';const s=String(v);return /^\d{4}-\d\d-\d\dT/.test(s)?new Date(s).toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'}):s};
+const jp=t=>{try{const o=JSON.parse(t||'');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+function fromOld(r){const s={id:r.student_id};
+ MAP.forEach(([k,o])=>{s[k]=(k==='bd'||k==='fdate')?dstr(r[o]):(r[o]==null?'':String(r[o]))});
+ const ex=jp(r.gpa_history_json);XTRA.forEach(([k,o])=>s[k]=ex[o]!=null?String(ex[o]):'');
+ if(!s.im1&&r.family_improvement)s.im1=String(r.family_improvement);
+ const pp=jp(r.current_problems);P9.forEach((l,i)=>s['p'+(i+1)]=pp['p9_'+(i+1)]==='มีปัญหาเรื่อง'+l?'มี':'ไม่มี');
+ const dv=String(r.home_duty||'').split(' / ');s.d1=dv[0]||'';s.d2=dv.slice(1).join(' / ');
+ const av=String(r.advisor_name||'').split(' / ');s.t1=av[0]||'';s.t2=av.slice(1).join(' / ');
+ s.risk=r.risk_level||'';return s}
+function toOld(s,id){const o={};MAP.forEach(([k,ok])=>{if(s[k]!==undefined)o[ok]=s[k]});
+ const ex={};XTRA.forEach(([k,ok])=>ex[ok]=s[k]||'');o.gpa_history_json=JSON.stringify(ex);
+ o.family_improvement=[s.im1,s.im2].filter(Boolean).join(' / ');o.learning_issues=[s.st1,s.st2].filter(Boolean).join(' / ');
+ const pp={};P9.forEach((l,i)=>pp['p9_'+(i+1)]=s['p'+(i+1)]==='มี'?'มีปัญหาเรื่อง'+l:'ไม่มี');o.current_problems=JSON.stringify(pp);
+ o.home_duty=[s.d1,s.d2].filter(Boolean).join(' / ');o.advisor_name=[s.t1,s.t2].filter(Boolean).join(' / ');
+ if(o.counselor_needed!=='อื่น ๆ')o.counselor_other='';
+ if(id)o.student_id=id;return o}
+function fromHelp(f){const m=jp(f.result_detail);if(!Object.keys(m).length&&f.result_detail)m.res=String(f.result_detail);
+ return{id:f.followup_id,sid:f.student_id,cat:f.help_type||'',issue:f.problem_summary||'',how:f.action_plan||'',start:dstr(f.appointment_date)||String(f.created_at||'').slice(0,10),st:f.followup_status==='เสร็จสิ้น'?'done':'ongoing',ack:f.stage_status==='รอครูประจำชั้นรับทราบ'?'0':'1',by:f.created_by,byn:f.responsible_person||f.created_by,logs:Array.isArray(m.logs)?m.logs:[],res:m.res||'',end:m.end||dstr(f.completed_at)||'',gr:String(f.grade_level||''),rm:String(f.room||'')}}
+const metaStr=h=>JSON.stringify({logs:h.logs||[],res:h.res||'',end:h.end||''});
+const SET=()=>{const s=DB.settings||{};let sg=[];try{sg=JSON.parse(s.signers_json||'[]')}catch(e){}if(!sg.length)sg=[{role:'ผู้อำนวยการโรงเรียน',name:''}];return{school:s.school_name||'',area:s.school_header_line2||'',year:s.academic_year||'',logo:s.school_logo_data_url||'',signers:sg}};
+function mkMe(u){const rs=(u.assignedClassrooms||[]).map(String),f=rs.find(r=>/^\d+\/\d+$/.test(r))||'';return{id:u.userId,username:u.username,name:u.fullName,role:u.role,rooms:rs,all:rs.includes('ALL'),lv:f.split('/')[0]||'',rm:f.split('/')[1]||''}}
+async function loadAll(){const d=(await api('getBootstrapData')).data;
+ DB.settings=d.settings||{};DB.students=(d.students||[]).map(fromOld);DB.helps=(d.followUps||[]).map(fromHelp);DB.users=d.users||[];
+ DB.pending=(d.pendingSubmissions||[]).filter(x=>x.approval_status==='PENDING');
+ try{DB.brief=((await api('listAllStudentsBrief')).data||[]).map(x=>({id:x.student_id,code:String(x.student_code||''),pre:x.prefix||'',fn:x.first_name||'',ln:x.last_name||'',lv:String(x.grade_level||''),rm:String(x.room||'')}))}catch(e){DB.brief=[]}
+ try{DB.hm=(await api('getHomeroomMap')).data||{}}catch(e){DB.hm={}}
+ LS=JSON.stringify([d.students,d.followUps,d.users,d.settings,d.pendingSubmissions])}
+const refresh=async()=>{await loadAll();nav();if(V[view])V[view]()};
 function modal(title,body,onsave,saveLabel='บันทึก'){
  dlg.innerHTML=`<form method="dialog"><div class="dh">${title}</div><div class="db">${body}</div><div class="df"><button type="button" class="btn" data-x>${ic('x')}ปิด</button>${onsave?`<button class="btn p" value="ok">${ic('save')}${saveLabel}</button>`:''}</div></form>`;
  dlg.querySelector('[data-x]').onclick=()=>dlg.close();
@@ -253,22 +347,12 @@ function modal(title,body,onsave,saveLabel='บันทึก'){
  dlg.showModal()}
 const f=(n,l,v='',t='text',x='')=>`<div class="${x}"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${x.includes('req')?'required':''}></div>`;
 const ta=(n,l,v='')=>`<div class="full"><label>${l}</label><textarea name="${n}" rows="2">${esc(v)}</textarea></div>`;
-/* ซิงก์ข้อมูล: เทียบกับสแนปชอตล่าสุด แล้วส่งเฉพาะที่เปลี่ยน */
-const SNAP={students:{},helps:{}};
-function snap(){for(const c in SNAP){SNAP[c]={};DB[c].forEach(x=>SNAP[c][x.id]=JSON.stringify(x))}}
-let Q=Promise.resolve();
-function save(){const ops=[];
- for(const c in SNAP){const cur={};
-  DB[c].forEach(x=>{cur[x.id]=1;const j=JSON.stringify(x);if(SNAP[c][x.id]!==j){ops.push({c,o:'put',d:x});SNAP[c][x.id]=j}});
-  for(const id in SNAP[c])if(!cur[id]){ops.push({c,o:'del',d:id});delete SNAP[c][id]}}
- if(!ops.length)return;PEND++;
- Q=Q.then(()=>api('sync',{ops})).then(()=>toast('บันทึกแล้ว')).catch(e=>{alert('บันทึกไม่สำเร็จ: '+e.message);return refresh()}).finally(()=>PEND--)}
-function apply(r){ME=r.me;DB.settings=r.settings;DB.users=r.users;DB.students=r.students;DB.helps=r.helps;snap();LS=JSON.stringify([r.students,r.helps,r.users,r.settings])}
-const refresh=async()=>{apply(await api('load'));nav();if(V[view])V[view]()};
+const fail=e=>alert(/ไม่พบคำสั่ง API/.test(e.message)?'ต้องอัปเดต Code.gs ตามไฟล์ Code.gs ที่แนบมาก่อน แล้วทำให้ใช้งานได้เวอร์ชันใหม่':e.message);
+
 const T=(k,l,w)=>({k,l,w}),Dt=(k,l)=>({k,l,d:1}),Nm=(k,l)=>({k,l,n:1}),Rq=f=>(f.r=1,f),Se=(k,l,o,g,p)=>({k,l,o,g,p}),Ck=(k,l)=>({k,l,o:['ไม่มี','มี'],c:1});
 const A1=['อบอุ่นมาก','อบอุ่นพอควร','ห่างเหินกัน'];
 const SC=[
-['๑. ประวัติส่วนตัวนักเรียน',[Rq(T('code','เลขประจำตัว')),Se('pre','คำนำหน้า',['เด็กชาย','เด็กหญิง','นาย','นางสาว'],0,1),Rq(T('fn','ชื่อ')),Rq(T('ln','นามสกุล')),Rq(Nm('lv','ชั้น ม.')),Rq(Nm('rm','ห้อง')),T('nick','ชื่อเล่น'),T('tel','โทรศัพท์'),Dt('bd','เกิดวันที่'),T('bp','สถานที่เกิด (บ้านเลขที่ หมู่ที่ บ้าน ตำบล อำเภอ จังหวัด)',1),T('live','อาศัยอยู่กับ'),T('dist','ระยะทางจากบ้านถึงโรงเรียน (กม.)'),T('talent','ความสามารถพิเศษ',1),Se('trav','เดินทางมาโรงเรียนโดย',['เดิน','รถจักรยาน','รถจักรยานยนต์','รถรับส่ง','อื่น ๆ']),T('trav2','เดินทางโดยอื่น ๆ (ระบุ)'),T('t1','ครูที่ปรึกษา ๑'),T('t2','ครูที่ปรึกษา ๒'),T('fa','ชื่อบิดา'),T('faa','อายุบิดา (ปี)'),T('fao','อาชีพบิดา'),T('mo','ชื่อมารดา'),T('moa','อายุมารดา (ปี)'),T('moo','อาชีพมารดา'),T('pad','ที่อยู่บิดา/มารดา',1),T('ptel','โทรศัพท์บิดา/มารดา'),T('nth','เป็นบุตรคนที่'),T('sib','จำนวนพี่น้องร่วมสายโลหิต (คน)'),T('sibm','เป็นชาย (คน)'),T('sibf','หญิง (คน)'),T('sibw','ประกอบอาชีพแล้ว (คน)'),T('sibs','อยู่ในความอุปการะของครอบครัว (คน)'),Se('ms','สถานภาพบิดา มารดา',['อยู่ด้วยกัน','แยกกันอยู่','หย่าร้างกัน','อื่น ๆ']),T('ms2','สถานภาพอื่น ๆ (ระบุ)'),Se('inc','รายได้ของครอบครัว',['ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป','๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี','น้อยกว่า ๒๐,๐๐๐ บาทต่อปี']),T('payer','ผู้ออกค่าใช้จ่ายในการเรียนให้คือ'),T('payrel','เกี่ยวข้องเป็น'),T('hobby','งานอดิเรกของข้าพเจ้า',1),T('d1','หน้าที่รับผิดชอบในบ้านนอกเหนือการเรียน ๑'),T('d2','หน้าที่รับผิดชอบในบ้านนอกเหนือการเรียน ๒')]],
+['๑. ประวัติส่วนตัวนักเรียน',[Rq(T('code','เลขประจำตัว')),Se('pre','คำนำหน้า',['เด็กชาย','เด็กหญิง','นาย','นางสาว'],0,1),Rq(T('fn','ชื่อ')),Rq(T('ln','นามสกุล')),Rq(Nm('lv','ชั้น ม.')),Rq(Nm('rm','ห้อง')),Nm('no','เลขที่'),Rq(T('year','ปีการศึกษา')),T('nick','ชื่อเล่น'),T('tel','โทรศัพท์'),Dt('bd','เกิดวันที่'),T('bhn','สถานที่เกิด บ้านเลขที่'),T('bmo','หมู่ที่'),T('bvl','บ้าน'),T('bsd','ตำบล'),T('bdt','อำเภอ'),T('bpr','จังหวัด'),T('live','อาศัยอยู่กับ'),T('dist','ระยะทางจากบ้านถึงโรงเรียน (กม.)'),T('talent','ความสามารถพิเศษ',1),Se('trav','เดินทางมาโรงเรียนโดย',['เดิน','รถจักรยาน','รถจักรยานยนต์','รถรับส่ง','อื่น ๆ']),T('trav2','เดินทางโดยอื่น ๆ (ระบุ)'),T('t1','ครูที่ปรึกษา ๑'),T('t2','ครูที่ปรึกษา ๒'),T('fa','ชื่อบิดา'),T('faa','อายุบิดา (ปี)'),T('fao','อาชีพบิดา'),T('mo','ชื่อมารดา'),T('moa','อายุมารดา (ปี)'),T('moo','อาชีพมารดา'),T('pad','ที่อยู่บิดา/มารดา',1),T('ptel','โทรศัพท์บิดา/มารดา'),T('nth','เป็นบุตรคนที่'),T('sib','จำนวนพี่น้องร่วมสายโลหิต (คน)'),T('sibm','เป็นชาย (คน)'),T('sibf','หญิง (คน)'),T('sibw','ประกอบอาชีพแล้ว (คน)'),T('sibs','อยู่ในความอุปการะของครอบครัว (คน)'),Se('ms','สถานภาพบิดา มารดา',['อยู่ด้วยกัน','แยกกันอยู่','หย่าร้างกัน','อื่น ๆ']),T('ms2','สถานภาพอื่น ๆ (ระบุ)'),Se('inc','รายได้ของครอบครัว',['ตั้งแต่ ๒๗,๐๐๐ บาทต่อปีขึ้นไป','๒๐,๐๐๐ - ๒๖,๙๙๙ บาทต่อปี','น้อยกว่า ๒๐,๐๐๐ บาทต่อปี']),T('payer','ผู้ออกค่าใช้จ่ายในการเรียนให้คือ'),T('payrel','เกี่ยวข้องเป็น'),T('hobby','งานอดิเรกของข้าพเจ้า',1),T('d1','หน้าที่รับผิดชอบในบ้านนอกเหนือการเรียน ๑'),T('d2','หน้าที่รับผิดชอบในบ้านนอกเหนือการเรียน ๒')]],
 ['๒. ด้านเกี่ยวกับสุขภาพ',[T('wt','น้ำหนัก (กก.)'),T('ht','ส่วนสูง (ซม.)'),T('dis','โรคประจำตัว'),T('ill','โรคที่เคยเป็น'),T('illy','เมื่อ ปี พ.ศ.'),T('trt','การรักษา'),T('acc','ประวัติอุบัติเหตุ'),T('accy','เมื่อ พ.ศ.'),T('acch','สถานที่เข้ารับการรักษา')]],
 ['๓. ด้านเกี่ยวกับเศรษฐกิจ',[T('dly','เงินใช้จ่ายในการมาโรงเรียนประมาณวันละ (บาท)'),T('jobs','ข้าพเจ้ามีงานพิเศษทำคือ'),T('jinc','รายได้เฉลี่ยวันละ (บาท)'),Se('exp','ข้าพเจ้าคิดว่าค่าใช้จ่ายของข้าพเจ้า',['มากเกินไป','พอดี','ไม่พอใช้บางครั้ง','น้อยเกินไป'])]],
 ['๔. ด้านเกี่ยวกับสิ่งแวดล้อมในโรงเรียน และทางบ้าน',[Se('sch','โรงเรียนของข้าพเจ้า',['น่าเรียนมาก','น่าเรียนพอควร','ไม่น่าเรียนเลย']),Se('sa1','บรรยากาศในโรงเรียน',A1,'sa'),Se('sa2','บรรยากาศในโรงเรียน',['สามัคคีกัน','ต่างคนต่างอยู่','แยกกันหลายหมู่'],'sa'),Se('ha1','บรรยากาศของบ้านข้าพเจ้า',A1,'ha'),Se('ha2','บรรยากาศของบ้านข้าพเจ้า',['สามัคคีกัน','ต่างคนต่างอยู่','ไม่ลงรอยกันทั้งบ้าน','เงียบเหงาน่าเบื่อ'],'ha'),T('im1','สิ่งที่อยากให้ครอบครัวปรับปรุง ๑'),T('im2','สิ่งที่อยากให้ครอบครัวปรับปรุง ๒')]],
@@ -283,28 +367,13 @@ function fld(f,s){const v=s[f.k]??(f.c?'ไม่มี':'');let lab=f.l+(f.g?' 
  const inp=f.o?`<select name="${f.k}" ${r}>${f.c?'':'<option value="">-- เลือก --</option>'}${f.o.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" type="${f.d?'date':f.n?'number':'text'}" value="${esc(v)}" ${r}>`;
  return `<div class="${f.w?'full':''}"><label>${esc(lab)}${f.r?' *':''}</label>${inp}</div>`}
 dlg.addEventListener('close',()=>dlg.className='');
-function stuForm(s={}){modal(s.id?'แก้ไขระเบียนนักเรียน':'เพิ่มระเบียนนักเรียน (ปพ.๘)',`<div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(f=>fld(f,s)).join('')}`).join('')}</div>`,d=>{
- if(!s.id&&DB.students.some(x=>x.code===d.code)){alert('เลขประจำตัวนี้มีอยู่แล้ว');return false}
- if(s.id)Object.assign(s,d);else DB.students.push({id:uid(),...d});save();nav();V[view]();toast('บันทึกข้อมูลแล้ว')});dlg.className='wide'}
-/* print */
-const proposer=s=>{const t=s&&DB.users.find(u=>u.role==='teacher'&&u.lv&&u.lv==s.lv&&u.rm==s.rm);return t?t.name:ME.name};
-const hdr=(t,sub)=>{const c=DB.settings;return `<div style="text-align:center">${c.logo?`<img src="${c.logo}" style="height:72px">`:''}<h3>${t}</h3><div class="sub">${esc(c.school)}${c.area?'<br>'+esc(c.area):''}${sub?'<br>'+sub:''}</div></div>`};
-const sign=s=>`<div class="sig">${[{role:'ผู้เสนอ'+(s?' (ครูที่ปรึกษา)':''),name:proposer(s)},...DB.settings.signers].map(x=>`<div>ลงชื่อ ..............................<br>( ${esc(x.name)||'..............................'} )<br>${esc(x.role)}</div>`).join('')}</div>`;
-function secPrint(s,fs){const seen={};return fs.map(f=>{
- if(f.c)return `<div class="pf half"><i>${s[f.k]==='มี'?'☑':'☐'} ${f.l}</i></div>`;
- if(f.o&&!f.p){const g=f.g||f.k;if(seen[g])return '';seen[g]=1;const ms=fs.filter(x=>(x.g||x.k)===g);return `<div class="pf wide"><span>${ms[0].l}</span> ${ms.flatMap(m=>m.o.map(o=>`<i>${s[m.k]===o?'☑':'☐'} ${o}</i>`)).join('')}</div>`}
- return `<div class="pf ${f.w?'wide':''}"><span>${f.l}</span><u>${esc(f.d?(s[f.k]?th(s[f.k]):''):s[f.k])||'&nbsp;'}</u></div>`}).join('')}
-function sheetInd(id){const s=stu(id);if(!s)return '<div class="empty">ยังไม่มีนักเรียน</div>';const hs=DB.helps.filter(h=>h.sid===id);
- return `<div class="sheet">${hdr('ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)',DB.settings.year?'ปีการศึกษา '+esc(DB.settings.year):'')}<p class="cn">ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ</p>${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}
- ${hs.length?`<h4>ประวัติการช่วยเหลือและติดตาม</h4>${hs.map(h=>`<div style="font-size:13px;margin-bottom:6px"><b>${esc(h.cat)}</b> – ${esc(h.issue)} (เริ่ม ${th(h.start)} · ${h.st==='done'?'ช่วยเหลือแล้ว '+th(h.end):'กำลังช่วยเหลือ'})<br>วิธีช่วยเหลือ: ${esc(h.how)||'-'}${h.res?' · ผล: '+esc(h.res):''}${h.logs.map(l=>`<br>• ${th(l.d)} ${esc(l.t)}`).join('')}</div>`).join('')}`:''}${sign(s)}</div>`}
-function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.filter(h=>h.st===st&&(!room||cls(stu(h.sid))===room));
- return `<div class="sheet">${hdr(st==='ongoing'?'สรุปนักเรียนที่กำลังได้รับการช่วยเหลือ':'สรุปนักเรียนที่ได้รับการช่วยเหลือแล้ว',(room?room+' · ':'')+'พิมพ์เมื่อ '+th(today()))}${l.length?`<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ประเด็น</th><th>วิธีช่วยเหลือ</th><th>${st==='done'?'วันที่เสร็จ / ผล':'เริ่ม'}</th></tr></thead><tbody>${l.map((h,i)=>{const s=stu(h.sid);return `<tr><td>${i+1}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}: ${esc(h.issue)}</td><td>${esc(h.how)}</td><td>${st==='done'?th(h.end)+'<br>'+esc(h.res):th(h.start)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">ไม่มีรายการ</div>'}${sign()}</div>`}
 
-/* ---------- นำทาง ---------- */
-const NAV=[['_','ภาพรวม',0,'axt'],['dash','แดชบอร์ด','home','axt'],['_','ระเบียนนักเรียน (ปพ.๘)',0,'axt'],['students','ข้อมูลนักเรียน','users','axt'],['links','ลิงก์ให้นักเรียนกรอก','link','at'],['_','การช่วยเหลือและติดตาม',0,'axt'],['ongoing','กำลังช่วยเหลือ','heart','axt'],['done','ช่วยเหลือแล้ว','check','axt'],['_','เอกสาร',0,'axt'],['report','รายงานและพิมพ์','print','axt'],['_','ผู้ดูแลระบบ',0,'a'],['school','ตั้งค่าหัวกระดาษ','school','a'],['users','จัดการผู้ใช้','shield','a']];
-const RL=()=>({admin:'a',exec:'x',teacher:'t'}[ME.role]);
-function nav(){if(!ME)return;const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.filter(s=>!s.lim).length},pc=badge();
- $('#nav').innerHTML=NAV.filter(x=>x[3].includes(RL())).map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:`<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${ic(i)}<span class="lbl">${l}</span>${k==='ongoing'&&pc?`<span class="cnt red">${pc}</span>`:n[k]!=null?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('')}
+/* ---------- เมนู ---------- */
+const NAV=[['_','ภาพรวม',0,'axt'],['dash','แดชบอร์ด','home','axt'],['_','ระเบียนนักเรียน (ปพ.๘)',0,'axt'],['students','ข้อมูลนักเรียน','users','axt'],['inbox','ข้อมูลที่นักเรียนส่งมา','inbox','at'],['links','ลิงก์ให้นักเรียนกรอก','link','at'],['_','การช่วยเหลือและติดตาม',0,'axt'],['ongoing','กำลังช่วยเหลือ','heart','axt'],['done','ช่วยเหลือแล้ว','check','axt'],['_','เอกสาร',0,'axt'],['report','รายงานและพิมพ์','print','axt'],['_','ผู้ดูแลระบบ',0,'a'],['school','ตั้งค่าหัวกระดาษ','school','a'],['users','จัดการผู้ใช้','shield','a']];
+const RL=()=>({ADMIN:'a',EXECUTIVE:'x',TEACHER:'t'}[ME.role]);
+const pendVis=()=>DB.pending.map(p=>({id:p.record_id,st:jp(p.raw_json),at:p.created_at})).filter(p=>isA()||roomOk(String(p.st.grade_level),String(p.st.room)));
+function nav(){if(!ME)return;const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.length,inbox:pendVis().length},pc=badge();
+ $('#nav').innerHTML=NAV.filter(x=>x[3].includes(RL())).map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:`<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${ic(i)}<span class="lbl">${l}</span>${k==='ongoing'&&pc?`<span class="cnt red">${pc}</span>`:n[k]?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('')}
 const out=h=>{const v=$('#view');v.innerHTML=h;v.classList.remove('in');void v.offsetWidth;v.classList.add('in')};
 function go(v){view=v;$('#app').classList.remove('open');nav();const x=NAV.find(n=>n[0]===v);$('#title').innerHTML=ic(x[2])+x[1];V[v]();scrollTo(0,0)}
 function toggleSide(){const a=$('#app');if(innerWidth<=860)a.classList.toggle('open');else{a.classList.toggle('collapsed');localStorage.setItem('pp8col',a.classList.contains('collapsed')?1:0)}}
@@ -314,31 +383,37 @@ function countUp(){document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.
 /* ---------- มุมมอง ---------- */
 const V={};
 const statC=(c,i,n,l)=>`<div class="stat ${c}"><div class="ico">${ic(i)}</div><div><b data-n="${n}">0</b><span>${l}</span></div></div>`;
-function helpRows(list){return list.length?`<div class="tw"><table><thead><tr><th>นักเรียน</th><th>ชั้น</th><th>ประเด็น</th><th>เริ่ม</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${list.map(h=>{const s=stu(h.sid),l=h.logs[h.logs.length-1],p=pend(h);
- const ackBtn=p&&(ME.role==='admin'||mine(s));
+function helpRows(list){return list.length?`<div class="tw"><table><thead><tr><th>นักเรียน</th><th>ชั้น</th><th>ประเด็น</th><th>เริ่ม</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${list.map(h=>{const s=stu(h.sid),l=h.logs[h.logs.length-1],p=pend(h),ackBtn=p&&(isA()||roomOk(h.gr,h.rm));
  return `<tr class="${p?'newc':''}"><td>${esc(nm(s))}${p?'<br>'+(ackBtn?tag('r','เคสใหม่ จาก '+esc(h.byn||'')):tag('w','รอครูประจำชั้นรับทราบ')):''}</td><td>${cls(s)}</td><td>${esc(h.cat)}<br><small class="mu">${esc(h.issue)}</small></td><td>${th(h.start)}</td><td>${l?th(l.d)+'<br><small class="mu">'+esc(l.t)+'</small>':'-'}</td><td class="nw">${ackBtn?`<button class="btn s p" data-act="ack" data-id="${h.id}">${ic('check')}ยอมรับ</button> `:''}<button class="btn s" data-act="helpview" data-id="${h.id}">${ic('eye')}ดู/ติดตาม</button>${h.st==='ongoing'&&canEdit(h)&&!p?` <button class="btn s p" data-act="close" data-id="${h.id}">${ic('check')}ช่วยเหลือแล้ว</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">'+ic('heart')+'<br>ยังไม่มีรายการ</div>'}
-V.dash=()=>{const SV=DB.students.filter(s=>!s.lim),H=DB.helps,on=H.filter(h=>h.st==='ongoing'),dn=H.filter(h=>h.st==='done'),pc=badge(),t=ME.role==='teacher';
- let h=`<div class="hero"><div><h2>สวัสดี ${esc(ME.name)}</h2><p>${t&&ME.lv?`ครูประจำชั้น ม.${ME.lv}/${ME.rm}`:ROLE[ME.role]} · ${esc(DB.settings.school||'')}</p></div>${ic('school')}</div>`;
- h+=`<div class="stats">${statC('','users',SV.length,t?'นักเรียนในห้อง':'นักเรียนทั้งหมด')}${statC('w','heart',on.length,'กำลังช่วยเหลือ')}${statC('o','check',dn.length,'ช่วยเหลือแล้ว')}${ME.role!=='exec'?statC('r','bell',pc,'เคสใหม่รอรับทราบ'):''}</div>`;
+V.dash=()=>{const SV=DB.students,H=DB.helps,on=H.filter(h=>h.st==='ongoing'),dn=H.filter(h=>h.st==='done'),pc=badge(),t=isT();
+ let h=`<div class="hero"><div><h2>สวัสดี ${esc(ME.name)}</h2><p>${t&&ME.lv?`ครูประจำชั้น ม.${ME.lv}/${ME.rm}`:ROLE[ME.role]} · ${esc(SET().school)}</p></div>${ic('school')}</div>`;
+ h+=`<div class="stats">${statC('','users',SV.length,t?'นักเรียนในความดูแล':'นักเรียนทั้งหมด')}${statC('w','heart',on.length,'กำลังช่วยเหลือ')}${statC('o','check',dn.length,'ช่วยเหลือแล้ว')}${!isX()?statC('r','bell',pc,'เคสใหม่รอรับทราบ'):''}</div>`;
  if(!t){const rooms=[...new Set(SV.slice().sort(sk).map(cls))],rs=rooms.map(r=>{const ids=new Set(SV.filter(s=>cls(s)===r).map(s=>s.id));return{r,n:ids.size,o:H.filter(x=>x.st==='ongoing'&&ids.has(x.sid)).length,d:H.filter(x=>x.st==='done'&&ids.has(x.sid)).length}}),mx=Math.max(1,...rs.map(x=>x.n)),tot=on.length+dn.length,p=tot?Math.round(on.length*100/tot):0;
   h+=`<div class="row2"><div class="panel"><div class="ph"><h2>${ic('chart')}ภาพรวมรายห้อง</h2><small class="mu">คลิกที่ห้องเพื่อดูรายชื่อ</small></div>${rs.length?`<div class="tw"><table><thead><tr><th>ห้อง</th><th style="min-width:160px">นักเรียน</th><th>กำลังช่วยเหลือ</th><th>ช่วยเหลือแล้ว</th></tr></thead><tbody>${rs.map(x=>`<tr class="clk" data-room="${x.r}"><td><b>${x.r}</b></td><td><div class="bar"><i style="--w:${x.n*100/mx}%"></i></div><small class="mu">${x.n} คน</small></td><td>${x.o?tag('w',x.o):'-'}</td><td>${x.d?tag('o',x.d):'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีข้อมูลนักเรียน</div>'}</div>
   <div class="panel"><div class="ph"><h2>${ic('heart')}สัดส่วนการช่วยเหลือ</h2></div><div class="pb dn"><div class="donut" style="--p:${tot?p:0};${tot?'':'background:#e6efed'}"><b>${tot}</b></div><div><div>${tag('w','กำลังช่วยเหลือ '+on.length)}</div><br><div>${tag('o','ช่วยเหลือแล้ว '+dn.length)}</div></div></div></div></div>`}
- else{const pl=H.filter(x=>pend(x)&&mine(stu(x.sid)));if(pl.length)h+=`<div class="panel"><div class="ph"><h2>${ic('bell')}เคสใหม่ที่ครูท่านอื่นแจ้งมา</h2></div>${helpRows(pl)}</div>`;
+ else{const pl=H.filter(x=>pend(x)&&roomOk(x.gr,x.rm));if(pl.length)h+=`<div class="panel"><div class="ph"><h2>${ic('bell')}เคสใหม่ที่ครูท่านอื่นแจ้งมา</h2></div>${helpRows(pl)}</div>`;
   else h+=`<div class="panel"><div class="ph"><h2>${ic('heart')}กำลังช่วยเหลือ (ล่าสุด)</h2><button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button></div>${helpRows(on.slice(-5).reverse())}</div>`}
  out(h);countUp()};
-V.students=()=>{const adm=ME.role!=='teacher',rooms=[...new Set(DB.students.filter(s=>!s.lim).sort(sk).map(cls))];
- out(`<div class="panel"><div class="ph"><h2>${ic('users')}ระเบียนนักเรียน</h2><div class="sr">${ic('search')}<input class="search" id="q" placeholder="ค้นหาชื่อ / รหัส"></div>${adm?`<select class="fl" id="fc"><option value="">ทุกห้อง</option>${rooms.map(c=>`<option ${c===roomF?'selected':''}>${c}</option>`).join('')}</select>`:''}${ME.role!=='exec'?`<button class="btn" data-act="newlink">${ic('link')}ลิงก์ให้นักเรียนกรอก</button><button class="btn p" data-act="newstu">${ic('user-plus')}เพิ่มนักเรียน</button>`:''}</div><div id="stl"></div></div>`);
- const draw=()=>{const q=$('#q').value.trim(),c=adm?$('#fc').value:'';roomF=c;const l=DB.students.filter(s=>!s.lim&&(!c||cls(s)===c)&&(!q||(nm(s)+s.code).includes(q))).sort(sk);
-  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>บิดา/มารดา</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length,w=ME.role==='admin'||mine(s);return `<tr><td>${esc(s.code)}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(s.fa||s.mo||'')}<br><small class="mu">${esc(s.ptel||s.tel||'')}</small></td><td>${o?tag('w','ช่วยเหลือ '+o):'-'}</td><td class="nw"><button class="btn s" data-act="rec" data-id="${s.id}">${ic('file')}ระเบียน</button>${w?` <button class="btn s" data-act="editstu" data-id="${s.id}">${ic('edit')}แก้ไข</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">${ic('trash')}ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('users')}<br>ไม่พบข้อมูล</div>`};
- $('#q').oninput=draw;if(adm)$('#fc').onchange=draw;draw()};
-V.ongoing=()=>{const l=DB.helps.filter(h=>h.st==='ongoing').sort((a,b)=>pend(b)-pend(a));out(`<div class="panel"><div class="ph"><h2>${ic('heart')}นักเรียนที่กำลังได้รับการช่วยเหลือ</h2>${ME.role!=='exec'?`<button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button>`:''}</div>${helpRows(l)}</div>`)};
+V.students=()=>{const wide=!isT(),rooms=[...new Set(DB.students.slice().sort(sk).map(cls))];
+ out(`<div class="panel"><div class="ph"><h2>${ic('users')}ระเบียนนักเรียน</h2><div class="sr">${ic('search')}<input class="search" id="q" placeholder="ค้นหาชื่อ / รหัส"></div>${wide?`<select class="fl" id="fc"><option value="">ทุกห้อง</option>${rooms.map(c=>`<option ${c===roomF?'selected':''}>${c}</option>`).join('')}</select>`:''}${!isX()?`<button class="btn" data-go="links">${ic('link')}ลิงก์ให้นักเรียนกรอก</button><button class="btn p" data-act="newstu">${ic('user-plus')}เพิ่มนักเรียน</button>`:''}</div><div id="stl"></div></div>`);
+ const draw=()=>{const q=$('#q').value.trim(),c=wide?$('#fc').value:'';roomF=c;const l=DB.students.filter(s=>(!c||cls(s)===c)&&(!q||(nm(s)+s.code).includes(q))).sort(sk);
+  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>บิดา/มารดา</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length;return `<tr><td>${esc(s.no)}</td><td>${esc(s.code)}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(s.fa||s.mo)}<br><small class="mu">${esc(s.ptel||s.tel)}</small></td><td>${o?tag('w','ช่วยเหลือ '+o):'-'}</td><td class="nw"><button class="btn s" data-act="rec" data-id="${s.id}">${ic('file')}ระเบียน</button>${canEditS(s)?` <button class="btn s" data-act="editstu" data-id="${s.id}">${ic('edit')}แก้ไข</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">${ic('trash')}ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('users')}<br>ไม่พบข้อมูล</div>`};
+ $('#q').oninput=draw;if(wide)$('#fc').onchange=draw;draw()};
+V.ongoing=()=>{const l=DB.helps.filter(h=>h.st==='ongoing').sort((a,b)=>pend(b)-pend(a));out(`<div class="panel"><div class="ph"><h2>${ic('heart')}นักเรียนที่กำลังได้รับการช่วยเหลือ</h2>${!isX()?`<button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button>`:''}</div>${helpRows(l)}</div>`)};
 V.done=()=>out(`<div class="panel"><div class="ph"><h2>${ic('check')}นักเรียนที่ได้รับการช่วยเหลือแล้ว</h2></div>${helpRows(DB.helps.filter(h=>h.st==='done'))}</div>`);
-V.report=()=>{const SV=DB.students.filter(s=>!s.lim).sort(sk),rooms=[...new Set(SV.map(cls))];
+V.inbox=()=>{const l=pendVis();out(`<div class="panel"><div class="ph"><h2>${ic('inbox')}ข้อมูลที่นักเรียนกรอกผ่านลิงก์ (รอตรวจสอบ)</h2></div>${l.length?`<div class="tw"><table><thead><tr><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc((p.st.prefix||'')+(p.st.first_name||'')+' '+(p.st.last_name||''))}<br><small class="mu">รหัส ${esc(p.st.student_code)}</small></td><td>ม.${esc(p.st.grade_level)}/${esc(p.st.room)}</td><td>${esc(p.at)}</td><td class="nw"><button class="btn s" data-act="subview" data-id="${p.id}">${ic('eye')}ดูข้อมูล</button> <button class="btn s p" data-act="subok" data-id="${p.id}">${ic('check')}อนุมัติ</button> <button class="btn s d" data-act="subno" data-id="${p.id}">${ic('x')}ไม่อนุมัติ</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('inbox')}<br>ไม่มีรายการรอตรวจสอบ</div>`}</div>`)};
+V.links=()=>{const rooms=isT()?ME.rooms.filter(r=>/^\d+\/\d+$/.test(r)):[];
+ out(`<div class="panel"><div class="ph"><h2>${ic('link')}สร้างลิงก์ให้นักเรียนกรอกข้อมูล</h2></div><div class="pb g">${rooms.length?`<div><label>ห้อง</label><select id="lr">${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div>`:`<div><label>ระดับชั้น ม.</label><input id="llv" type="number"></div><div><label>ห้อง</label><input id="lrm" type="number"></div>`}<div><label>อายุของลิงก์</label><select id="lh"><option value="24">24 ชั่วโมง</option><option value="48">48 ชั่วโมง</option><option value="72">72 ชั่วโมง</option></select></div><div style="align-self:end"><button class="btn p" id="lgo">${ic('link')}สร้างลิงก์</button></div></div></div><div class="panel"><div class="ph"><h2>${ic('clock')}ลิงก์ที่สร้างจากเครื่องนี้</h2></div><div id="ll"></div></div>`);
+ const L=()=>{try{return JSON.parse(localStorage.getItem('pp8links')||'[]').filter(x=>x.exp>Date.now()-864e5)}catch(e){return[]}};
+ const draw=()=>{const l=L();$('#ll').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>ห้อง</th><th>หมดอายุ</th><th></th></tr></thead><tbody>${l.slice().reverse().map((x,i)=>`<tr><td>ม.${esc(x.room)}</td><td>${new Date(x.exp).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} ${x.exp<Date.now()?tag('r','หมดอายุ'):tag('o','ใช้งานได้')}</td><td class="nw">${x.exp<Date.now()?'':`<button class="btn s p" data-act="copyurl" data-url="${esc(x.url)}">${ic('copy')}คัดลอกลิงก์</button>`}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('link')}<br>ยังไม่มีลิงก์ กด “สร้างลิงก์” แล้วส่งให้นักเรียนทางไลน์/กลุ่มห้อง</div>`};
+ draw();$('#lgo').onclick=async()=>{let gr,rm;if(rooms.length)[gr,rm]=$('#lr').value.split('/');else{gr=$('#llv').value;rm=$('#lrm').value}if(!gr||!rm)return alert('กรุณาระบุห้อง');
+  try{const h=+$('#lh').value,r=await api('createStudentTempLink',{hours:h,gradeLevel:gr,room:rm,academicYear:SET().year});const url=location.origin+location.pathname+'?link='+r.linkToken,l=L();l.push({room:gr+'/'+rm,exp:Date.now()+h*36e5,url});localStorage.setItem('pp8links',JSON.stringify(l));navigator.clipboard?.writeText(url);draw();toast('สร้างลิงก์และคัดลอกให้แล้ว')}catch(e){alert(e.message)}}};
+V.report=()=>{const SV=DB.students.slice().sort(sk),rooms=[...new Set(SV.map(cls))];
  out(`<div class="panel noprint"><div class="ph"><h2>${ic('print')}เลือกรายงาน</h2></div><div class="pb g"><div><label>ประเภทรายงาน</label><select id="rt"><option value="ind">ระเบียนรายบุคคล (ปพ.๘)</option><option value="on">สรุปนักเรียนที่กำลังช่วยเหลือ</option><option value="dn">สรุปนักเรียนที่ช่วยเหลือแล้ว</option></select></div><div><label>ห้อง</label><select id="rroom"><option value="">ทั้งหมด</option>${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div><div id="rs"><label>นักเรียน</label><select id="rsel"></select></div><div style="align-self:end"><button class="btn p" id="pr">${ic('print')}พิมพ์ / บันทึก PDF</button></div></div></div><div id="sh"></div>`);
  const fill=()=>{const r=$('#rroom').value;$('#rsel').innerHTML=SV.filter(s=>!r||cls(s)===r).map(s=>`<option value="${s.id}">${esc(nm(s))} (${cls(s)})</option>`).join('')};
  const draw=()=>{const t=$('#rt').value;$('#rs').style.display=t==='ind'?'':'none';$('#sh').innerHTML=t==='ind'?sheetInd($('#rsel').value):sheetList(t,$('#rroom').value)};
  $('#rt').onchange=draw;$('#rsel').onchange=draw;$('#rroom').onchange=()=>{fill();draw()};$('#pr').onclick=()=>print();fill();draw()};
-V.school=()=>{const c2={...DB.settings},sg=(DB.settings.signers||[]).map(x=>({...x}));
+V.school=()=>{const c0=SET(),c2={...c0},sg=c0.signers.map(x=>({...x}));
  const sync=()=>{c2.school=$('#sn').value;c2.area=$('#sa').value;c2.year=$('#sy').value;document.querySelectorAll('[data-i]').forEach(e=>sg[e.dataset.i][e.dataset.p]=e.value)};
  const draw=()=>{out(`<div class="panel"><div class="ph"><h2>${ic('school')}ตั้งค่าหัวกระดาษและผู้ลงนาม</h2></div><div class="pb g"><div class="full"><label>ชื่อโรงเรียน</label><input id="sn" value="${esc(c2.school)}"></div><div><label>สังกัด / สำนักงานเขตพื้นที่</label><input id="sa" value="${esc(c2.area)}"></div><div><label>ปีการศึกษา</label><input id="sy" value="${esc(c2.year)}"></div>
  <div class="full"><label>ตราโรงเรียน</label>${c2.logo?`<img src="${c2.logo}" height="72"> <button class="btn s d" id="lgx">${ic('trash')}ลบตรา</button><br>`:''}<input type="file" id="lgi" accept="image/*"></div>
@@ -348,59 +423,80 @@ V.school=()=>{const c2={...DB.settings},sg=(DB.settings.signers||[]).map(x=>({..
  $('#sga').onclick=()=>{sync();sg.push({role:'',name:''});draw()};
  document.querySelectorAll('[data-d]').forEach(a=>a.onclick=e=>{e.preventDefault();sync();sg.splice(a.dataset.d,1);draw()});
  if($('#lgx'))$('#lgx').onclick=()=>{sync();c2.logo='';draw()};
- $('#lgi').onchange=e=>{const fl=e.target.files[0];if(!fl)return;sync();const im=new Image();im.onload=()=>{let u='';for(const h of [200,140,100,70]){const r=Math.min(1,h/im.height),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);u=cv.toDataURL('image/png');if(u.length<45000)break;u=''}if(!u)alert('ไฟล์ตราซับซ้อนเกินไป กรุณาใช้ภาพที่เล็กลง');else c2.logo=u;draw()};im.src=URL.createObjectURL(fl)};
- $('#svs').onclick=async()=>{sync();const d={school:c2.school,area:c2.area,year:c2.year,logo:c2.logo,signers:sg.filter(x=>x.role||x.name)};try{await api('cfgSave',{d});Object.assign(DB.settings,d);toast('บันทึกการตั้งค่าแล้ว')}catch(e){alert(e.message)}}};draw()};
-V.users=()=>out(`<div class="panel"><div class="ph"><h2>${ic('shield')}จัดการผู้ใช้</h2><button class="btn p" data-act="newuser">${ic('user-plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>สิทธิ์</th><th>ครูประจำชั้น</th><th></th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${tag(u.role==='admin'?'o':u.role==='exec'?'w':'',ROLE[u.role])}</td><td>${u.role==='teacher'&&u.lv?`ม.${esc(u.lv)}/${esc(u.rm)}`:'-'}</td><td class="nw"><button class="btn s" data-act="edituser" data-id="${u.id}">${ic('edit')}แก้ไข</button> <button class="btn s" data-act="resetpw" data-id="${u.id}">${ic('key')}รีเซ็ตรหัสผ่าน</button> <button class="btn s d" data-act="deluser" data-id="${u.id}">${ic('trash')}ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`);
-V.links=async()=>{out(`<div class="panel"><div class="ph"><h2>${ic('link')}ลิงก์ให้นักเรียนกรอกข้อมูล</h2><button class="btn p" data-act="newlink">${ic('plus')}สร้างลิงก์ใหม่</button></div><div class="empty">กำลังโหลด...</div></div>`);
- try{const r=await api('linkList');if(view!=='links')return;DB.links=r.links;
- out(`<div class="panel"><div class="ph"><h2>${ic('link')}ลิงก์ให้นักเรียนกรอกข้อมูล</h2><button class="btn p" data-act="newlink">${ic('plus')}สร้างลิงก์ใหม่</button></div>${r.links.length?`<div class="tw"><table><thead><tr><th>ห้อง</th><th>ใช้สำหรับ</th><th>หมดอายุ</th><th>สร้างโดย</th><th></th></tr></thead><tbody>${r.links.map(l=>{const ex=+l.exp<Date.now(),s=l.sid&&stu(l.sid);return `<tr><td>ม.${esc(l.lv)}/${esc(l.rm)}</td><td>${l.sid?esc(nm(s)):'นักเรียนทั้งห้อง (กรอกข้อมูลใหม่)'}</td><td>${new Date(+l.exp).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} ${ex?tag('r','หมดอายุ'):tag('o','ใช้งานได้')}</td><td>${esc(l.byn)}</td><td class="nw">${ex?'':`<button class="btn s p" data-act="copylink" data-id="${l.id}">${ic('copy')}คัดลอกลิงก์</button> `}<button class="btn s d" data-act="dellink" data-id="${l.id}">${ic('trash')}ลบ</button></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('link')}<br>ยังไม่มีลิงก์ กด “สร้างลิงก์ใหม่” แล้วส่งให้นักเรียนทางไลน์/กลุ่มห้อง</div>`}</div>`)}catch(e){out(`<div class="panel"><div class="empty">${esc(e.message)}</div></div>`)}};
-/* ---------- ฟอร์มต่าง ๆ ---------- */
-function helpForm(){const ss=DB.students.slice().sort(sk);if(!ss.length){toast('ยังไม่มีนักเรียนในระบบ');return}
+ $('#lgi').onchange=e=>{const fl=e.target.files[0];if(!fl)return;sync();const im=new Image();im.onload=()=>{const r=Math.min(1,240/im.height),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);c2.logo=cv.toDataURL('image/png');c2.newLogo=1;draw()};im.src=URL.createObjectURL(fl)};
+ $('#svs').onclick=async()=>{sync();try{const st={school_name:c2.school,school_header_line2:c2.area,academic_year:c2.year,signers_json:JSON.stringify(sg.filter(x=>x.role||x.name))};if(!c2.logo)st.school_logo_file_id='';
+  await api('saveSettings',{settings:st});if(c2.newLogo&&c2.logo)await api('uploadSchoolLogo',{base64Data:c2.logo.split(',')[1],mimeType:'image/png'});c2.newLogo=0;await loadAll();toast('บันทึกการตั้งค่าแล้ว')}catch(e){alert(e.message)}}};draw()};
+const rmTxt=u=>{try{return JSON.parse(u.assigned_classrooms||'[]').join(', ')}catch(e){return String(u.assigned_classrooms||'')}};
+V.users=()=>out(`<div class="panel"><div class="ph"><h2>${ic('shield')}จัดการผู้ใช้</h2><button class="btn p" data-act="newuser">${ic('user-plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>สิทธิ์</th><th>ห้องที่รับผิดชอบ</th><th>สถานะ</th><th></th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${tag(u.role==='ADMIN'?'o':u.role==='EXECUTIVE'?'w':'',ROLE[u.role]||esc(u.role))}</td><td>${esc(rmTxt(u))||'-'}</td><td>${u.status==='SUSPENDED'?tag('r','ระงับ'):tag('o','ใช้งาน')}</td><td class="nw"><button class="btn s" data-act="edituser" data-id="${u.user_id}">${ic('edit')}แก้ไข</button> <button class="btn s" data-act="resetpw" data-id="${u.user_id}">${ic('key')}รีเซ็ตรหัสผ่าน</button> <button class="btn s" data-act="togu" data-id="${u.user_id}">${ic('pause')}${u.status==='SUSPENDED'?'เปิดใช้':'ระงับ'}</button> <button class="btn s d" data-act="deluser" data-id="${u.user_id}">${ic('trash')}ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`);
+/* ---------- ฟอร์ม ---------- */
+function stuForm(s={}){const e=!!s.id;modal(e?'แก้ไขระเบียนนักเรียน':'เพิ่มระเบียนนักเรียน (ปพ.๘)',`<div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div>`,d=>{
+ api('saveStudent',{student:toOld(d,s.id)}).then(refresh).then(()=>toast('บันทึกข้อมูลแล้ว')).catch(x=>alert(x.message))});dlg.className='wide'}
+dlg.addEventListener('close',()=>dlg.className='');
+function helpForm(){const ss=allS().sort(sk);if(!ss.length){toast('ยังไม่มีนักเรียนในระบบ');return}
  modal('บันทึกการช่วยเหลือนักเรียน',`<div class="g"><div class="full"><label>นักเรียน</label><select name="sid" required>${ss.map(s=>`<option value="${s.id}">${esc(cls(s))} · ${esc(nm(s))}</option>`).join('')}</select><small class="mu">ถ้าเป็นนักเรียนห้องอื่น ระบบจะแจ้งครูประจำชั้นให้กดรับทราบ</small></div><div><label>ประเด็นที่ต้องช่วยเหลือ</label><select name="cat">${['การเรียน','พฤติกรรม','การมาเรียน','เศรษฐกิจ/ครอบครัว','สุขภาพ','อารมณ์/จิตใจ','อื่น ๆ'].map(c=>`<option>${c}</option>`).join('')}</select></div>${f('start','วันที่เริ่มช่วยเหลือ',today(),'date')}${ta('issue','รายละเอียดปัญหา')}${ta('how','วิธีการช่วยเหลือ')}</div>`,d=>{
-  DB.helps.push({id:uid(),st:'ongoing',logs:[],ack:mine(stu(d.sid))?'1':'0',by:ME.id,byn:ME.name,...d});save();nav();go('ongoing');toast('บันทึกแล้ว')})}
+  const s=stu(d.sid),own=isA()||roomOk(s.lv,s.rm);
+  api('createHelpRecord',{record:{student_id:s.id,student_name:nm(s),grade_level:s.lv,room:s.rm,academic_year:SET().year,semester:DB.settings.semester||'1',problem_summary:d.issue,help_type:d.cat,responsible_person:ME.name,action_plan:d.how,appointment_date:d.start,result_detail:JSON.stringify({logs:[],res:'',end:''}),stage_status:own?'บันทึกเบื้องต้น':'รอครูประจำชั้นรับทราบ',followup_status:'กำลังดำเนินการ'}}).then(async()=>{await refresh();go('ongoing');toast(own?'บันทึกแล้ว':'ส่งเคสให้ครูประจำชั้นแล้ว')}).catch(x=>alert(x.message))})}
+const upd=(id,d)=>api('updateHelpPlanAction',{followupId:id,...d});
 function helpView(id){const h=DB.helps.find(x=>x.id===id),s=stu(h.sid),ce=canEdit(h)&&!pend(h)&&h.st==='ongoing';
  modal(`${esc(nm(s))} · ${esc(h.cat)}`,`<p>${tag(h.st==='done'?'o':'w',h.st==='done'?'ช่วยเหลือแล้ว':'กำลังช่วยเหลือ')} เริ่ม ${th(h.start)} · แจ้งโดย ${esc(h.byn||'-')}</p><p><b>ปัญหา:</b> ${esc(h.issue)||'-'}<br><b>วิธีช่วยเหลือ:</b> ${esc(h.how)||'-'}${h.res?'<br><b>ผล:</b> '+esc(h.res):''}</p><b>บันทึกการติดตาม</b><div class="log">${h.logs.length?h.logs.map(l=>`<div><small>${th(l.d)}</small><br>${esc(l.t)}</div>`).join(''):'<small>ยังไม่มีบันทึก</small>'}</div>
- ${ce?`<div class="g" style="margin-top:14px">${f('d','วันที่ติดตาม',today(),'date')}${f('t','ผลการติดตาม','','text','full')}</div>`:''}${canEdit(h)?`<button type="button" class="btn d s" style="margin-top:12px" data-del>${ic('trash')}ลบรายการนี้</button>`:''}`,ce?d=>{if(!d.t)return false;h.logs.push({d:d.d,t:d.t});save();V[view]();toast('เพิ่มบันทึกติดตามแล้ว')}:null,'เพิ่มบันทึกติดตาม');
- const b=dlg.querySelector('[data-del]');if(b)b.onclick=()=>{if(confirm('ลบรายการช่วยเหลือนี้?')){DB.helps=DB.helps.filter(x=>x!==h);save();nav();V[view]();dlg.close()}}}
-function closeHelp(id){const h=DB.helps.find(x=>x.id===id);modal('บันทึกว่าช่วยเหลือแล้ว',`<div class="g">${f('end','วันที่ช่วยเหลือเสร็จสิ้น',today(),'date')}${ta('res','ผลการช่วยเหลือ')}</div>`,d=>{h.st='done';h.end=d.end;h.res=d.res;save();nav();V[view]();toast('ย้ายไปรายการ “ช่วยเหลือแล้ว”')},'ยืนยัน')}
-function userForm(u={}){modal(u.id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`<div class="g">${f('username','ชื่อผู้ใช้ (อังกฤษ/ตัวเลข)',u.username,'text','req')}${f('name','ชื่อ-สกุล (ใช้เป็นผู้เสนอ)',u.name,'text','req')}<div><label>สิทธิ์</label><select name="role">${Object.entries(ROLE).reverse().map(([k,v])=>`<option value="${k}" ${(u.role||'teacher')===k?'selected':''}>${v}</option>`).join('')}</select></div>${f('lv','ครูประจำชั้น ม. (เฉพาะครู)',u.lv,'number')}${f('rm','ห้อง',u.rm,'number')}${u.id?'':f('pw','รหัสผ่าน (อย่างน้อย 6 ตัว)','','password','req')}</div>`,d=>{
- api('userSave',{d:{...u,...d,id:u.id}}).then(refresh).then(()=>toast('บันทึกผู้ใช้แล้ว')).catch(e=>alert(e.message))})}
-function pwForm(){modal('เปลี่ยนรหัสผ่าน',`<div class="g">${f('o','รหัสผ่านเดิม','','password','req full')}${f('n','รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)','','password','req full')}${f('c','ยืนยันรหัสผ่านใหม่','','password','req full')}</div>`,d=>{if(d.n!==d.c){alert('รหัสผ่านใหม่ไม่ตรงกัน');return false}api('pwChange',{o:d.o,n:d.n}).then(()=>toast('เปลี่ยนรหัสผ่านแล้ว')).catch(e=>alert(e.message))})}
-function linkForm(){const adm=ME.role==='admin';if(!adm&&!ME.lv){alert('บัญชีของท่านยังไม่ได้กำหนดห้องประจำชั้น กรุณาแจ้งแอดมิน');return}
- const rs=DB.students.filter(s=>!s.lim&&(adm||mine(s))).sort(sk);
- modal('สร้างลิงก์ให้นักเรียนกรอกข้อมูล',`<div class="g">${adm?f('lv','ม.',roomF.slice(3).split('/')[0]||'','number','req')+f('rm','ห้อง',roomF.split('/')[1]||'','number','req'):`<div class="full"><b>ห้อง ม.${ME.lv}/${ME.rm}</b></div>`}<div><label>อายุของลิงก์</label><select name="hours"><option value="24">24 ชั่วโมง</option><option value="48">48 ชั่วโมง</option><option value="72">72 ชั่วโมง</option></select></div><div class="full"><label>ใช้สำหรับ</label><select name="sid"><option value="">นักเรียนทั้งห้อง (นักเรียนกรอกข้อมูลใหม่ของตนเอง)</option>${rs.map(s=>`<option value="${s.id}">แก้ไข/เติมข้อมูลของ ${esc(nm(s))} (${cls(s)})</option>`).join('')}</select></div></div>`,d=>{
- api('linkNew',d).then(r=>{const u=location.origin+location.pathname+'?f='+r.id;navigator.clipboard?.writeText(u);modal('สร้างลิงก์แล้ว',`<p>คัดลอกลิงก์ให้แล้ว ส่งให้นักเรียนได้ทันที:</p><input readonly value="${u}" onclick="this.select()">`);if(view==='links')V.links()}).catch(e=>alert(e.message))},'สร้างลิงก์')}
+ ${ce?`<div class="g" style="margin-top:14px">${f('d','วันที่ติดตาม',today(),'date')}${f('t','ผลการติดตาม','','text','full')}</div>`:''}${canEdit(h)?`<button type="button" class="btn d s" style="margin-top:12px" data-del>${ic('trash')}ลบรายการนี้</button>`:''}`,ce?d=>{if(!d.t)return false;const n={...h,logs:[...h.logs,{d:d.d,t:d.t}]};upd(id,{resultDetail:metaStr(n)}).then(refresh).then(()=>toast('เพิ่มบันทึกติดตามแล้ว')).catch(x=>alert(x.message))}:null,'เพิ่มบันทึกติดตาม');
+ const b=dlg.querySelector('[data-del]');if(b)b.onclick=()=>{if(confirm('ลบรายการช่วยเหลือนี้?'))api('deleteHelpRecord',{followupId:id}).then(()=>{dlg.close();return refresh()}).catch(fail)}}
+function closeHelp(id){const h=DB.helps.find(x=>x.id===id);modal('บันทึกว่าช่วยเหลือแล้ว',`<div class="g">${f('end','วันที่ช่วยเหลือเสร็จสิ้น',today(),'date')}${ta('res','ผลการช่วยเหลือ')}</div>`,d=>{upd(id,{followupStatus:'เสร็จสิ้น',stageStatus:'เสร็จสิ้น',resultDetail:metaStr({...h,res:d.res,end:d.end})}).then(refresh).then(()=>toast('ย้ายไปรายการ “ช่วยเหลือแล้ว”')).catch(x=>alert(x.message))},'ยืนยัน')}
+function userForm(u={}){const rs=(()=>{try{return JSON.parse(u.assigned_classrooms||'[]').join(', ')}catch(e){return''}})();
+ modal(u.user_id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`<div class="g">${f('username','ชื่อผู้ใช้',u.username,'text','req')}${f('full_name','ชื่อ-สกุล (ใช้เป็นผู้เสนอ)',u.full_name,'text','req')}<div><label>สิทธิ์</label><select name="role">${Object.entries(ROLE).reverse().map(([k,v])=>`<option value="${k}" ${(u.role||'TEACHER')===k?'selected':''}>${v}</option>`).join('')}</select></div>${f('rooms','ห้องที่รับผิดชอบ (เช่น 4/1 หรือ 4/1, 4/2 หรือ ALL)',rs)}${u.user_id?'':f('password','รหัสผ่าน','','password','req')}</div>`,d=>{
+ const ar=d.rooms.split(',').map(x=>x.trim()).filter(Boolean);
+ api('saveUser',{user:{user_id:u.user_id,username:d.username,full_name:d.full_name,role:d.role,assigned_classrooms:ar,password:d.password||undefined,status:u.status||'ACTIVE'}}).then(refresh).then(()=>toast('บันทึกผู้ใช้แล้ว')).catch(x=>alert(x.message))})}
+function pwForm(){modal('เปลี่ยนรหัสผ่าน',`<div class="g">${f('o','รหัสผ่านเดิม','','password','req full')}${f('n','รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)','','password','req full')}${f('c','ยืนยันรหัสผ่านใหม่','','password','req full')}</div>`,d=>{if(d.n!==d.c){alert('รหัสผ่านใหม่ไม่ตรงกัน');return false}api('changeMyPassword',{oldPassword:d.o,newPassword:d.n}).then(()=>toast('เปลี่ยนรหัสผ่านแล้ว')).catch(fail)})}
+const subRow=id=>pendVis().find(p=>p.id===id);
 const ACT={
- newstu:()=>stuForm(ME.role==='teacher'?{lv:ME.lv,rm:ME.rm}:{}),editstu:id=>stuForm(stu(id)),
- delstu:id=>{if(confirm('ลบนักเรียนคนนี้และประวัติการช่วยเหลือทั้งหมด?')){DB.students=DB.students.filter(s=>s.id!==id);DB.helps=DB.helps.filter(h=>h.sid!==id);save();nav();V.students()}},
+ newstu:()=>stuForm(isT()?{lv:ME.lv,rm:ME.rm,year:SET().year}:{year:SET().year}),editstu:id=>stuForm(DB.students.find(s=>s.id===id)),
+ delstu:id=>{if(confirm('ลบนักเรียนคนนี้? (ระบบจะเก็บเป็นสถานะลบ ไม่หายจากชีต)'))api('deleteStudent',{studentId:id}).then(refresh).catch(e=>alert(e.message))},
  rec:id=>{go('report');$('#rroom').value='';$('#rroom').dispatchEvent(new Event('change'));$('#rsel').value=id;$('#rsel').dispatchEvent(new Event('change'))},
  newhelp:helpForm,helpview:helpView,close:closeHelp,
- ack:id=>{DB.helps.find(h=>h.id===id).ack='1';save();nav();V[view]();toast('รับทราบเคสแล้ว')},
- pw:pwForm,out:()=>{sessionStorage.removeItem('pp8t');location.reload()},
- newuser:()=>userForm(),edituser:id=>userForm(DB.users.find(u=>u.id===id)),
- resetpw:id=>{const u=DB.users.find(x=>x.id===id),p=prompt('ตั้งรหัสผ่านใหม่ให้ '+u.name+' (อย่างน้อย 6 ตัว)');if(p)api('userSave',{d:{...u,pw:p}}).then(()=>toast('รีเซ็ตรหัสผ่านแล้ว')).catch(e=>alert(e.message))},
- deluser:id=>{const u=DB.users.find(x=>x.id===id);if(confirm('ลบผู้ใช้ '+u.name+'?'))api('userDel',{id}).then(refresh).catch(e=>alert(e.message))},
- newlink:linkForm,
- copylink:id=>{navigator.clipboard.writeText(location.origin+location.pathname+'?f='+id);toast('คัดลอกลิงก์แล้ว')},
- dellink:id=>{if(confirm('ลบลิงก์นี้? นักเรียนจะเปิดลิงก์นี้ไม่ได้อีก'))api('linkDel',{id}).then(()=>V.links())}};
+ ack:id=>upd(id,{stageStatus:'รับทราบแล้ว'}).then(refresh).then(()=>toast('รับทราบเคสแล้ว')).catch(e=>alert(e.message)),
+ subview:id=>{const p=subRow(id);if(!p)return;const s=fromOld(p.st);modal('ข้อมูลที่นักเรียนส่งมา',`<div class="sheet" style="border:0;padding:0">${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}</div>`,null);dlg.className='wide'},
+ subok:id=>{if(confirm('อนุมัติและนำข้อมูลเข้าระเบียนนักเรียน?'))api('approveStudentSubmission',{recordId:id}).then(refresh).then(()=>toast('อนุมัติแล้ว')).catch(e=>alert(e.message))},
+ subno:id=>{if(confirm('ไม่อนุมัติรายการนี้?'))api('rejectStudentSubmission',{recordId:id}).then(refresh).catch(fail)},
+ copyurl:(id,b)=>{navigator.clipboard.writeText(b.dataset.url);toast('คัดลอกลิงก์แล้ว')},
+ pw:pwForm,out:()=>{clearSess();location.reload()},
+ newuser:()=>userForm(),edituser:id=>userForm(DB.users.find(u=>u.user_id===id)),
+ resetpw:id=>{const u=DB.users.find(x=>x.user_id===id),p=prompt('ตั้งรหัสผ่านใหม่ให้ '+u.full_name+' (อย่างน้อย 6 ตัว)');if(p)api('saveUser',{user:{user_id:id,username:u.username,password:p}}).then(()=>toast('รีเซ็ตรหัสผ่านแล้ว')).catch(e=>alert(e.message))},
+ togu:id=>{const u=DB.users.find(x=>x.user_id===id);api('toggleUserStatus',{userId:id,status:u.status==='SUSPENDED'?'ACTIVE':'SUSPENDED'}).then(refresh).catch(e=>alert(e.message))},
+ deluser:id=>{const u=DB.users.find(x=>x.user_id===id);if(id===ME.id)return alert('ลบบัญชีที่กำลังใช้งานอยู่ไม่ได้');if(confirm('ลบผู้ใช้ '+u.full_name+'?'))api('deleteUser',{userId:id}).then(refresh).catch(e=>alert(e.message))}};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const r=e.target.closest('[data-room]');if(r){roomF=r.dataset.room;go('students');return}
- const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.id)});
+ const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.id,b)});
+
+/* print */
+const proposer=s=>DB.hm[s?s.lv+'/'+s.rm:'']||ME.name;
+const hdr=(t,sub)=>{const c=SET();return `<div style="text-align:center">${c.logo?`<img src="${c.logo}" style="height:72px">`:''}<h3>${t}</h3><div class="sub">${esc(c.school)}${c.area?'<br>'+esc(c.area):''}${sub?'<br>'+sub:''}</div></div>`};
+const sign=s=>`<div class="sig">${[{role:'ผู้เสนอ'+(s?' (ครูที่ปรึกษา)':''),name:proposer(s)},...SET().signers].map(x=>`<div>ลงชื่อ ..............................<br>( ${esc(x.name)||'..............................'} )<br>${esc(x.role)}</div>`).join('')}</div>`;
+function secPrint(s,fs){const seen={};return fs.map(f=>{
+ if(f.c)return `<div class="pf half"><i>${s[f.k]==='มี'?'☑':'☐'} ${f.l}</i></div>`;
+ if(f.o&&!f.p){const g=f.g||f.k;if(seen[g])return '';seen[g]=1;const ms=fs.filter(x=>(x.g||x.k)===g);return `<div class="pf wide"><span>${ms[0].l}</span> ${ms.flatMap(m=>m.o.map(o=>`<i>${s[m.k]===o?'☑':'☐'} ${o}</i>`)).join('')}</div>`}
+ return `<div class="pf ${f.w?'wide':''}"><span>${f.l}</span><u>${esc(f.d?(s[f.k]?th(s[f.k]):''):s[f.k])||'&nbsp;'}</u></div>`}).join('')}
+function sheetInd(id){const s=stu(id);if(!s)return '<div class="empty">ยังไม่มีนักเรียน</div>';const hs=DB.helps.filter(h=>h.sid===id);
+ return `<div class="sheet">${hdr('ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)',SET().year?'ปีการศึกษา '+esc(SET().year):'')}<p class="cn">ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ</p>${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}
+ ${hs.length?`<h4>ประวัติการช่วยเหลือและติดตาม</h4>${hs.map(h=>`<div style="font-size:13px;margin-bottom:6px"><b>${esc(h.cat)}</b> – ${esc(h.issue)} (เริ่ม ${th(h.start)} · ${h.st==='done'?'ช่วยเหลือแล้ว '+th(h.end):'กำลังช่วยเหลือ'})<br>วิธีช่วยเหลือ: ${esc(h.how)||'-'}${h.res?' · ผล: '+esc(h.res):''}${h.logs.map(l=>`<br>• ${th(l.d)} ${esc(l.t)}`).join('')}</div>`).join('')}`:''}${sign(s)}</div>`}
+function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.filter(h=>h.st===st&&(!room||cls(stu(h.sid))===room));
+ return `<div class="sheet">${hdr(st==='ongoing'?'สรุปนักเรียนที่กำลังได้รับการช่วยเหลือ':'สรุปนักเรียนที่ได้รับการช่วยเหลือแล้ว',(room?room+' · ':'')+'พิมพ์เมื่อ '+th(today()))}${l.length?`<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ประเด็น</th><th>วิธีช่วยเหลือ</th><th>${st==='done'?'วันที่เสร็จ / ผล':'เริ่ม'}</th></tr></thead><tbody>${l.map((h,i)=>{const s=stu(h.sid);return `<tr><td>${i+1}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}: ${esc(h.issue)}</td><td>${esc(h.how)}</td><td>${st==='done'?th(h.end)+'<br>'+esc(h.res):th(h.start)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">ไม่มีรายการ</div>'}${sign()}</div>`}
+
+
 /* ---------- เข้าสู่ระบบ / เริ่มระบบ ---------- */
-$('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{u:$('#lu').value.trim(),p:$('#lp').value});TOKEN=r.token;sessionStorage.setItem('pp8t',TOKEN);await boot()}catch(x){$('#le').textContent=x.message}};
-async function boot(){apply(await api('load'));$('#lg').style.display='none';
- $('.foot').innerHTML=`<div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]}${ME.role==='teacher'&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
+$('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});TOKEN=r.token;ME=mkMe(r.user);sessionStorage.setItem('pp8_token',TOKEN);sessionStorage.setItem('pp8_user',JSON.stringify(ME));await boot()}catch(x){$('#le').textContent=x.message}};
+async function boot(){await loadAll();$('#lg').style.display='none';
+ $('.foot').innerHTML=`<div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]||ME.role}${isT()&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
  go('dash');
- setInterval(async()=>{if(document.hidden||dlg.open||nb||PEND)return;try{const r=await api('load');const s=JSON.stringify([r.students,r.helps,r.users,r.settings]);if(s!==LS){apply(r);nav();if(!['school','report'].includes(view)&&V[view])V[view]()}}catch(_){}},45000)}
-/* ---------- หน้ากรอกข้อมูลสำหรับนักเรียน (ลิงก์ชั่วคราว) ---------- */
+ setInterval(async()=>{if(document.hidden||dlg.open||nb)return;try{const d=(await api('getBootstrapData')).data,s=JSON.stringify([d.students,d.followUps,d.users,d.settings,d.pendingSubmissions]);if(s!==LS){await loadAll();nav();if(!['school','report','links'].includes(view)&&V[view])V[view]()}}catch(_){}},45000)}
+/* ---------- หน้ากรอกข้อมูลสำหรับนักเรียน (ลิงก์ชั่วคราว ?link=...) ---------- */
 async function pubForm(k){$('#app').style.display='none';$('#lg').style.display='none';const p=$('#pub');p.style.display='block';p.innerHTML='<div class="pubw"><div class="empty">กำลังโหลด...</div></div>';
- try{const r=await api('linkInfo',{k}),s=r.d||{lv:r.lv,rm:r.rm};
-  p.innerHTML=`<div class="pubw"><div class="pubh">${r.logo?`<img src="${r.logo}" height="64">`:ic('school')}<h2>${esc(r.school)}</h2><p>แบบกรอกระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘) · ม.${esc(r.lv)}/${esc(r.rm)}</p><small>ลิงก์นี้ใช้ได้ถึง ${new Date(+r.exp).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</small></div><form id="pf"><div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div><div class="pubf"><button class="btn p" style="font-size:16px;padding:10px 28px">${ic('save')}ส่งข้อมูล</button></div></form></div>`;
-  ['lv','rm'].forEach(n=>p.querySelector(`[name=${n}]`).readOnly=true);if(r.sid)p.querySelector('[name=code]').readOnly=true;
-  $('#pf').onsubmit=async e=>{e.preventDefault();try{await api('linkSubmit',{k,d:Object.fromEntries(new FormData(e.target))});p.innerHTML=`<div class="pubw"><div class="pubh ok">${ic('check')}<h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>ขอบคุณที่กรอกข้อมูล สามารถปิดหน้านี้ได้</p></div></div>`}catch(x){alert(x.message)}}
+ try{const r=await api('validateStudentLink',{linkToken:k}),d=r.data,b=r.branding||{},s={lv:String(d.gradeLevel),rm:String(d.room),year:String(d.academicYear)};
+  p.innerHTML=`<div class="pubw"><div class="pubh">${b.school_logo_data_url?`<img src="${b.school_logo_data_url}" height="64">`:ic('school')}<h2>${esc(b.school_name||'')}</h2><p>แบบกรอกระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘) · ม.${esc(s.lv)}/${esc(s.rm)}</p><small>ลิงก์นี้ใช้ได้ถึง ${new Date(+d.expiresAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</small></div><form id="pf"><div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div><div class="pubf"><button class="btn p" style="font-size:16px;padding:10px 28px">${ic('save')}ส่งข้อมูล</button></div></form></div>`;
+  ['lv','rm','year'].forEach(n=>p.querySelector(`[name=${n}]`).readOnly=true);
+  $('#pf').onsubmit=async e=>{e.preventDefault();try{const x=await api('submitStudentFormByLink',{linkToken:k,student:toOld(Object.fromEntries(new FormData(e.target)))});p.innerHTML=`<div class="pubw"><div class="pubh ok">${ic('check')}<h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>${esc(x.message||'รอครูประจำชั้นตรวจสอบ')} สามารถปิดหน้านี้ได้</p></div></div>`}catch(x){alert(x.message)}}
  }catch(x){p.innerHTML=`<div class="pubw"><div class="pubh">${ic('clock')}<h2>เปิดลิงก์ไม่ได้</h2><p>${esc(x.message)}</p></div></div>`}}
-const qk=new URLSearchParams(location.search).get('f');
-if(qk)pubForm(qk);else if(TOKEN)boot().catch(()=>{sessionStorage.removeItem('pp8t');TOKEN=null;$('#lg').style.display='grid'});
+const qk=new URLSearchParams(location.search).get('link');
+if(qk)pubForm(qk);else if(TOKEN&&ME)boot().catch(()=>{clearSess();TOKEN='';ME=null;$('#lg').style.display='grid'});
 
 </script>
 </body>
