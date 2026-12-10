@@ -180,6 +180,24 @@ dialog[open]{animation:up .3s both}dialog::backdrop{backdrop-filter:blur(2px)}
 @keyframes s-spin{to{transform:rotate(360deg)}}@keyframes s-drift{from{transform:translateX(-220px)}to{transform:translateX(950px)}}
 @keyframes s-flag{50%{transform:skewY(5deg) scaleX(.92)}}@keyframes s-bob{50%{transform:translateY(-5px)}}@keyframes s-wv{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
 @media(max-width:900px){#lg{grid-template-columns:1fr;grid-template-rows:minmax(0,34vh) auto;overflow-y:auto;align-content:start}#lg .lgl{padding:0;justify-content:center}#lg .lgl svg{max-width:520px}#lg .lgr{padding:16px 16px 60px}}
+
+/* รูปนักเรียน / เบอร์โทร / โปรไฟล์ */
+.foot .me{flex:1;min-width:0}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:inline-grid;place-items:center;overflow:hidden;background:#e0f2ef;color:var(--brand);border:0;padding:0}
+.av .i{width:20px;height:20px}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.lg{width:84px;height:104px;border-radius:12px;border:1px solid var(--line)}.av.lg .i{width:32px;height:32px}
+.av.xl{width:96px;height:96px}.av.xl .i{width:40px;height:40px}
+.nmc{display:flex;gap:10px;align-items:center}.nmc .av{width:44px;height:44px}
+.calls{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}
+.call{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--brand);text-decoration:none}.call .i{width:15px;height:15px}
+a.call{font-weight:600}a.call:hover{text-decoration:underline}
+.phbox{display:flex;gap:14px;align-items:center;padding:4px 0 8px}
+.meav{cursor:pointer;background:#ffffff1f;color:#cfe3e1;width:38px;height:38px;transition:.15s}.meav:hover{background:#f5c542;color:var(--side)}
+.pph{position:absolute;right:32px;top:28px;width:96px;height:124px;border:1px solid #888;display:grid;place-items:center;font-size:12px;color:#888;overflow:hidden;background:#fff}
+.pph img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet{position:relative}
+@media print{.pph{right:0;top:0}}
+.dbe{display:flex;gap:6px}.dbe select{flex:1;min-width:0}.dbe select:nth-child(2){flex:2}
 </style>
 </head>
 <body>
@@ -279,9 +297,12 @@ school:'<path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/>',
 save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
 file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',
-pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'};
+pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
 const th=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
 let TOKEN=sessionStorage.getItem('pp8_token')||'',ME=JSON.parse(sessionStorage.getItem('pp8_user')||'null'),view='dash',roomF='',nb=0,LS='';
 const DB={students:[],brief:[],helps:[],users:[],pending:[],hm:{},settings:{}};
@@ -320,7 +341,7 @@ function fromOld(r){const s={id:r.student_id};
  const pp=jp(r.current_problems);P9.forEach((l,i)=>s['p'+(i+1)]=pp['p9_'+(i+1)]==='มีปัญหาเรื่อง'+l?'มี':'ไม่มี');
  const dv=String(r.home_duty||'').split(' / ');s.d1=dv[0]||'';s.d2=dv.slice(1).join(' / ');
  const av=String(r.advisor_name||'').split(' / ');s.t1=av[0]||'';s.t2=av.slice(1).join(' / ');
- s.risk=r.risk_level||'';return s}
+ s.risk=r.risk_level||'';s.photo=r.photo_file_id?String(r.photo_file_id):'';return s}
 function toOld(s,id){const o={};MAP.forEach(([k,ok])=>{if(s[k]!==undefined)o[ok]=s[k]});
  const ex={};XTRA.forEach(([k,ok])=>ex[ok]=s[k]||'');o.gpa_history_json=JSON.stringify(ex);
  o.family_improvement=[s.im1,s.im2].filter(Boolean).join(' / ');o.learning_issues=[s.st1,s.st2].filter(Boolean).join(' / ');
@@ -344,9 +365,32 @@ function modal(title,body,onsave,saveLabel='บันทึก'){
  dlg.innerHTML=`<form method="dialog"><div class="dh">${title}</div><div class="db">${body}</div><div class="df"><button type="button" class="btn" data-x>${ic('x')}ปิด</button>${onsave?`<button class="btn p" value="ok">${ic('save')}${saveLabel}</button>`:''}</div></form>`;
  dlg.querySelector('[data-x]').onclick=()=>dlg.close();
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(onsave&&onsave(Object.fromEntries(new FormData(e.target)))===false)return;dlg.close()};
- dlg.showModal()}
-const f=(n,l,v='',t='text',x='')=>`<div class="${x}"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${x.includes('req')?'required':''}></div>`;
+ dlg.showModal();hydrate()}
+const MTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const dBE=(n,v,req)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||''),y=m?+m[1]:0,mo=m?+m[2]:0,d=m?+m[3]:0,cy=new Date().getFullYear()+543;let ys='';for(let i=cy+1;i>=cy-90;i--)ys+=`<option value="${i-543}" ${y===i-543?'selected':''}>${i}</option>`;if(y&&(y+543>cy+1||y+543<cy-90))ys+=`<option value="${y}" selected>${y+543}</option>`;
+return `<span class="dbe"><input type="hidden" name="${n}" value="${esc(v||'')}" ${req?'data-req="1"':''}><select data-be="d"><option value="">วัน</option>${Array.from({length:31},(_,i)=>`<option ${d===i+1?'selected':''} value="${i+1}">${i+1}</option>`).join('')}</select><select data-be="m"><option value="">เดือน</option>${MTH.map((t,i)=>`<option ${mo===i+1?'selected':''} value="${i+1}">${t}</option>`).join('')}</select><select data-be="y"><option value="">พ.ศ.</option>${ys}</select></span>`};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.be)return;const w=t.closest('.dbe'),h=w.querySelector('input[type=hidden]'),g=k=>w.querySelector(`[data-be=${k}]`).value;const d=g('d'),m=g('m'),y=g('y');if(d&&m&&y){const dim=new Date(+y,+m,0).getDate();h.value=y.padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(Math.min(+d,dim)).padStart(2,'0')}else h.value=''});
+const f=(n,l,v='',t='text',x='')=>`<div class="${x}"><label>${l}</label>${t==='date'?dBE(n,v,x.includes('req')):`<input name="${n}" type="${t}" value="${esc(v)}" ${x.includes('req')?'required':''}>`}</div>`;
 const ta=(n,l,v='')=>`<div class="full"><label>${l}</label><textarea name="${n}" rows="2">${esc(v)}</textarea></div>`;
+/* ---------- รูปภาพ / เบอร์โทร ---------- */
+const CALLABLE=/Android|iPhone|iPod|Windows Phone/i.test(navigator.userAgent);
+const PH=new Map();
+let phRun=0;const phQ=[];
+function getPhoto(id){if(!id)return Promise.resolve('');if(PH.has(id))return PH.get(id);
+ const pr=new Promise(res=>{phQ.push(()=>api('getPhotoBase64',{fileId:id}).then(r=>res(r.dataUrl||''),()=>res('')).finally(()=>{phRun--;phNext()}));phNext()});PH.set(id,pr);return pr}
+function phNext(){while(phRun<3&&phQ.length){phRun++;phQ.shift()()}}
+const avatar=(id,cls='')=>`<span class="av ${cls}" ${id?`data-pid="${esc(id)}"`:''}>${ic('user')}</span>`;
+const phIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){phIO.unobserve(e.target);fillAv(e.target)}}),{rootMargin:'200px'}):null;
+function fillAv(el){if(el.dataset.done)return;el.dataset.done=1;getPhoto(el.dataset.pid).then(u=>{if(u)el.innerHTML=`<img src="${u}" alt="">`})}
+function hydrate(){document.querySelectorAll('[data-pid]:not([data-done])').forEach(el=>{if(phIO&&!el.dataset.eager)phIO.observe(el);else fillAv(el)})}
+function resizeImg(file,max=480){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82).split(',')[1])};im.onerror=()=>no(new Error('เปิดไฟล์รูปภาพไม่ได้'));im.src=u})}
+const photoBox=(pid,label)=>`<div class="full phbox"><span class="av lg" id="fav" ${pid?`data-pid="${esc(pid)}" data-eager="1"`:''}>${ic('camera')}</span><div><label>${label}</label><input type="file" id="fph" accept="image/*"><small class="mu">ระบบจะย่อรูปและบันทึกลง Google Drive โดยตั้งชื่อไฟล์เป็น ชื่อ+ห้อง+เลขที่</small></div></div>`;
+function bindPhoto(){const i=$('#fph');if(i)i.onchange=()=>{const f=i.files[0];if(f){const a=$('#fav');a.innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`;a.dataset.done=1}}}
+const telTxt=n=>String(n||'').replace(/\D/g,'');
+function phoneBits(s){const a=telTxt(s.tel).length>=8?s.tel:'',b=telTxt(s.ptel).length>=8?s.ptel:'',o=[];
+ const one=(n,l)=>{const d=String(n).replace(/[^\d+]/g,'');return CALLABLE?`<a class="call" href="tel:${d}" title="โทร ${esc(l)}">${ic('phone')}<span>${esc(l)} ${esc(n)}</span></a>`:`<span class="call">${ic('phone')}<span>${esc(l)} ${esc(n)}</span></span>`};
+ if(a&&b&&telTxt(a)===telTxt(b))o.push(one(a,'เบอร์นักเรียน/ผู้ปกครอง'));else{if(a)o.push(one(a,'เบอร์นักเรียน'));if(b)o.push(one(b,'เบอร์ผู้ปกครอง'))}
+ return o.join('')}
 const fail=e=>alert(/ไม่พบคำสั่ง API/.test(e.message)?'ต้องอัปเดต Code.gs ตามไฟล์ Code.gs ที่แนบมาก่อน แล้วทำให้ใช้งานได้เวอร์ชันใหม่':e.message);
 
 const T=(k,l,w)=>({k,l,w}),Dt=(k,l)=>({k,l,d:1}),Nm=(k,l)=>({k,l,n:1}),Rq=f=>(f.r=1,f),Se=(k,l,o,g,p)=>({k,l,o,g,p}),Ck=(k,l)=>({k,l,o:['ไม่มี','มี'],c:1});
@@ -364,17 +408,17 @@ const SC=[
 ];
 const SF=SC.flatMap(x=>x[1]);
 function fld(f,s){const v=s[f.k]??(f.c?'ไม่มี':'');let lab=f.l+(f.g?' (แถวที่ '+(SF.filter(x=>x.g===f.g).indexOf(f)+1)+')':'');const r=f.r?'required':'';
- const inp=f.o?`<select name="${f.k}" ${r}>${f.c?'':'<option value="">-- เลือก --</option>'}${f.o.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${f.k}" type="${f.d?'date':f.n?'number':'text'}" value="${esc(v)}" ${r}>`;
+ const inp=f.o?`<select name="${f.k}" ${r}>${f.c?'':'<option value="">-- เลือก --</option>'}${f.o.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`:(f.d?dBE(f.k,v,f.r):`<input name="${f.k}" type="${f.n?'number':'text'}" value="${esc(v)}" ${r}>`);
  return `<div class="${f.w?'full':''}"><label>${esc(lab)}${f.r?' *':''}</label>${inp}</div>`}
 dlg.addEventListener('close',()=>dlg.className='');
 
 /* ---------- เมนู ---------- */
-const NAV=[['_','ภาพรวม',0,'axt'],['dash','แดชบอร์ด','home','axt'],['_','ระเบียนนักเรียน (ปพ.๘)',0,'axt'],['students','ข้อมูลนักเรียน','users','axt'],['inbox','ข้อมูลที่นักเรียนส่งมา','inbox','at'],['links','ลิงก์ให้นักเรียนกรอก','link','at'],['_','การช่วยเหลือและติดตาม',0,'axt'],['ongoing','กำลังช่วยเหลือ','heart','axt'],['done','ช่วยเหลือแล้ว','check','axt'],['_','เอกสาร',0,'axt'],['report','รายงานและพิมพ์','print','axt'],['_','ผู้ดูแลระบบ',0,'a'],['school','ตั้งค่าหัวกระดาษ','school','a'],['users','จัดการผู้ใช้','shield','a']];
+const NAV=[['_','ภาพรวม',0,'axt'],['dash','แดชบอร์ด','home','axt'],['_','ระเบียนนักเรียน (ปพ.๘)',0,'axt'],['students','ข้อมูลนักเรียน','users','axt'],['inbox','ข้อมูลที่นักเรียนส่งมา','inbox','at'],['links','ลิงก์ให้นักเรียนกรอก','link','at'],['_','การช่วยเหลือและติดตาม',0,'axt'],['ongoing','กำลังช่วยเหลือ','heart','axt'],['done','ช่วยเหลือแล้ว','check','axt'],['_','เอกสาร',0,'axt'],['report','รายงานและพิมพ์','print','axt'],['_','ผู้ดูแลระบบ',0,'a'],['school','การจัดการ','school','a'],['users','จัดการผู้ใช้','shield','a']];
 const RL=()=>({ADMIN:'a',EXECUTIVE:'x',TEACHER:'t'}[ME.role]);
 const pendVis=()=>DB.pending.map(p=>({id:p.record_id,st:jp(p.raw_json),at:p.created_at})).filter(p=>isA()||roomOk(String(p.st.grade_level),String(p.st.room)));
 function nav(){if(!ME)return;const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.length,inbox:pendVis().length},pc=badge();
  $('#nav').innerHTML=NAV.filter(x=>x[3].includes(RL())).map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:`<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${ic(i)}<span class="lbl">${l}</span>${k==='ongoing'&&pc?`<span class="cnt red">${pc}</span>`:n[k]?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('')}
-const out=h=>{const v=$('#view');v.innerHTML=h;v.classList.remove('in');void v.offsetWidth;v.classList.add('in')};
+const out=h=>{const v=$('#view');v.innerHTML=h;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');hydrate()};
 function go(v){view=v;$('#app').classList.remove('open');nav();const x=NAV.find(n=>n[0]===v);$('#title').innerHTML=ic(x[2])+x[1];V[v]();scrollTo(0,0)}
 function toggleSide(){const a=$('#app');if(innerWidth<=860)a.classList.toggle('open');else{a.classList.toggle('collapsed');localStorage.setItem('pp8col',a.classList.contains('collapsed')?1:0)}}
 $('#burger').onclick=toggleSide;$('#scrim').onclick=()=>$('#app').classList.remove('open');
@@ -397,11 +441,11 @@ V.dash=()=>{const SV=DB.students,H=DB.helps,on=H.filter(h=>h.st==='ongoing'),dn=
 V.students=()=>{const wide=!isT(),rooms=[...new Set(DB.students.slice().sort(sk).map(cls))];
  out(`<div class="panel"><div class="ph"><h2>${ic('users')}ระเบียนนักเรียน</h2><div class="sr">${ic('search')}<input class="search" id="q" placeholder="ค้นหาชื่อ / รหัส"></div>${wide?`<select class="fl" id="fc"><option value="">ทุกห้อง</option>${rooms.map(c=>`<option ${c===roomF?'selected':''}>${c}</option>`).join('')}</select>`:''}${!isX()?`<button class="btn" data-go="links">${ic('link')}ลิงก์ให้นักเรียนกรอก</button><button class="btn p" data-act="newstu">${ic('user-plus')}เพิ่มนักเรียน</button>`:''}</div><div id="stl"></div></div>`);
  const draw=()=>{const q=$('#q').value.trim(),c=wide?$('#fc').value:'';roomF=c;const l=DB.students.filter(s=>(!c||cls(s)===c)&&(!q||(nm(s)+s.code).includes(q))).sort(sk);
-  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>บิดา/มารดา</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length;return `<tr><td>${esc(s.no)}</td><td>${esc(s.code)}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(s.fa||s.mo)}<br><small class="mu">${esc(s.ptel||s.tel)}</small></td><td>${o?tag('w','ช่วยเหลือ '+o):'-'}</td><td class="nw"><button class="btn s" data-act="rec" data-id="${s.id}">${ic('file')}ระเบียน</button>${canEditS(s)?` <button class="btn s" data-act="editstu" data-id="${s.id}">${ic('edit')}แก้ไข</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">${ic('trash')}ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('users')}<br>ไม่พบข้อมูล</div>`};
- $('#q').oninput=draw;if(wide)$('#fc').onchange=draw;draw()};
+  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>บิดา/มารดา</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length;return `<tr><td>${esc(s.no)}</td><td>${esc(s.code)}</td><td><div class="nmc">${avatar(s.photo)}<div>${esc(nm(s))}<div class="calls">${phoneBits(s)}</div></div></div></td><td>${cls(s)}</td><td>${esc(s.fa||s.mo)}<br><small class="mu">${esc(s.ptel||s.tel)}</small></td><td>${o?tag('w','ช่วยเหลือ '+o):'-'}</td><td class="nw"><button class="btn s" data-act="rec" data-id="${s.id}">${ic('file')}ระเบียน</button> <button class="btn s" data-act="print" data-id="${s.id}" title="สั่งพิมพ์ระเบียน">${ic('print')}พิมพ์</button>${canEditS(s)?` <button class="btn s" data-act="editstu" data-id="${s.id}">${ic('edit')}แก้ไข</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">${ic('trash')}ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('users')}<br>ไม่พบข้อมูล</div>`};
+ $('#q').oninput=()=>{draw();hydrate()};if(wide)$('#fc').onchange=()=>{draw();hydrate()};draw();hydrate()};
 V.ongoing=()=>{const l=DB.helps.filter(h=>h.st==='ongoing').sort((a,b)=>pend(b)-pend(a));out(`<div class="panel"><div class="ph"><h2>${ic('heart')}นักเรียนที่กำลังได้รับการช่วยเหลือ</h2>${!isX()?`<button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button>`:''}</div>${helpRows(l)}</div>`)};
 V.done=()=>out(`<div class="panel"><div class="ph"><h2>${ic('check')}นักเรียนที่ได้รับการช่วยเหลือแล้ว</h2></div>${helpRows(DB.helps.filter(h=>h.st==='done'))}</div>`);
-V.inbox=()=>{const l=pendVis();out(`<div class="panel"><div class="ph"><h2>${ic('inbox')}ข้อมูลที่นักเรียนกรอกผ่านลิงก์ (รอตรวจสอบ)</h2></div>${l.length?`<div class="tw"><table><thead><tr><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td>${esc((p.st.prefix||'')+(p.st.first_name||'')+' '+(p.st.last_name||''))}<br><small class="mu">รหัส ${esc(p.st.student_code)}</small></td><td>ม.${esc(p.st.grade_level)}/${esc(p.st.room)}</td><td>${esc(p.at)}</td><td class="nw"><button class="btn s" data-act="subview" data-id="${p.id}">${ic('eye')}ดูข้อมูล</button> <button class="btn s p" data-act="subok" data-id="${p.id}">${ic('check')}อนุมัติ</button> <button class="btn s d" data-act="subno" data-id="${p.id}">${ic('x')}ไม่อนุมัติ</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('inbox')}<br>ไม่มีรายการรอตรวจสอบ</div>`}</div>`)};
+V.inbox=()=>{const l=pendVis();out(`<div class="panel"><div class="ph"><h2>${ic('inbox')}ข้อมูลที่นักเรียนกรอกผ่านลิงก์ (รอตรวจสอบ)</h2></div>${l.length?`<div class="tw"><table><thead><tr><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td><div class="nmc">${avatar(p.st.photo_file_id)}<div>${esc((p.st.prefix||'')+(p.st.first_name||'')+' '+(p.st.last_name||''))}<br><small class="mu">รหัส ${esc(p.st.student_code)}</small></div></div></td><td>ม.${esc(p.st.grade_level)}/${esc(p.st.room)}</td><td>${esc(p.at)}</td><td class="nw"><button class="btn s" data-act="subview" data-id="${p.id}">${ic('eye')}ดูข้อมูล</button> <button class="btn s p" data-act="subok" data-id="${p.id}">${ic('check')}อนุมัติ</button> <button class="btn s d" data-act="subno" data-id="${p.id}">${ic('x')}ไม่อนุมัติ</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('inbox')}<br>ไม่มีรายการรอตรวจสอบ</div>`}</div>`)};
 V.links=()=>{const rooms=isT()?ME.rooms.filter(r=>/^\d+\/\d+$/.test(r)):[];
  out(`<div class="panel"><div class="ph"><h2>${ic('link')}สร้างลิงก์ให้นักเรียนกรอกข้อมูล</h2></div><div class="pb g">${rooms.length?`<div><label>ห้อง</label><select id="lr">${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div>`:`<div><label>ระดับชั้น ม.</label><input id="llv" type="number"></div><div><label>ห้อง</label><input id="lrm" type="number"></div>`}<div><label>อายุของลิงก์</label><select id="lh"><option value="24">24 ชั่วโมง</option><option value="48">48 ชั่วโมง</option><option value="72">72 ชั่วโมง</option></select></div><div style="align-self:end"><button class="btn p" id="lgo">${ic('link')}สร้างลิงก์</button></div></div></div><div class="panel"><div class="ph"><h2>${ic('clock')}ลิงก์ที่สร้างจากเครื่องนี้</h2></div><div id="ll"></div></div>`);
  const L=()=>{try{return JSON.parse(localStorage.getItem('pp8links')||'[]').filter(x=>x.exp>Date.now()-864e5)}catch(e){return[]}};
@@ -411,7 +455,7 @@ V.links=()=>{const rooms=isT()?ME.rooms.filter(r=>/^\d+\/\d+$/.test(r)):[];
 V.report=()=>{const SV=DB.students.slice().sort(sk),rooms=[...new Set(SV.map(cls))];
  out(`<div class="panel noprint"><div class="ph"><h2>${ic('print')}เลือกรายงาน</h2></div><div class="pb g"><div><label>ประเภทรายงาน</label><select id="rt"><option value="ind">ระเบียนรายบุคคล (ปพ.๘)</option><option value="on">สรุปนักเรียนที่กำลังช่วยเหลือ</option><option value="dn">สรุปนักเรียนที่ช่วยเหลือแล้ว</option></select></div><div><label>ห้อง</label><select id="rroom"><option value="">ทั้งหมด</option>${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div><div id="rs"><label>นักเรียน</label><select id="rsel"></select></div><div style="align-self:end"><button class="btn p" id="pr">${ic('print')}พิมพ์ / บันทึก PDF</button></div></div></div><div id="sh"></div>`);
  const fill=()=>{const r=$('#rroom').value;$('#rsel').innerHTML=SV.filter(s=>!r||cls(s)===r).map(s=>`<option value="${s.id}">${esc(nm(s))} (${cls(s)})</option>`).join('')};
- const draw=()=>{const t=$('#rt').value;$('#rs').style.display=t==='ind'?'':'none';$('#sh').innerHTML=t==='ind'?sheetInd($('#rsel').value):sheetList(t,$('#rroom').value)};
+ const draw=()=>{const t=$('#rt').value;$('#rs').style.display=t==='ind'?'':'none';$('#sh').innerHTML=t==='ind'?sheetInd($('#rsel').value):sheetList(t,$('#rroom').value);hydrate()};
  $('#rt').onchange=draw;$('#rsel').onchange=draw;$('#rroom').onchange=()=>{fill();draw()};$('#pr').onclick=()=>print();fill();draw()};
 V.school=()=>{const c0=SET(),c2={...c0},sg=c0.signers.map(x=>({...x}));
  const sync=()=>{c2.school=$('#sn').value;c2.area=$('#sa').value;c2.year=$('#sy').value;document.querySelectorAll('[data-i]').forEach(e=>sg[e.dataset.i][e.dataset.p]=e.value)};
@@ -429,8 +473,9 @@ V.school=()=>{const c0=SET(),c2={...c0},sg=c0.signers.map(x=>({...x}));
 const rmTxt=u=>{try{return JSON.parse(u.assigned_classrooms||'[]').join(', ')}catch(e){return String(u.assigned_classrooms||'')}};
 V.users=()=>out(`<div class="panel"><div class="ph"><h2>${ic('shield')}จัดการผู้ใช้</h2><button class="btn p" data-act="newuser">${ic('user-plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>สิทธิ์</th><th>ห้องที่รับผิดชอบ</th><th>สถานะ</th><th></th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${tag(u.role==='ADMIN'?'o':u.role==='EXECUTIVE'?'w':'',ROLE[u.role]||esc(u.role))}</td><td>${esc(rmTxt(u))||'-'}</td><td>${u.status==='SUSPENDED'?tag('r','ระงับ'):tag('o','ใช้งาน')}</td><td class="nw"><button class="btn s" data-act="edituser" data-id="${u.user_id}">${ic('edit')}แก้ไข</button> <button class="btn s" data-act="resetpw" data-id="${u.user_id}">${ic('key')}รีเซ็ตรหัสผ่าน</button> <button class="btn s" data-act="togu" data-id="${u.user_id}">${ic('pause')}${u.status==='SUSPENDED'?'เปิดใช้':'ระงับ'}</button> <button class="btn s d" data-act="deluser" data-id="${u.user_id}">${ic('trash')}ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`);
 /* ---------- ฟอร์ม ---------- */
-function stuForm(s={}){const e=!!s.id;modal(e?'แก้ไขระเบียนนักเรียน':'เพิ่มระเบียนนักเรียน (ปพ.๘)',`<div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div>`,d=>{
- api('saveStudent',{student:toOld(d,s.id)}).then(refresh).then(()=>toast('บันทึกข้อมูลแล้ว')).catch(x=>alert(x.message))});dlg.className='wide'}
+function stuForm(s={}){const e=!!s.id;modal(e?'แก้ไขระเบียนนักเรียน':'เพิ่มระเบียนนักเรียน (ปพ.๘)',`<div class="g">${photoBox(s.photo,'รูปนักเรียน')}${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div>`,d=>{
+ const fl=$('#fph').files[0];
+ (fl?resizeImg(fl).then(b=>({photoBase64:b,photoMimeType:'image/jpeg'})):Promise.resolve({})).then(ph=>api('saveStudent',{student:toOld(d,s.id),...ph})).then(()=>{if(s.photo)PH.delete(s.photo);return refresh()}).then(()=>toast('บันทึกข้อมูลแล้ว')).catch(x=>alert(x.message))});dlg.className='wide';bindPhoto()}
 dlg.addEventListener('close',()=>dlg.className='');
 function helpForm(){const ss=allS().sort(sk);if(!ss.length){toast('ยังไม่มีนักเรียนในระบบ');return}
  modal('บันทึกการช่วยเหลือนักเรียน',`<div class="g"><div class="full"><label>นักเรียน</label><select name="sid" required>${ss.map(s=>`<option value="${s.id}">${esc(cls(s))} · ${esc(nm(s))}</option>`).join('')}</select><small class="mu">ถ้าเป็นนักเรียนห้องอื่น ระบบจะแจ้งครูประจำชั้นให้กดรับทราบ</small></div><div><label>ประเด็นที่ต้องช่วยเหลือ</label><select name="cat">${['การเรียน','พฤติกรรม','การมาเรียน','เศรษฐกิจ/ครอบครัว','สุขภาพ','อารมณ์/จิตใจ','อื่น ๆ'].map(c=>`<option>${c}</option>`).join('')}</select></div>${f('start','วันที่เริ่มช่วยเหลือ',today(),'date')}${ta('issue','รายละเอียดปัญหา')}${ta('how','วิธีการช่วยเหลือ')}</div>`,d=>{
@@ -446,18 +491,22 @@ function userForm(u={}){const rs=(()=>{try{return JSON.parse(u.assigned_classroo
  modal(u.user_id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`<div class="g">${f('username','ชื่อผู้ใช้',u.username,'text','req')}${f('full_name','ชื่อ-สกุล (ใช้เป็นผู้เสนอ)',u.full_name,'text','req')}<div><label>สิทธิ์</label><select name="role">${Object.entries(ROLE).reverse().map(([k,v])=>`<option value="${k}" ${(u.role||'TEACHER')===k?'selected':''}>${v}</option>`).join('')}</select></div>${f('rooms','ห้องที่รับผิดชอบ (เช่น 4/1 หรือ 4/1, 4/2 หรือ ALL)',rs)}${u.user_id?'':f('password','รหัสผ่าน','','password','req')}</div>`,d=>{
  const ar=d.rooms.split(',').map(x=>x.trim()).filter(Boolean);
  api('saveUser',{user:{user_id:u.user_id,username:d.username,full_name:d.full_name,role:d.role,assigned_classrooms:ar,password:d.password||undefined,status:u.status||'ACTIVE'}}).then(refresh).then(()=>toast('บันทึกผู้ใช้แล้ว')).catch(x=>alert(x.message))})}
+function bindPhoto2(){const i=$('#fph');if(i)i.onchange=()=>{const f=i.files[0];if(f)$('#mav').innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`}}
+function setMyAv(u){ME.photoUrl=u;try{u?sessionStorage.setItem('pp8_myphoto',u):sessionStorage.removeItem('pp8_myphoto')}catch(e){}const a=$('#myav');if(a)a.innerHTML=u?`<img src="${u}" alt="">`:ic('user')}
 function pwForm(){modal('เปลี่ยนรหัสผ่าน',`<div class="g">${f('o','รหัสผ่านเดิม','','password','req full')}${f('n','รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)','','password','req full')}${f('c','ยืนยันรหัสผ่านใหม่','','password','req full')}</div>`,d=>{if(d.n!==d.c){alert('รหัสผ่านใหม่ไม่ตรงกัน');return false}api('changeMyPassword',{oldPassword:d.o,newPassword:d.n}).then(()=>toast('เปลี่ยนรหัสผ่านแล้ว')).catch(fail)})}
 const subRow=id=>pendVis().find(p=>p.id===id);
 const ACT={
  newstu:()=>stuForm(isT()?{lv:ME.lv,rm:ME.rm,year:SET().year}:{year:SET().year}),editstu:id=>stuForm(DB.students.find(s=>s.id===id)),
  delstu:id=>{if(confirm('ลบนักเรียนคนนี้? (ระบบจะเก็บเป็นสถานะลบ ไม่หายจากชีต)'))api('deleteStudent',{studentId:id}).then(refresh).catch(e=>alert(e.message))},
  rec:id=>{go('report');$('#rroom').value='';$('#rroom').dispatchEvent(new Event('change'));$('#rsel').value=id;$('#rsel').dispatchEvent(new Event('change'))},
+ print:async id=>{ACT.rec(id);const s=stu(id);if(s&&s.photo)await getPhoto(s.photo);setTimeout(()=>window.print(),350)},
  newhelp:helpForm,helpview:helpView,close:closeHelp,
  ack:id=>upd(id,{stageStatus:'รับทราบแล้ว'}).then(refresh).then(()=>toast('รับทราบเคสแล้ว')).catch(e=>alert(e.message)),
- subview:id=>{const p=subRow(id);if(!p)return;const s=fromOld(p.st);modal('ข้อมูลที่นักเรียนส่งมา',`<div class="sheet" style="border:0;padding:0">${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}</div>`,null);dlg.className='wide'},
+ subview:id=>{const p=subRow(id);if(!p)return;const s=fromOld(p.st);modal('ข้อมูลที่นักเรียนส่งมา',`<div class="sheet" style="border:0;padding:0"><div class="pph" ${s.photo?`data-pid="${esc(s.photo)}" data-eager="1"`:''}>รูปถ่าย</div>${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}</div>`,null);dlg.className='wide'},
  subok:id=>{if(confirm('อนุมัติและนำข้อมูลเข้าระเบียนนักเรียน?'))api('approveStudentSubmission',{recordId:id}).then(refresh).then(()=>toast('อนุมัติแล้ว')).catch(e=>alert(e.message))},
  subno:id=>{if(confirm('ไม่อนุมัติรายการนี้?'))api('rejectStudentSubmission',{recordId:id}).then(refresh).catch(fail)},
  copyurl:(id,b)=>{navigator.clipboard.writeText(b.dataset.url);toast('คัดลอกลิงก์แล้ว')},
+ profile:()=>{const u=ME.photoUrl||'';modal('โปรไฟล์ของฉัน',`<div class="phbox"><span class="av xl" id="mav">${u?`<img src="${u}" alt="">`:ic('user')}</span><div><b>${esc(ME.name)}</b><br><small class="mu">${ROLE[ME.role]||ME.role}${isT()&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small><div style="margin-top:10px"><label>เลือกรูปโปรไฟล์ใหม่</label><input type="file" id="fph" accept="image/*"></div>${u?`<button type="button" class="btn s d" style="margin-top:10px" data-del>${ic('trash')}ลบรูปโปรไฟล์</button>`:''}</div></div>`,d=>{const fl=$('#fph').files[0];if(!fl)return;resizeImg(fl,300).then(b=>api('setMyPhoto',{base64Data:b,mimeType:'image/jpeg'})).then(r=>{setMyAv(r.dataUrl);toast('บันทึกรูปโปรไฟล์แล้ว')}).catch(fail)},'บันทึกรูป');bindPhoto2();const b=dlg.querySelector('[data-del]');if(b)b.onclick=()=>{if(confirm('ลบรูปโปรไฟล์?'))api('removeMyPhoto').then(()=>{setMyAv('');dlg.close();toast('ลบรูปโปรไฟล์แล้ว')}).catch(fail)}},
  pw:pwForm,out:()=>{clearSess();location.reload()},
  newuser:()=>userForm(),edituser:id=>userForm(DB.users.find(u=>u.user_id===id)),
  resetpw:id=>{const u=DB.users.find(x=>x.user_id===id),p=prompt('ตั้งรหัสผ่านใหม่ให้ '+u.full_name+' (อย่างน้อย 6 ตัว)');if(p)api('saveUser',{user:{user_id:id,username:u.username,password:p}}).then(()=>toast('รีเซ็ตรหัสผ่านแล้ว')).catch(e=>alert(e.message))},
@@ -476,7 +525,7 @@ function secPrint(s,fs){const seen={};return fs.map(f=>{
  if(f.o&&!f.p){const g=f.g||f.k;if(seen[g])return '';seen[g]=1;const ms=fs.filter(x=>(x.g||x.k)===g);return `<div class="pf wide"><span>${ms[0].l}</span> ${ms.flatMap(m=>m.o.map(o=>`<i>${s[m.k]===o?'☑':'☐'} ${o}</i>`)).join('')}</div>`}
  return `<div class="pf ${f.w?'wide':''}"><span>${f.l}</span><u>${esc(f.d?(s[f.k]?th(s[f.k]):''):s[f.k])||'&nbsp;'}</u></div>`}).join('')}
 function sheetInd(id){const s=stu(id);if(!s)return '<div class="empty">ยังไม่มีนักเรียน</div>';const hs=DB.helps.filter(h=>h.sid===id);
- return `<div class="sheet">${hdr('ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)',SET().year?'ปีการศึกษา '+esc(SET().year):'')}<p class="cn">ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ</p>${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}
+ return `<div class="sheet"><div class="pph" ${s.photo?`data-pid="${esc(s.photo)}" data-eager="1"`:''}>รูปถ่าย</div>${hdr('ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)',SET().year?'ปีการศึกษา '+esc(SET().year):'')}<p class="cn">ข้อมูลเหล่านี้จะเก็บไว้เป็นความลับ</p>${SC.map(([t,fs])=>`<h4>${t}</h4><div class="sp">${secPrint(s,fs)}</div>`).join('')}
  ${hs.length?`<h4>ประวัติการช่วยเหลือและติดตาม</h4>${hs.map(h=>`<div style="font-size:13px;margin-bottom:6px"><b>${esc(h.cat)}</b> – ${esc(h.issue)} (เริ่ม ${th(h.start)} · ${h.st==='done'?'ช่วยเหลือแล้ว '+th(h.end):'กำลังช่วยเหลือ'})<br>วิธีช่วยเหลือ: ${esc(h.how)||'-'}${h.res?' · ผล: '+esc(h.res):''}${h.logs.map(l=>`<br>• ${th(l.d)} ${esc(l.t)}`).join('')}</div>`).join('')}`:''}${sign(s)}</div>`}
 function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.filter(h=>h.st===st&&(!room||cls(stu(h.sid))===room));
  return `<div class="sheet">${hdr(st==='ongoing'?'สรุปนักเรียนที่กำลังได้รับการช่วยเหลือ':'สรุปนักเรียนที่ได้รับการช่วยเหลือแล้ว',(room?room+' · ':'')+'พิมพ์เมื่อ '+th(today()))}${l.length?`<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ประเด็น</th><th>วิธีช่วยเหลือ</th><th>${st==='done'?'วันที่เสร็จ / ผล':'เริ่ม'}</th></tr></thead><tbody>${l.map((h,i)=>{const s=stu(h.sid);return `<tr><td>${i+1}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}: ${esc(h.issue)}</td><td>${esc(h.how)}</td><td>${st==='done'?th(h.end)+'<br>'+esc(h.res):th(h.start)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">ไม่มีรายการ</div>'}${sign()}</div>`}
@@ -485,15 +534,16 @@ function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.f
 /* ---------- เข้าสู่ระบบ / เริ่มระบบ ---------- */
 $('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});TOKEN=r.token;ME=mkMe(r.user);sessionStorage.setItem('pp8_token',TOKEN);sessionStorage.setItem('pp8_user',JSON.stringify(ME));await boot()}catch(x){$('#le').textContent=x.message}};
 async function boot(){await loadAll();$('#lg').style.display='none';
- $('.foot').innerHTML=`<div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]||ME.role}${isT()&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
+ $('.foot').innerHTML=`<button class="av meav" id="myav" data-act="profile" title="โปรไฟล์ของฉัน">${ic('user')}</button><div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]||ME.role}${isT()&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
  go('dash');
+ ME.photoUrl=sessionStorage.getItem('pp8_myphoto')||'';if(ME.photoUrl)setMyAv(ME.photoUrl);else api('getMyPhoto').then(r=>{if(r.dataUrl)setMyAv(r.dataUrl)}).catch(()=>{});
  setInterval(async()=>{if(document.hidden||dlg.open||nb)return;try{const d=(await api('getBootstrapData')).data,s=JSON.stringify([d.students,d.followUps,d.users,d.settings,d.pendingSubmissions]);if(s!==LS){await loadAll();nav();if(!['school','report','links'].includes(view)&&V[view])V[view]()}}catch(_){}},45000)}
 /* ---------- หน้ากรอกข้อมูลสำหรับนักเรียน (ลิงก์ชั่วคราว ?link=...) ---------- */
 async function pubForm(k){$('#app').style.display='none';$('#lg').style.display='none';const p=$('#pub');p.style.display='block';p.innerHTML='<div class="pubw"><div class="empty">กำลังโหลด...</div></div>';
  try{const r=await api('validateStudentLink',{linkToken:k}),d=r.data,b=r.branding||{},s={lv:String(d.gradeLevel),rm:String(d.room),year:String(d.academicYear)};
-  p.innerHTML=`<div class="pubw"><div class="pubh">${b.school_logo_data_url?`<img src="${b.school_logo_data_url}" height="64">`:ic('school')}<h2>${esc(b.school_name||'')}</h2><p>แบบกรอกระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘) · ม.${esc(s.lv)}/${esc(s.rm)}</p><small>ลิงก์นี้ใช้ได้ถึง ${new Date(+d.expiresAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</small></div><form id="pf"><div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div><div class="pubf"><button class="btn p" style="font-size:16px;padding:10px 28px">${ic('save')}ส่งข้อมูล</button></div></form></div>`;
-  ['lv','rm','year'].forEach(n=>p.querySelector(`[name=${n}]`).readOnly=true);
-  $('#pf').onsubmit=async e=>{e.preventDefault();try{const x=await api('submitStudentFormByLink',{linkToken:k,student:toOld(Object.fromEntries(new FormData(e.target)))});p.innerHTML=`<div class="pubw"><div class="pubh ok">${ic('check')}<h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>${esc(x.message||'รอครูประจำชั้นตรวจสอบ')} สามารถปิดหน้านี้ได้</p></div></div>`}catch(x){alert(x.message)}}
+  p.innerHTML=`<div class="pubw"><div class="pubh">${b.school_logo_data_url?`<img src="${b.school_logo_data_url}" height="64">`:ic('school')}<h2>${esc(b.school_name||'')}</h2><p>แบบกรอกระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘) · ม.${esc(s.lv)}/${esc(s.rm)}</p><small>ลิงก์นี้ใช้ได้ถึง ${new Date(+d.expiresAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</small></div><form id="pf"><div class="g">${photoBox('','รูปนักเรียน (แนบรูปถ่ายของตนเอง)')}${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div><div class="pubf"><button class="btn p" style="font-size:16px;padding:10px 28px">${ic('save')}ส่งข้อมูล</button></div></form></div>`;
+  ['lv','rm','year'].forEach(n=>p.querySelector(`[name=${n}]`).readOnly=true);bindPhoto();
+  $('#pf').onsubmit=async e=>{e.preventDefault();try{const fl=$('#fph').files[0],ph=fl?{photoBase64:await resizeImg(fl),photoMimeType:'image/jpeg'}:{};const x=await api('submitStudentFormByLink',{linkToken:k,student:toOld(Object.fromEntries(new FormData(e.target))),...ph});p.innerHTML=`<div class="pubw"><div class="pubh ok">${ic('check')}<h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>${esc(x.message||'รอครูประจำชั้นตรวจสอบ')} สามารถปิดหน้านี้ได้</p></div></div>`}catch(x){alert(x.message)}}
  }catch(x){p.innerHTML=`<div class="pubw"><div class="pubh">${ic('clock')}<h2>เปิดลิงก์ไม่ได้</h2><p>${esc(x.message)}</p></div></div>`}}
 const qk=new URLSearchParams(location.search).get('link');
 if(qk)pubForm(qk);else if(TOKEN&&ME)boot().catch(()=>{clearSess();TOKEN='';ME=null;$('#lg').style.display='grid'});
