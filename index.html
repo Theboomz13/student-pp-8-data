@@ -146,7 +146,7 @@ tr.newc{background:#fff7f7}
 .sr{position:relative}.sr .i{position:absolute;left:10px;top:9px;color:var(--mute);width:18px;height:18px}.sr input{padding-left:34px}
 .empty .i{width:44px;height:44px;opacity:.35;margin-bottom:6px}
 dialog[open]{animation:up .3s both}dialog::backdrop{backdrop-filter:blur(2px)}
-.busy::after{content:'';position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,#f5c542,transparent);animation:slide 1s linear infinite;z-index:300}
+.busy::after{content:'';position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,#7c3aed,#c026d3,transparent);animation:slide 1s linear infinite;z-index:300}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 #lg{background:radial-gradient(circle at 25% 20%,#16857b,#0a2c2b 70%)}
 #lg .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.4;animation:blob 10s ease-in-out infinite}
@@ -198,6 +198,10 @@ a.call{font-weight:600}a.call:hover{text-decoration:underline}
 .sheet{position:relative}
 @media print{.pph{right:0;top:0}}
 .dbe{display:flex;gap:6px}.dbe select{flex:1;min-width:0}.dbe select:nth-child(2){flex:2}
+.busy::after{height:4px}
+#lbx{position:fixed;inset:0;z-index:1000;background:#000b;display:grid;place-items:center;cursor:zoom-out;animation:up .2s both}#lbx img{max-width:92vw;max-height:90vh;border-radius:12px;box-shadow:0 10px 40px #0008;background:#fff}
+.av img,.pph img{cursor:zoom-in}.meav img{cursor:pointer}
+.ip .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);width:34px;height:34px;display:grid;place-items:center;cursor:pointer;border-radius:8px}.ip .eye:hover{color:var(--brand)}.ip .eye .i{position:static;width:20px;height:20px}.ip:has(.eye) input{padding-right:44px}
 </style>
 </head>
 <body>
@@ -304,7 +308,7 @@ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
 const th=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
-let TOKEN=sessionStorage.getItem('pp8_token')||'',ME=JSON.parse(sessionStorage.getItem('pp8_user')||'null'),view='dash',roomF='',nb=0,LS='';
+let TOKEN=localStorage.getItem('pp8_token')||'',ME=JSON.parse(localStorage.getItem('pp8_user')||'null'),view='dash',roomF='',nb=0,LS='';
 const DB={students:[],brief:[],helps:[],users:[],pending:[],hm:{},settings:{}};
 const allS=()=>DB.students.concat(DB.brief.filter(b=>!DB.students.some(s=>s.id===b.id)));
 const stu=id=>allS().find(s=>s.id===id);
@@ -321,7 +325,16 @@ const badge=()=>isX()?0:DB.helps.filter(h=>pend(h)&&(isA()||roomOk(h.gr,h.rm))).
 const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
 const dlg=$('#dlg');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
-function clearSess(){sessionStorage.removeItem('pp8_token');sessionStorage.removeItem('pp8_user')}
+function clearSess(){try{if(ME)localStorage.removeItem('pp8_myphoto_'+ME.id)}catch(e){}localStorage.removeItem('pp8_token');localStorage.removeItem('pp8_user');sessionStorage.removeItem('pp8_token');sessionStorage.removeItem('pp8_user');sessionStorage.removeItem('pp8_myphoto')}
+/* ดูรูปนักเรียนแบบลอย: คลิกเพื่อเปิด คลิกซ้ำเพื่อปิด */
+document.addEventListener('click',e=>{const lb=document.getElementById('lbx');if(lb){lb.remove();e.stopPropagation();e.preventDefault();return}
+ const im=e.target.closest&&e.target.closest('.av img, .pph img');if(!im||im.closest('.meav,#mav'))return;e.stopPropagation();e.preventDefault();
+ const d=document.createElement('div');d.id='lbx';d.innerHTML='<img src="'+im.src+'" alt="">';document.body.appendChild(d)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const lb=document.getElementById('lbx');if(lb)lb.remove()}});
+/* ปุ่มตาดูรหัสผ่านหน้าเข้าสู่ระบบ */
+(()=>{const p=document.getElementById('lp');if(!p)return;const w=p.parentNode;w.style.position='relative';const b=document.createElement('button');b.type='button';b.className='eye';b.title='แสดง/ซ่อนรหัสผ่าน';b.setAttribute('aria-label','แสดงหรือซ่อนรหัสผ่าน');
+ const E='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',X='<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6A16 16 0 002 12s3.6 7 10 7a10 10 0 004.2-.9M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+ b.innerHTML=E;b.onclick=()=>{const s=p.type==='password';p.type=s?'text':'password';b.innerHTML=s?X:E};w.appendChild(b)})();
 /* ---------- เชื่อม Code.gs เดิม (action/token + ผลลัพธ์ success) ---------- */
 function api(action,data={}){nb++;document.body.classList.add('busy');
  return fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...data})}).then(r=>r.json()).then(j=>{
@@ -492,7 +505,7 @@ function userForm(u={}){const rs=(()=>{try{return JSON.parse(u.assigned_classroo
  const ar=d.rooms.split(',').map(x=>x.trim()).filter(Boolean);
  api('saveUser',{user:{user_id:u.user_id,username:d.username,full_name:d.full_name,role:d.role,assigned_classrooms:ar,password:d.password||undefined,status:u.status||'ACTIVE'}}).then(refresh).then(()=>toast('บันทึกผู้ใช้แล้ว')).catch(x=>alert(x.message))})}
 function bindPhoto2(){const i=$('#fph');if(i)i.onchange=()=>{const f=i.files[0];if(f)$('#mav').innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`}}
-function setMyAv(u){ME.photoUrl=u;try{u?sessionStorage.setItem('pp8_myphoto',u):sessionStorage.removeItem('pp8_myphoto')}catch(e){}const a=$('#myav');if(a)a.innerHTML=u?`<img src="${u}" alt="">`:ic('user')}
+function setMyAv(u){ME.photoUrl=u;try{u?localStorage.setItem('pp8_myphoto_'+ME.id,u):localStorage.removeItem('pp8_myphoto_'+ME.id)}catch(e){}const a=$('#myav');if(a)a.innerHTML=u?`<img src="${u}" alt="">`:ic('user')}
 function pwForm(){modal('เปลี่ยนรหัสผ่าน',`<div class="g">${f('o','รหัสผ่านเดิม','','password','req full')}${f('n','รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)','','password','req full')}${f('c','ยืนยันรหัสผ่านใหม่','','password','req full')}</div>`,d=>{if(d.n!==d.c){alert('รหัสผ่านใหม่ไม่ตรงกัน');return false}api('changeMyPassword',{oldPassword:d.o,newPassword:d.n}).then(()=>toast('เปลี่ยนรหัสผ่านแล้ว')).catch(fail)})}
 const subRow=id=>pendVis().find(p=>p.id===id);
 const ACT={
@@ -532,11 +545,11 @@ function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.f
 
 
 /* ---------- เข้าสู่ระบบ / เริ่มระบบ ---------- */
-$('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});TOKEN=r.token;ME=mkMe(r.user);sessionStorage.setItem('pp8_token',TOKEN);sessionStorage.setItem('pp8_user',JSON.stringify(ME));await boot()}catch(x){$('#le').textContent=x.message}};
+$('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});TOKEN=r.token;ME=mkMe(r.user);localStorage.setItem('pp8_token',TOKEN);localStorage.setItem('pp8_user',JSON.stringify(ME));await boot()}catch(x){$('#le').textContent=x.message}};
 async function boot(){await loadAll();$('#lg').style.display='none';
  $('.foot').innerHTML=`<button class="av meav" id="myav" data-act="profile" title="โปรไฟล์ของฉัน">${ic('user')}</button><div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]||ME.role}${isT()&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
  go('dash');
- ME.photoUrl=sessionStorage.getItem('pp8_myphoto')||'';if(ME.photoUrl)setMyAv(ME.photoUrl);else api('getMyPhoto').then(r=>{if(r.dataUrl)setMyAv(r.dataUrl)}).catch(()=>{});
+ ME.photoUrl='';{let c='';try{c=localStorage.getItem('pp8_myphoto_'+ME.id)||''}catch(e){}if(c)setMyAv(c)}api('getMyPhoto').then(r=>{setMyAv(r.dataUrl||'')}).catch(()=>{});
  setInterval(async()=>{if(document.hidden||dlg.open||nb)return;try{const d=(await api('getBootstrapData')).data,s=JSON.stringify([d.students,d.followUps,d.users,d.settings,d.pendingSubmissions]);if(s!==LS){await loadAll();nav();if(!['school','report','links'].includes(view)&&V[view])V[view]()}}catch(_){}},45000)}
 /* ---------- หน้ากรอกข้อมูลสำหรับนักเรียน (ลิงก์ชั่วคราว ?link=...) ---------- */
 async function pubForm(k){$('#app').style.display='none';$('#lg').style.display='none';const p=$('#pub');p.style.display='block';p.innerHTML='<div class="pubw"><div class="empty">กำลังโหลด...</div></div>';
