@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+
 :root{--ink:#16302f;--side:#0e3b3a;--side2:#164d4b;--bg:#f3f6f5;--card:#fff;--line:#d9e2e0;--txt:#1d2b2a;--mute:#66797a;--brand:#0f766e;--warn:#b45309;--warnbg:#fef3c7;--ok:#15803d;--okbg:#dcfce7;--danger:#b91c1c;--sw:260px;--sc:68px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -96,174 +97,8 @@ dialog form{display:flex;flex-direction:column;max-height:92vh}
  th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<div class="app" id="app">
- <aside class="side" id="side" aria-label="เมนูหลัก">
-  <div class="brand"><b>ปพ</b><span>ระเบียนนักเรียน<small>โรงเรียนกมลาไสย</small></span></div>
-  <nav class="nav" id="nav"></nav>
-  <div class="foot"></div>
- </aside>
- <div class="scrim" id="scrim"></div>
- <div class="main">
-  <header class="top"><button class="burger" id="burger" aria-label="ย่อ/ขยายเมนู"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1 id="title"></h1></header>
-  <main class="page" id="view"></main>
- </div>
-</div>
-<dialog id="dlg"></dialog>
-<div class="toast" id="toast"></div>
 
-<script>
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
-const I={
- home:ic('<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'),
- users:ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.6"/>'),
- heart:ic('<path d="M12 21C5 15 3 11 3 8a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 3-2 7-9 13z"/>'),
- check:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),
- print:ic('<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>'),
- gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>')
-};
-const CATS=['การเรียน','พฤติกรรม','การมาเรียน','เศรษฐกิจ/ครอบครัว','สุขภาพ','อารมณ์/จิตใจ','อื่น ๆ'];
-let DB=JSON.parse(localStorage.getItem('pp8db')||'null')||{students:[],helps:[]};
-const save=()=>localStorage.setItem('pp8db',JSON.stringify(DB));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const today=()=>new Date().toISOString().slice(0,10);
-const th=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
-const stu=id=>DB.students.find(s=>s.id===id);
-const nm=s=>s?`${s.pre||''}${s.fn} ${s.ln}`:'(ไม่พบนักเรียน)';
-const cls=s=>s?`ม.${s.lv}/${s.rm}`:'';
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
 
-const NAV=[['dash','แดชบอร์ด','home'],['_','ระเบียนนักเรียน (ปพ.๘)'],['students','ข้อมูลนักเรียน','users'],['_','การช่วยเหลือและติดตาม'],['ongoing','กำลังช่วยเหลือ','heart'],['done','ช่วยเหลือแล้ว','check'],['_','เอกสาร'],['report','รายงานและพิมพ์','print'],['settings','สำรอง/นำเข้าข้อมูล','gear']];
-let view='dash';
-function nav(){
- const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.length};
- $('#nav').innerHTML=NAV.map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:
-  `<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${I[i]}<span class="lbl">${l}</span>${n[k]!=null?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('');
-}
-function go(v){view=v;$('#app').classList.remove('open');nav();$('#title').textContent=NAV.find(x=>x[0]===v)[1];V[v]();scrollTo(0,0)}
-
-/* sidebar toggle */
-function toggleSide(){
- const a=$('#app');
- if(innerWidth<=860)a.classList.toggle('open');
- else{a.classList.toggle('collapsed');localStorage.setItem('pp8col',a.classList.contains('collapsed')?1:0)}
-}
-$('#burger').onclick=toggleSide;$('#scrim').onclick=()=>$('#app').classList.remove('open');
-if(localStorage.getItem('pp8col')==='1')$('#app').classList.add('collapsed');
-$('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
-
-/* views */
-const out=h=>$('#view').innerHTML=h;
-const helpRows=(list,withClose)=>list.length?`<div class="tw"><table><thead><tr><th>นักเรียน</th><th>ชั้น</th><th>ประเด็น</th><th>เริ่มช่วยเหลือ</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${list.map(h=>{const s=stu(h.sid),l=h.logs[h.logs.length-1];return `<tr><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}<br><small style="color:var(--mute)">${esc(h.issue)}</small></td><td>${th(h.start)}</td><td>${l?th(l.d)+'<br><small style="color:var(--mute)">'+esc(l.t)+'</small>':'-'}</td><td style="white-space:nowrap"><button class="btn s" data-act="helpview" data-id="${h.id}">ดู/ติดตาม</button> ${withClose&&h.st==='ongoing'?`<button class="btn s p" data-act="close" data-id="${h.id}">ช่วยเหลือแล้ว</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีรายการ</div>';
-const V={
-dash(){
- const on=DB.helps.filter(h=>h.st==='ongoing'),dn=DB.helps.filter(h=>h.st==='done');
- out(`<div class="stats"><div class="stat"><b>${DB.students.length}</b><span>นักเรียนทั้งหมด</span></div><div class="stat w"><b>${on.length}</b><span>กำลังช่วยเหลือ</span></div><div class="stat o"><b>${dn.length}</b><span>ช่วยเหลือแล้ว</span></div></div>
- <div class="panel"><div class="ph"><h2>กำลังช่วยเหลืออยู่ (ล่าสุด)</h2><button class="btn p" data-act="newhelp">+ บันทึกการช่วยเหลือ</button></div>${helpRows(on.slice(-5).reverse(),true)}</div>
- ${DB.students.length?'':'<div class="panel"><div class="pb">เริ่มต้น: ไปที่เมนู <b>ข้อมูลนักเรียน</b> แล้วกด “เพิ่มนักเรียน” หรือนำเข้าไฟล์สำรองที่เมนู <b>สำรอง/นำเข้าข้อมูล</b></div></div>'}`)
-},
-students(){
- out(`<div class="panel"><div class="ph"><h2>ระเบียนนักเรียน</h2><input class="search" id="q" placeholder="ค้นหาชื่อ / รหัส"><select class="fl" id="fc"><option value="">ทุกห้อง</option>${[...new Set(DB.students.map(cls))].sort().map(c=>`<option>${c}</option>`).join('')}</select><button class="btn p" data-act="newstu">+ เพิ่มนักเรียน</button></div><div id="stl"></div></div>`);
- const draw=()=>{const q=$('#q').value.trim(),c=$('#fc').value;const l=DB.students.filter(s=>(!c||cls(s)===c)&&(!q||(nm(s)+s.code).includes(q)));
-  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ผู้ปกครอง</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length;return `<tr><td>${esc(s.code)}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(s.fa||s.par||'')}<br><small style="color:var(--mute)">${esc(s.tel)}</small></td><td>${o?`<span class="tag w">ช่วยเหลือ ${o}</span>`:'-'}</td><td style="white-space:nowrap"><button class="btn s" data-act="editstu" data-id="${s.id}">แก้ไข</button> <button class="btn s" data-act="rec" data-id="${s.id}">ระเบียน</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">ลบ</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">ไม่พบข้อมูล กด “เพิ่มนักเรียน” เพื่อเริ่มบันทึก</div>'};
- $('#q').oninput=draw;$('#fc').onchange=draw;draw();
-},
-ongoing(){out(`<div class="panel"><div class="ph"><h2>นักเรียนที่กำลังได้รับการช่วยเหลือ</h2><button class="btn p" data-act="newhelp">+ บันทึกการช่วยเหลือ</button></div>${helpRows(DB.helps.filter(h=>h.st==='ongoing'),true)}</div>`)},
-done(){out(`<div class="panel"><div class="ph"><h2>นักเรียนที่ได้รับการช่วยเหลือแล้ว</h2></div>${helpRows(DB.helps.filter(h=>h.st==='done'),false)}</div>`)},
-report(){
- const rooms=[...new Set(DB.students.map(cls))].sort();
- out(`<div class="panel noprint"><div class="ph"><h2>เลือกรายงาน</h2></div><div class="pb g">
- <div><label>ประเภทรายงาน</label><select id="rt"><option value="ind">ระเบียนรายบุคคล (ปพ.๘)</option><option value="on">สรุปนักเรียนที่กำลังช่วยเหลือ</option><option value="dn">สรุปนักเรียนที่ช่วยเหลือแล้ว</option></select></div>
- <div id="rs"><label>นักเรียน</label><select id="rsel">${DB.students.map(s=>`<option value="${s.id}">${esc(nm(s))} (${cls(s)})</option>`).join('')}</select></div>
- <div id="rr" style="display:none"><label>ห้อง</label><select id="rroom"><option value="">ทั้งหมด</option>${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div>
- <div style="align-self:end"><button class="btn p" id="pr">พิมพ์ / บันทึก PDF</button></div></div></div><div id="sh"></div>`);
- const draw=()=>{const t=$('#rt').value;$('#rs').style.display=t==='ind'?'':'none';$('#rr').style.display=t==='ind'?'none':'';
-  $('#sh').innerHTML=t==='ind'?sheetInd($('#rsel').value):sheetList(t,$('#rroom').value)};
- ['#rt','#rsel','#rroom'].forEach(x=>$(x).onchange=draw);$('#pr').onclick=()=>print();draw();
-},
-settings(){
- out(`<div class="panel"><div class="ph"><h2>สำรองและนำเข้าข้อมูล</h2></div><div class="pb"><p>หน้าเว็บบน GitHub Pages ไม่มีฐานข้อมูล ข้อมูลจึงเก็บในเบราว์เซอร์เครื่องนี้ ควรกดสำรองเป็นไฟล์เป็นประจำ และใช้ไฟล์นี้ย้ายไปเครื่องอื่น</p>
- <button class="btn p" data-act="exp">ดาวน์โหลดไฟล์สำรอง (.json)</button> <button class="btn" data-act="csv">ส่งออกรายชื่อ (.csv)</button> <label class="btn" style="margin:0">นำเข้าไฟล์สำรอง<input type="file" id="imp" accept=".json" hidden></label>
- <p style="color:var(--mute);margin-top:18px">ข้อมูลนักเรียนเป็นข้อมูลส่วนบุคคล ห้ามนำไฟล์สำรองขึ้น GitHub สาธารณะ ให้อัปโหลดเฉพาะไฟล์ index.html</p></div></div>`);
- $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students||!d.helps)throw 0;if(confirm('นำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ต้องการดำเนินการต่อหรือไม่?')){DB=d;save();nav();toast('นำเข้าข้อมูลแล้ว')}}catch{alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f)};
-}};
-
-/* printable sheets */
-function sheetInd(id){
- const s=stu(id);if(!s)return '<div class="empty">ยังไม่มีนักเรียน</div>';
- const hs=DB.helps.filter(h=>h.sid===id);
- const kv=a=>`<div class="kv">${a.map(([k,v])=>`<span>${k}</span><div>${esc(v)||'-'}</div>`).join('')}</div>`;
- return `<div class="sheet"><h3>ระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘)</h3><div class="sub">โรงเรียนกมลาไสย</div>
- <h4>ข้อมูลส่วนตัว</h4>${kv([['เลขประจำตัว',s.code],['ชื่อ-สกุล',nm(s)],['ชั้น',cls(s)],['วันเกิด',th(s.bd)],['ที่อยู่',s.addr]])}
- <h4>ข้อมูลครอบครัว</h4>${kv([['ผู้ปกครอง',s.par],['เบอร์โทร',s.tel]])}
- <h4>สุขภาพและความสามารถ</h4>${kv([['สุขภาพ',s.health],['ความสามารถพิเศษ',s.talent],['หมายเหตุ',s.note]])}
- <h4>ประวัติการช่วยเหลือและติดตาม</h4>${hs.length?hs.map(h=>`<div style="margin-bottom:8px"><b>${esc(h.cat)}</b> – ${esc(h.issue)} <small>(เริ่ม ${th(h.start)} · ${h.st==='done'?'ช่วยเหลือแล้ว '+th(h.end):'กำลังช่วยเหลือ'})</small><br>วิธีช่วยเหลือ: ${esc(h.how)||'-'}${h.res?'<br>ผล: '+esc(h.res):''}${h.logs.map(l=>`<br><small>• ${th(l.d)} ${esc(l.t)}</small>`).join('')}</div>`).join(''):'<div>ไม่มีประวัติ</div>'}
- <div style="margin-top:40px;display:flex;justify-content:space-around;text-align:center"><div>ลงชื่อ ....................................<br>ครูที่ปรึกษา</div><div>ลงชื่อ ....................................<br>ผู้บริหารสถานศึกษา</div></div></div>`;
-}
-function sheetList(t,room){
- const st=t==='on'?'ongoing':'done';
- const l=DB.helps.filter(h=>h.st===st&&(!room||cls(stu(h.sid))===room));
- return `<div class="sheet"><h3>สรุปนักเรียนที่${st==='ongoing'?'กำลังได้รับ':'ได้รับ'}การช่วยเหลือ${st==='done'?'แล้ว':''}</h3><div class="sub">โรงเรียนกมลาไสย ${room?'· '+room:''} · พิมพ์เมื่อ ${th(today())}</div>
- ${l.length?`<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ประเด็น</th><th>วิธีช่วยเหลือ</th><th>${st==='done'?'วันที่เสร็จ / ผล':'เริ่ม'}</th></tr></thead><tbody>${l.map((h,i)=>{const s=stu(h.sid);return `<tr><td>${i+1}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}: ${esc(h.issue)}</td><td>${esc(h.how)}</td><td>${st==='done'?th(h.end)+'<br>'+esc(h.res):th(h.start)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">ไม่มีรายการ</div>'}</div>`;
-}
-
-/* dialogs */
-const dlg=$('#dlg');
-function modal(title,body,onsave,saveLabel='บันทึก'){
- dlg.innerHTML=`<form method="dialog"><div class="dh">${title}</div><div class="db">${body}</div><div class="df"><button type="button" class="btn" data-x>ปิด</button>${onsave?`<button class="btn p" value="ok">${saveLabel}</button>`:''}</div></form>`;
- dlg.querySelector('[data-x]').onclick=()=>dlg.close();
- dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(onsave&&onsave(Object.fromEntries(new FormData(e.target))) === false)return;dlg.close()};
- dlg.showModal();
-}
-const f=(n,l,v='',t='text',x='')=>`<div class="${x}"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${x.includes('req')?'required':''}></div>`;
-const ta=(n,l,v='')=>`<div class="full"><label>${l}</label><textarea name="${n}" rows="2">${esc(v)}</textarea></div>`;
-function stuForm(s={}){
- modal(s.id?'แก้ไขข้อมูลนักเรียน':'เพิ่มนักเรียน',`<div class="g">${f('code','เลขประจำตัวนักเรียน',s.code,'text','req')}
- <div><label>คำนำหน้า</label><select name="pre">${['เด็กชาย','เด็กหญิง','นาย','นางสาว'].map(x=>`<option ${s.pre===x?'selected':''}>${x}</option>`).join('')}</select></div>
- ${f('fn','ชื่อ',s.fn,'text','req')}${f('ln','นามสกุล',s.ln,'text','req')}${f('lv','ระดับชั้น (ม.)',s.lv,'number','req')}${f('rm','ห้อง',s.rm,'number','req')}${f('bd','วันเกิด',s.bd,'date')}${f('par','ชื่อผู้ปกครอง',s.par)}${f('tel','เบอร์โทร',s.tel,'tel')}
- ${ta('addr','ที่อยู่',s.addr)}${ta('health','ข้อมูลสุขภาพที่ควรทราบ',s.health)}${ta('talent','ความสามารถพิเศษ',s.talent)}${ta('note','หมายเหตุ',s.note)}</div>`,d=>{
-  if(s.id)Object.assign(s,d);else DB.students.push({id:uid(),...d});
-  save();nav();V[view]();toast('บันทึกข้อมูลแล้ว')});
-}
-function helpForm(pre){
- if(!DB.students.length){toast('กรุณาเพิ่มนักเรียนก่อน');return}
- modal('บันทึกการช่วยเหลือนักเรียน',`<div class="g"><div class="full"><label>นักเรียน</label><select name="sid">${DB.students.map(s=>`<option value="${s.id}" ${pre===s.id?'selected':''}>${esc(nm(s))} (${cls(s)})</option>`).join('')}</select></div>
- <div><label>ประเด็นที่ต้องช่วยเหลือ</label><select name="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>${f('start','วันที่เริ่มช่วยเหลือ',today(),'date')}
- ${ta('issue','รายละเอียดปัญหา')}${ta('how','วิธีการช่วยเหลือ')}</div>`,d=>{
-  DB.helps.push({id:uid(),st:'ongoing',logs:[],...d});save();nav();go('ongoing');toast('บันทึกแล้ว')});
-}
-function helpView(id){
- const h=DB.helps.find(x=>x.id===id),s=stu(h.sid);
- const draw=()=>modal(`${esc(nm(s))} · ${esc(h.cat)}`,`<p><span class="tag ${h.st==='done'?'o':'w'}">${h.st==='done'?'ช่วยเหลือแล้ว':'กำลังช่วยเหลือ'}</span> เริ่ม ${th(h.start)}</p><p><b>ปัญหา:</b> ${esc(h.issue)||'-'}<br><b>วิธีช่วยเหลือ:</b> ${esc(h.how)||'-'}${h.res?'<br><b>ผล:</b> '+esc(h.res):''}</p>
- <b>บันทึกการติดตาม</b><div class="log">${h.logs.length?h.logs.map(l=>`<div><small>${th(l.d)}</small><br>${esc(l.t)}</div>`).join(''):'<small>ยังไม่มีบันทึก</small>'}</div>
- ${h.st==='ongoing'?`<div class="g" style="margin-top:14px">${f('d','วันที่ติดตาม',today(),'date')}${f('t','ผลการติดตาม','','text','full')}</div>`:''}
- <button type="button" class="btn d s" style="margin-top:12px" data-del>ลบรายการนี้</button>`,h.st==='ongoing'?d=>{if(!d.t)return false;h.logs.push({d:d.d,t:d.t});save();V[view]();toast('เพิ่มบันทึกติดตามแล้ว')}:null,'เพิ่มบันทึกติดตาม');
- draw();dlg.querySelector('[data-del]').onclick=()=>{if(confirm('ลบรายการช่วยเหลือนี้?')){DB.helps=DB.helps.filter(x=>x!==h);save();nav();V[view]();dlg.close()}};
-}
-function closeHelp(id){
- const h=DB.helps.find(x=>x.id===id);
- modal('บันทึกว่าช่วยเหลือแล้ว',`<div class="g">${f('end','วันที่ช่วยเหลือเสร็จสิ้น',today(),'date')}${ta('res','ผลการช่วยเหลือ')}</div>`,d=>{h.st='done';h.end=d.end;h.res=d.res;save();nav();V[view]();toast('ย้ายไปรายการ “ช่วยเหลือแล้ว”')},'ยืนยัน');
-}
-const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
- if(a==='newstu')stuForm();
- else if(a==='editstu')stuForm(stu(id));
- else if(a==='delstu'){if(confirm('ลบนักเรียนคนนี้และประวัติการช่วยเหลือทั้งหมด?')){DB.students=DB.students.filter(s=>s.id!==id);DB.helps=DB.helps.filter(h=>h.sid!==id);save();nav();V.students()}}
- else if(a==='rec'){go('report');$('#rsel').value=id;$('#rsel').onchange()}
- else if(a==='newhelp')helpForm();
- else if(a==='helpview')helpView(id);
- else if(a==='close')closeHelp(id);
- else if(a==='exp')dl(`pp8-backup-${today()}.json`,JSON.stringify(DB),'application/json');
- else if(a==='csv')dl(`students-${today()}.csv`,'\ufeff'+['รหัส,คำนำหน้า,ชื่อ,สกุล,ชั้น,ห้อง,ผู้ปกครอง,เบอร์โทร'].concat(DB.students.map(s=>[s.code,s.pre,s.fn,s.ln,s.lv,s.rm,s.par,s.tel].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))).join('\n'),'text/csv');
-});
-nav();go('dash');
-</script>
-<style>
 #lg{position:fixed;inset:0;z-index:100;background:var(--side);display:grid;place-items:center}
 #lg form{background:#fff;border-radius:14px;padding:28px;width:min(360px,92vw)}
 #lg h2{margin:0 0 4px}#lg p{margin:0 0 16px;color:var(--mute)}#lg input{margin-bottom:12px}#le{color:var(--danger);min-height:22px}
@@ -275,14 +110,161 @@ dialog.wide{width:min(980px,96vw)}
 .sig{display:flex;flex-wrap:wrap;justify-content:space-around;gap:14px;margin-top:34px;text-align:center;font-size:13px;break-inside:avoid}
 .sheet .cn{text-align:center;font-size:12px;color:var(--mute);margin:0 0 8px}
 @page{size:A4;margin:12mm}
+
+.i{width:20px;height:20px}.btn .i{width:16px;height:16px}.mu{color:var(--mute)}.nw{white-space:nowrap}.dg{color:var(--danger)}
+.side{background:linear-gradient(180deg,#0a302f,#0e3b3a 55%,#145250)}
+.nav button{transition:transform .15s,background .15s}.nav button:hover{transform:translateX(3px)}
+.nav button.on .i{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.3) rotate(-6deg)}}
+.nav .cnt.red{background:#dc2626;color:#fff;font-weight:600;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #dc2626aa}70%{box-shadow:0 0 0 9px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#view.in>*{animation:up .45s both}#view.in>*:nth-child(2){animation-delay:.07s}#view.in>*:nth-child(3){animation-delay:.14s}#view.in>*:nth-child(4){animation-delay:.2s}
+.top h1{display:flex;align-items:center;gap:10px}.top h1 .i{color:var(--brand)}
+.ph h2{display:flex;align-items:center;gap:8px}.ph h2 .i{color:var(--brand)}
+.foot{display:flex;align-items:center;gap:8px;justify-content:space-between}.foot .me b{display:block;color:#fff;font-size:13px}.foot .me small{color:#9fc2bf}
+.fb{display:flex;gap:4px}.fb button{border:0;background:#ffffff1a;color:#cfe3e1;width:34px;height:34px;border-radius:9px;cursor:pointer;display:grid;place-items:center;transition:.15s}.fb button:hover{background:#f5c542;color:var(--side)}
+.collapsed .foot{display:flex;flex-direction:column;padding:12px 0}.collapsed .foot .me{display:none}
+@media(max-width:860px){.collapsed .foot{display:flex;flex-direction:row;padding:12px 20px}.collapsed .foot .me{display:block}}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;margin-bottom:18px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#0e3b3a,#0f766e 60%,#14a08f);position:relative;overflow:hidden}
+.hero h2{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.85}.hero>.i{width:90px;height:90px;opacity:.18;stroke-width:1.2;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-8px) rotate(3deg)}}
+.stat{display:flex;gap:14px;align-items:center;transition:transform .2s,box-shadow .2s}.stat:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0e3b3a22}
+.stat .ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:#e0f2ef;color:var(--brand);flex:none}.stat .ico .i{width:24px;height:24px}
+.stat.w .ico{background:#fef3c7;color:#b45309}.stat.o .ico{background:#dcfce7;color:#15803d}.stat.r{border-left-color:#dc2626}.stat.r .ico{background:#fee2e2;color:#dc2626}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}@media(max-width:900px){.row2{grid-template-columns:1fr}}
+.bar{height:10px;border-radius:6px;background:#e3ecea;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#14a08f);animation:grow .9s .2s forwards}
+@keyframes grow{to{width:var(--w)}}
+.clk{cursor:pointer}
+.dn{display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap}
+.donut{position:relative;width:150px;height:150px;border-radius:50%;background:conic-gradient(#e0a100 calc(var(--p)*1%),#15803d 0);animation:spin .9s}
+.donut b{position:absolute;inset:20px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px}
+@keyframes spin{from{transform:rotate(-120deg) scale(.7);opacity:0}}
+.btn{transition:transform .12s,box-shadow .12s,background .12s}.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px #0001}
+.tag.r{background:#fee2e2;color:#b91c1c}
+tr.newc{background:#fff7f7}
+.sr{position:relative}.sr .i{position:absolute;left:10px;top:9px;color:var(--mute);width:18px;height:18px}.sr input{padding-left:34px}
+.empty .i{width:44px;height:44px;opacity:.35;margin-bottom:6px}
+dialog[open]{animation:up .3s both}dialog::backdrop{backdrop-filter:blur(2px)}
+.busy::after{content:'';position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,#f5c542,transparent);animation:slide 1s linear infinite;z-index:300}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#lg{background:radial-gradient(circle at 25% 20%,#16857b,#0a2c2b 70%)}
+#lg .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.4;animation:blob 10s ease-in-out infinite}
+@keyframes blob{50%{transform:translate(40px,-50px) scale(1.2)}}
+#lg form{position:relative;padding:34px 30px;border-radius:20px;box-shadow:0 30px 80px #0006;animation:up .7s both}
+#lg .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#f5c542,#e0a100);display:grid;place-items:center;margin:0 auto 12px;color:#0e3b3a;animation:floaty 4s ease-in-out infinite}#lg .logo .i{width:34px;height:34px}
+#lg h2,#lg p.s{text-align:center}
+.ip{position:relative}.ip .i{position:absolute;left:12px;top:10px;color:var(--mute);width:18px;height:18px}.ip input{padding-left:40px}
+#lg .warn{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+#lg .credit{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#b6d8d4;font-size:12.5px;padding:0 12px}
+#pub{display:none;min-height:100%;background:var(--bg)}.pubw{max-width:980px;margin:0 auto;padding:20px}
+.pubh{text-align:center;padding:24px;margin-bottom:16px;background:#fff;border:1px solid var(--line);border-radius:16px;animation:up .5s both}.pubh>.i{width:48px;height:48px;color:var(--brand)}.pubh h2{margin:6px 0}.pubh.ok>.i{color:var(--ok);animation:pop .6s}
+#pf{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.pubf{text-align:center;margin-top:20px}
+@media print{#lg,#pub{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
 </style>
-<div id="lg"><form id="lgf" autocomplete="off"><h2>เข้าสู่ระบบ</h2><p>ระเบียนสะสมนักเรียน (ปพ.๘)</p><label>ชื่อผู้ใช้</label><input id="lu" required><label>รหัสผ่าน</label><input id="lp" type="password" required><div id="le"></div><button class="btn p" style="width:100%;justify-content:center">เข้าสู่ระบบ</button><p id="lh" style="margin:12px 0 0;font-size:13px"></p></form></div>
+</head>
+<body>
+<div class="app" id="app">
+ <aside class="side" id="side" aria-label="เมนูหลัก">
+  <div class="brand"><b>ปพ</b><span>ระเบียนนักเรียน<small>ปพ.๘ และการช่วยเหลือ</small></span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="foot"></div>
+ </aside>
+ <div class="scrim" id="scrim"></div>
+ <div class="main">
+  <header class="top"><button class="burger" id="burger" aria-label="ย่อ/ขยายเมนู"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1 id="title"></h1></header>
+  <main class="page" id="view"></main>
+ </div>
+</div>
+<div id="pub"></div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<div id="lg"><i class="blob" style="width:300px;height:300px;background:#f5c542;left:-60px;top:-40px"></i><i class="blob" style="width:380px;height:380px;background:#14a08f;right:-100px;bottom:-80px;animation-delay:-4s"></i>
+<form id="lgf" autocomplete="off"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></div><h2>เข้าสู่ระบบ</h2><p class="s">ระเบียนสะสมนักเรียน (ปพ.๘) และระบบช่วยเหลือนักเรียน</p>
+<label>ชื่อผู้ใช้</label><div class="ip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="lu" required></div>
+<label>รหัสผ่าน</label><div class="ip"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><input id="lp" type="password" required></div>
+<div id="le"></div><button class="btn p" style="width:100%;justify-content:center;padding:10px">เข้าสู่ระบบ</button>
+<p class="warn">เกิดปัญหาการเข้าระบบ ติดต่อผู้ดูแลระบบ</p></form>
+<div class="credit">พัฒนาระบบโดย นายกัมพล วรรณลักษณ์ ประยูรรัตนวงศ์ || งานสารวัตรนักเรียนโรงเรียน</div></div>
 <script>
-const SH=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let ME=null;
-DB.users=DB.users||[];
-DB.settings=Object.assign({school:'โรงเรียนกมลาไสย',area:'',year:'',logo:'',signers:[{role:'หัวหน้างานระบบดูแลช่วยเหลือนักเรียน',name:''},{role:'รองผู้อำนวยการ',name:''},{role:'ผู้อำนวยการโรงเรียน',name:''}]},DB.settings||{});
-/* schema ปพ.๘ */
+const API=''; // ← วาง URL เว็บแอป Apps Script (ลงท้าย /exec) ที่นี่
+const ROLE={admin:'แอดมิน',exec:'ผู้บริหาร',teacher:'ครู'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={
+home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.6"/>',
+'user-plus':'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>',
+heart:'<path d="M12 21C5 15 3 11 3 8a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 3-2 7-9 13z"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+logout:'<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+school:'<path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/>',
+save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const th=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
+let TOKEN=sessionStorage.getItem('pp8t'),ME=null,view='dash',roomF='',nb=0,PEND=0,LS='';
+const DB={students:[],helps:[],users:[],settings:{signers:[]},links:[]};
+const stu=id=>DB.students.find(s=>s.id===id);
+const nm=s=>s?`${s.pre||''}${s.fn} ${s.ln}`:'(ไม่พบนักเรียน)';
+const cls=s=>s?`ม.${s.lv}/${s.rm}`:'';
+const mine=s=>!!(s&&ME&&ME.role==='teacher'&&ME.lv&&s.lv==ME.lv&&s.rm==ME.rm);
+const pend=h=>String(h.ack)==='0';
+const sk=(a,b)=>a.lv-b.lv||a.rm-b.rm||String(a.code).localeCompare(String(b.code),'th',{numeric:true});
+const canEdit=h=>ME.role!=='exec'&&(ME.role==='admin'||h.by===ME.id||mine(stu(h.sid)));
+const badge=()=>ME.role==='exec'?0:DB.helps.filter(h=>pend(h)&&(ME.role==='admin'||mine(stu(h.sid)))).length;
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const dlg=$('#dlg');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
+function api(a,d={}){
+ if(!API)return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API (ดูตัวแปร API ในไฟล์ index.html)'));
+ nb++;document.body.classList.add('busy');
+ return fetch(API,{method:'POST',body:JSON.stringify({a,t:TOKEN,...d})}).then(r=>r.json()).then(j=>{
+  if(!j.ok){if(j.auth&&TOKEN){sessionStorage.removeItem('pp8t');location.reload()}throw new Error(j.err||'เกิดข้อผิดพลาด')}return j})
+ .catch(e=>{throw e instanceof TypeError?new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'):e})
+ .finally(()=>{if(!--nb)document.body.classList.remove('busy')})}
+function modal(title,body,onsave,saveLabel='บันทึก'){
+ dlg.innerHTML=`<form method="dialog"><div class="dh">${title}</div><div class="db">${body}</div><div class="df"><button type="button" class="btn" data-x>${ic('x')}ปิด</button>${onsave?`<button class="btn p" value="ok">${ic('save')}${saveLabel}</button>`:''}</div></form>`;
+ dlg.querySelector('[data-x]').onclick=()=>dlg.close();
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(onsave&&onsave(Object.fromEntries(new FormData(e.target)))===false)return;dlg.close()};
+ dlg.showModal()}
+const f=(n,l,v='',t='text',x='')=>`<div class="${x}"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${x.includes('req')?'required':''}></div>`;
+const ta=(n,l,v='')=>`<div class="full"><label>${l}</label><textarea name="${n}" rows="2">${esc(v)}</textarea></div>`;
+/* ซิงก์ข้อมูล: เทียบกับสแนปชอตล่าสุด แล้วส่งเฉพาะที่เปลี่ยน */
+const SNAP={students:{},helps:{}};
+function snap(){for(const c in SNAP){SNAP[c]={};DB[c].forEach(x=>SNAP[c][x.id]=JSON.stringify(x))}}
+let Q=Promise.resolve();
+function save(){const ops=[];
+ for(const c in SNAP){const cur={};
+  DB[c].forEach(x=>{cur[x.id]=1;const j=JSON.stringify(x);if(SNAP[c][x.id]!==j){ops.push({c,o:'put',d:x});SNAP[c][x.id]=j}});
+  for(const id in SNAP[c])if(!cur[id]){ops.push({c,o:'del',d:id});delete SNAP[c][id]}}
+ if(!ops.length)return;PEND++;
+ Q=Q.then(()=>api('sync',{ops})).then(()=>toast('บันทึกแล้ว')).catch(e=>{alert('บันทึกไม่สำเร็จ: '+e.message);return refresh()}).finally(()=>PEND--)}
+function apply(r){ME=r.me;DB.settings=r.settings;DB.users=r.users;DB.students=r.students;DB.helps=r.helps;snap();LS=JSON.stringify([r.students,r.helps,r.users,r.settings])}
+const refresh=async()=>{apply(await api('load'));nav();if(V[view])V[view]()};
 const T=(k,l,w)=>({k,l,w}),Dt=(k,l)=>({k,l,d:1}),Nm=(k,l)=>({k,l,n:1}),Rq=f=>(f.r=1,f),Se=(k,l,o,g,p)=>({k,l,o,g,p}),Ck=(k,l)=>({k,l,o:['ไม่มี','มี'],c:1});
 const A1=['อบอุ่นมาก','อบอุ่นพอควร','ห่างเหินกัน'];
 const SC=[
@@ -317,37 +299,109 @@ function sheetInd(id){const s=stu(id);if(!s)return '<div class="empty">ยัง
  ${hs.length?`<h4>ประวัติการช่วยเหลือและติดตาม</h4>${hs.map(h=>`<div style="font-size:13px;margin-bottom:6px"><b>${esc(h.cat)}</b> – ${esc(h.issue)} (เริ่ม ${th(h.start)} · ${h.st==='done'?'ช่วยเหลือแล้ว '+th(h.end):'กำลังช่วยเหลือ'})<br>วิธีช่วยเหลือ: ${esc(h.how)||'-'}${h.res?' · ผล: '+esc(h.res):''}${h.logs.map(l=>`<br>• ${th(l.d)} ${esc(l.t)}`).join('')}</div>`).join('')}`:''}${sign(s)}</div>`}
 function sheetList(t,room){const st=t==='on'?'ongoing':'done';const l=DB.helps.filter(h=>h.st===st&&(!room||cls(stu(h.sid))===room));
  return `<div class="sheet">${hdr(st==='ongoing'?'สรุปนักเรียนที่กำลังได้รับการช่วยเหลือ':'สรุปนักเรียนที่ได้รับการช่วยเหลือแล้ว',(room?room+' · ':'')+'พิมพ์เมื่อ '+th(today()))}${l.length?`<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ประเด็น</th><th>วิธีช่วยเหลือ</th><th>${st==='done'?'วันที่เสร็จ / ผล':'เริ่ม'}</th></tr></thead><tbody>${l.map((h,i)=>{const s=stu(h.sid);return `<tr><td>${i+1}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(h.cat)}: ${esc(h.issue)}</td><td>${esc(h.how)}</td><td>${st==='done'?th(h.end)+'<br>'+esc(h.res):th(h.start)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">ไม่มีรายการ</div>'}${sign()}</div>`}
-/* nav + admin */
-NAV.length=0;NAV.push(['dash','แดชบอร์ด','home'],['_','ระเบียนนักเรียน (ปพ.๘)'],['students','ข้อมูลนักเรียน','users'],['_','การช่วยเหลือและติดตาม'],['ongoing','กำลังช่วยเหลือ','heart'],['done','ช่วยเหลือแล้ว','check'],['_','เอกสาร'],['report','รายงานและพิมพ์','print'],['_','ผู้ดูแลระบบ',0,1],['school','ตั้งค่าหัวกระดาษ','gear',1],['users','จัดการผู้ใช้','users',1],['settings','สำรอง/นำเข้าข้อมูล','gear',1]);
-function nav(){const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.length};
- $('#nav').innerHTML=NAV.filter(x=>!x[3]||(ME&&ME.role==='admin')).map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:`<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${I[i]}<span class="lbl">${l}</span>${n[k]!=null?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('')}
-V.school=()=>{const c2={...DB.settings};let sg=DB.settings.signers.map(x=>({...x}));
+
+/* ---------- นำทาง ---------- */
+const NAV=[['_','ภาพรวม',0,'axt'],['dash','แดชบอร์ด','home','axt'],['_','ระเบียนนักเรียน (ปพ.๘)',0,'axt'],['students','ข้อมูลนักเรียน','users','axt'],['links','ลิงก์ให้นักเรียนกรอก','link','at'],['_','การช่วยเหลือและติดตาม',0,'axt'],['ongoing','กำลังช่วยเหลือ','heart','axt'],['done','ช่วยเหลือแล้ว','check','axt'],['_','เอกสาร',0,'axt'],['report','รายงานและพิมพ์','print','axt'],['_','ผู้ดูแลระบบ',0,'a'],['school','ตั้งค่าหัวกระดาษ','school','a'],['users','จัดการผู้ใช้','shield','a']];
+const RL=()=>({admin:'a',exec:'x',teacher:'t'}[ME.role]);
+function nav(){if(!ME)return;const n={ongoing:DB.helps.filter(h=>h.st==='ongoing').length,done:DB.helps.filter(h=>h.st==='done').length,students:DB.students.filter(s=>!s.lim).length},pc=badge();
+ $('#nav').innerHTML=NAV.filter(x=>x[3].includes(RL())).map(([k,l,i])=>k==='_'?`<div class="grp">${l}</div>`:`<button data-go="${k}" class="${view===k?'on':''}" title="${l}">${ic(i)}<span class="lbl">${l}</span>${k==='ongoing'&&pc?`<span class="cnt red">${pc}</span>`:n[k]!=null?`<span class="cnt">${n[k]}</span>`:''}</button>`).join('')}
+const out=h=>{const v=$('#view');v.innerHTML=h;v.classList.remove('in');void v.offsetWidth;v.classList.add('in')};
+function go(v){view=v;$('#app').classList.remove('open');nav();const x=NAV.find(n=>n[0]===v);$('#title').innerHTML=ic(x[2])+x[1];V[v]();scrollTo(0,0)}
+function toggleSide(){const a=$('#app');if(innerWidth<=860)a.classList.toggle('open');else{a.classList.toggle('collapsed');localStorage.setItem('pp8col',a.classList.contains('collapsed')?1:0)}}
+$('#burger').onclick=toggleSide;$('#scrim').onclick=()=>$('#app').classList.remove('open');
+if(localStorage.getItem('pp8col')==='1')$('#app').classList.add('collapsed');
+function countUp(){document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const s=t=>{const p=Math.min(1,(t-t0)/700);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)})}
+/* ---------- มุมมอง ---------- */
+const V={};
+const statC=(c,i,n,l)=>`<div class="stat ${c}"><div class="ico">${ic(i)}</div><div><b data-n="${n}">0</b><span>${l}</span></div></div>`;
+function helpRows(list){return list.length?`<div class="tw"><table><thead><tr><th>นักเรียน</th><th>ชั้น</th><th>ประเด็น</th><th>เริ่ม</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${list.map(h=>{const s=stu(h.sid),l=h.logs[h.logs.length-1],p=pend(h);
+ const ackBtn=p&&(ME.role==='admin'||mine(s));
+ return `<tr class="${p?'newc':''}"><td>${esc(nm(s))}${p?'<br>'+(ackBtn?tag('r','เคสใหม่ จาก '+esc(h.byn||'')):tag('w','รอครูประจำชั้นรับทราบ')):''}</td><td>${cls(s)}</td><td>${esc(h.cat)}<br><small class="mu">${esc(h.issue)}</small></td><td>${th(h.start)}</td><td>${l?th(l.d)+'<br><small class="mu">'+esc(l.t)+'</small>':'-'}</td><td class="nw">${ackBtn?`<button class="btn s p" data-act="ack" data-id="${h.id}">${ic('check')}ยอมรับ</button> `:''}<button class="btn s" data-act="helpview" data-id="${h.id}">${ic('eye')}ดู/ติดตาม</button>${h.st==='ongoing'&&canEdit(h)&&!p?` <button class="btn s p" data-act="close" data-id="${h.id}">${ic('check')}ช่วยเหลือแล้ว</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">'+ic('heart')+'<br>ยังไม่มีรายการ</div>'}
+V.dash=()=>{const SV=DB.students.filter(s=>!s.lim),H=DB.helps,on=H.filter(h=>h.st==='ongoing'),dn=H.filter(h=>h.st==='done'),pc=badge(),t=ME.role==='teacher';
+ let h=`<div class="hero"><div><h2>สวัสดี ${esc(ME.name)}</h2><p>${t&&ME.lv?`ครูประจำชั้น ม.${ME.lv}/${ME.rm}`:ROLE[ME.role]} · ${esc(DB.settings.school||'')}</p></div>${ic('school')}</div>`;
+ h+=`<div class="stats">${statC('','users',SV.length,t?'นักเรียนในห้อง':'นักเรียนทั้งหมด')}${statC('w','heart',on.length,'กำลังช่วยเหลือ')}${statC('o','check',dn.length,'ช่วยเหลือแล้ว')}${ME.role!=='exec'?statC('r','bell',pc,'เคสใหม่รอรับทราบ'):''}</div>`;
+ if(!t){const rooms=[...new Set(SV.slice().sort(sk).map(cls))],rs=rooms.map(r=>{const ids=new Set(SV.filter(s=>cls(s)===r).map(s=>s.id));return{r,n:ids.size,o:H.filter(x=>x.st==='ongoing'&&ids.has(x.sid)).length,d:H.filter(x=>x.st==='done'&&ids.has(x.sid)).length}}),mx=Math.max(1,...rs.map(x=>x.n)),tot=on.length+dn.length,p=tot?Math.round(on.length*100/tot):0;
+  h+=`<div class="row2"><div class="panel"><div class="ph"><h2>${ic('chart')}ภาพรวมรายห้อง</h2><small class="mu">คลิกที่ห้องเพื่อดูรายชื่อ</small></div>${rs.length?`<div class="tw"><table><thead><tr><th>ห้อง</th><th style="min-width:160px">นักเรียน</th><th>กำลังช่วยเหลือ</th><th>ช่วยเหลือแล้ว</th></tr></thead><tbody>${rs.map(x=>`<tr class="clk" data-room="${x.r}"><td><b>${x.r}</b></td><td><div class="bar"><i style="--w:${x.n*100/mx}%"></i></div><small class="mu">${x.n} คน</small></td><td>${x.o?tag('w',x.o):'-'}</td><td>${x.d?tag('o',x.d):'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีข้อมูลนักเรียน</div>'}</div>
+  <div class="panel"><div class="ph"><h2>${ic('heart')}สัดส่วนการช่วยเหลือ</h2></div><div class="pb dn"><div class="donut" style="--p:${tot?p:0};${tot?'':'background:#e6efed'}"><b>${tot}</b></div><div><div>${tag('w','กำลังช่วยเหลือ '+on.length)}</div><br><div>${tag('o','ช่วยเหลือแล้ว '+dn.length)}</div></div></div></div></div>`}
+ else{const pl=H.filter(x=>pend(x)&&mine(stu(x.sid)));if(pl.length)h+=`<div class="panel"><div class="ph"><h2>${ic('bell')}เคสใหม่ที่ครูท่านอื่นแจ้งมา</h2></div>${helpRows(pl)}</div>`;
+  else h+=`<div class="panel"><div class="ph"><h2>${ic('heart')}กำลังช่วยเหลือ (ล่าสุด)</h2><button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button></div>${helpRows(on.slice(-5).reverse())}</div>`}
+ out(h);countUp()};
+V.students=()=>{const adm=ME.role!=='teacher',rooms=[...new Set(DB.students.filter(s=>!s.lim).sort(sk).map(cls))];
+ out(`<div class="panel"><div class="ph"><h2>${ic('users')}ระเบียนนักเรียน</h2><div class="sr">${ic('search')}<input class="search" id="q" placeholder="ค้นหาชื่อ / รหัส"></div>${adm?`<select class="fl" id="fc"><option value="">ทุกห้อง</option>${rooms.map(c=>`<option ${c===roomF?'selected':''}>${c}</option>`).join('')}</select>`:''}${ME.role!=='exec'?`<button class="btn" data-act="newlink">${ic('link')}ลิงก์ให้นักเรียนกรอก</button><button class="btn p" data-act="newstu">${ic('user-plus')}เพิ่มนักเรียน</button>`:''}</div><div id="stl"></div></div>`);
+ const draw=()=>{const q=$('#q').value.trim(),c=adm?$('#fc').value:'';roomF=c;const l=DB.students.filter(s=>!s.lim&&(!c||cls(s)===c)&&(!q||(nm(s)+s.code).includes(q))).sort(sk);
+  $('#stl').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>บิดา/มารดา</th><th>สถานะ</th><th></th></tr></thead><tbody>${l.map(s=>{const o=DB.helps.filter(h=>h.sid===s.id&&h.st==='ongoing').length,w=ME.role==='admin'||mine(s);return `<tr><td>${esc(s.code)}</td><td>${esc(nm(s))}</td><td>${cls(s)}</td><td>${esc(s.fa||s.mo||'')}<br><small class="mu">${esc(s.ptel||s.tel||'')}</small></td><td>${o?tag('w','ช่วยเหลือ '+o):'-'}</td><td class="nw"><button class="btn s" data-act="rec" data-id="${s.id}">${ic('file')}ระเบียน</button>${w?` <button class="btn s" data-act="editstu" data-id="${s.id}">${ic('edit')}แก้ไข</button> <button class="btn s d" data-act="delstu" data-id="${s.id}">${ic('trash')}ลบ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('users')}<br>ไม่พบข้อมูล</div>`};
+ $('#q').oninput=draw;if(adm)$('#fc').onchange=draw;draw()};
+V.ongoing=()=>{const l=DB.helps.filter(h=>h.st==='ongoing').sort((a,b)=>pend(b)-pend(a));out(`<div class="panel"><div class="ph"><h2>${ic('heart')}นักเรียนที่กำลังได้รับการช่วยเหลือ</h2>${ME.role!=='exec'?`<button class="btn p" data-act="newhelp">${ic('plus')}บันทึกการช่วยเหลือ</button>`:''}</div>${helpRows(l)}</div>`)};
+V.done=()=>out(`<div class="panel"><div class="ph"><h2>${ic('check')}นักเรียนที่ได้รับการช่วยเหลือแล้ว</h2></div>${helpRows(DB.helps.filter(h=>h.st==='done'))}</div>`);
+V.report=()=>{const SV=DB.students.filter(s=>!s.lim).sort(sk),rooms=[...new Set(SV.map(cls))];
+ out(`<div class="panel noprint"><div class="ph"><h2>${ic('print')}เลือกรายงาน</h2></div><div class="pb g"><div><label>ประเภทรายงาน</label><select id="rt"><option value="ind">ระเบียนรายบุคคล (ปพ.๘)</option><option value="on">สรุปนักเรียนที่กำลังช่วยเหลือ</option><option value="dn">สรุปนักเรียนที่ช่วยเหลือแล้ว</option></select></div><div><label>ห้อง</label><select id="rroom"><option value="">ทั้งหมด</option>${rooms.map(r=>`<option>${r}</option>`).join('')}</select></div><div id="rs"><label>นักเรียน</label><select id="rsel"></select></div><div style="align-self:end"><button class="btn p" id="pr">${ic('print')}พิมพ์ / บันทึก PDF</button></div></div></div><div id="sh"></div>`);
+ const fill=()=>{const r=$('#rroom').value;$('#rsel').innerHTML=SV.filter(s=>!r||cls(s)===r).map(s=>`<option value="${s.id}">${esc(nm(s))} (${cls(s)})</option>`).join('')};
+ const draw=()=>{const t=$('#rt').value;$('#rs').style.display=t==='ind'?'':'none';$('#sh').innerHTML=t==='ind'?sheetInd($('#rsel').value):sheetList(t,$('#rroom').value)};
+ $('#rt').onchange=draw;$('#rsel').onchange=draw;$('#rroom').onchange=()=>{fill();draw()};$('#pr').onclick=()=>print();fill();draw()};
+V.school=()=>{const c2={...DB.settings},sg=(DB.settings.signers||[]).map(x=>({...x}));
  const sync=()=>{c2.school=$('#sn').value;c2.area=$('#sa').value;c2.year=$('#sy').value;document.querySelectorAll('[data-i]').forEach(e=>sg[e.dataset.i][e.dataset.p]=e.value)};
- const draw=()=>{out(`<div class="panel"><div class="ph"><h2>ตั้งค่าหัวกระดาษและผู้ลงนาม</h2></div><div class="pb g"><div class="full"><label>ชื่อโรงเรียน</label><input id="sn" value="${esc(c2.school)}"></div><div><label>สังกัด / สำนักงานเขตพื้นที่</label><input id="sa" value="${esc(c2.area)}"></div><div><label>ปีการศึกษา</label><input id="sy" value="${esc(c2.year)}"></div>
- <div class="full"><label>ตราโรงเรียน</label>${c2.logo?`<img src="${c2.logo}" height="72"> <button class="btn s d" id="lgx">ลบตรา</button><br>`:''}<input type="file" id="lgi" accept="image/*"></div>
- <div class="full"><b>ผู้ลงนามท้ายเอกสาร</b><br><small style="color:var(--mute)">ช่อง “ผู้เสนอ” ระบบใส่ชื่อครูประจำชั้นให้เอง ถ้าไม่มีจะใช้ชื่อบัญชีที่สั่งพิมพ์</small></div>
- ${sg.map((x,i)=>`<div><label>ตำแหน่ง</label><input data-i="${i}" data-p="role" value="${esc(x.role)}"></div><div><label>ชื่อ-สกุล <a href="#" data-d="${i}" style="color:var(--danger)">ลบ</a></label><input data-i="${i}" data-p="name" value="${esc(x.name)}"></div>`).join('')}
- <div class="full"><button class="btn" id="sga">+ เพิ่มผู้ลงนาม</button> <button class="btn p" id="svs">บันทึก</button></div></div></div>`);
+ const draw=()=>{out(`<div class="panel"><div class="ph"><h2>${ic('school')}ตั้งค่าหัวกระดาษและผู้ลงนาม</h2></div><div class="pb g"><div class="full"><label>ชื่อโรงเรียน</label><input id="sn" value="${esc(c2.school)}"></div><div><label>สังกัด / สำนักงานเขตพื้นที่</label><input id="sa" value="${esc(c2.area)}"></div><div><label>ปีการศึกษา</label><input id="sy" value="${esc(c2.year)}"></div>
+ <div class="full"><label>ตราโรงเรียน</label>${c2.logo?`<img src="${c2.logo}" height="72"> <button class="btn s d" id="lgx">${ic('trash')}ลบตรา</button><br>`:''}<input type="file" id="lgi" accept="image/*"></div>
+ <div class="full"><b>ผู้ลงนามท้ายเอกสาร</b><br><small class="mu">ช่อง “ผู้เสนอ” ระบบใส่ชื่อครูประจำชั้นให้เอง ถ้าไม่มีจะใช้ชื่อบัญชีที่สั่งพิมพ์</small></div>
+ ${sg.map((x,i)=>`<div><label>ตำแหน่ง</label><input data-i="${i}" data-p="role" value="${esc(x.role)}"></div><div><label>ชื่อ-สกุล <a href="#" data-d="${i}" class="dg">ลบ</a></label><input data-i="${i}" data-p="name" value="${esc(x.name)}"></div>`).join('')}
+ <div class="full"><button class="btn" id="sga">${ic('plus')}เพิ่มผู้ลงนาม</button> <button class="btn p" id="svs">${ic('save')}บันทึก</button></div></div></div>`);
  $('#sga').onclick=()=>{sync();sg.push({role:'',name:''});draw()};
  document.querySelectorAll('[data-d]').forEach(a=>a.onclick=e=>{e.preventDefault();sync();sg.splice(a.dataset.d,1);draw()});
  if($('#lgx'))$('#lgx').onclick=()=>{sync();c2.logo='';draw()};
- $('#lgi').onchange=e=>{const fl=e.target.files[0];if(!fl)return;sync();const im=new Image();im.onload=()=>{const r=Math.min(1,240/im.height),cv=document.createElement('canvas');cv.width=im.width*r;cv.height=im.height*r;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);c2.logo=cv.toDataURL('image/png');draw()};im.src=URL.createObjectURL(fl)};
- $('#svs').onclick=()=>{sync();Object.assign(DB.settings,c2,{signers:sg.filter(x=>x.role||x.name)});save();toast('บันทึกการตั้งค่าแล้ว')}};draw()};
-V.users=()=>out(`<div class="panel"><div class="ph"><h2>จัดการผู้ใช้</h2><button class="btn p" data-act="newuser">+ เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>สิทธิ์</th><th>ครูประจำชั้น</th><th></th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${u.role==='admin'?'<span class="tag o">แอดมิน</span>':'ครู'}</td><td>${u.role==='teacher'&&u.lv?`ม.${esc(u.lv)}/${esc(u.rm)}`:'-'}</td><td style="white-space:nowrap"><button class="btn s" data-act="edituser" data-id="${u.id}">แก้ไข</button> <button class="btn s d" data-act="deluser" data-id="${u.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`);
-const lastAdmin=(id)=>!DB.users.some(x=>x.role==='admin'&&x.id!==id);
-function userForm(u={}){modal(u.id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`<div class="g">${f('username','ชื่อผู้ใช้ (อังกฤษ/ตัวเลข)',u.username,'text','req')}${f('name','ชื่อ-สกุล (ใช้เป็นผู้เสนอ)',u.name,'text','req')}<div><label>สิทธิ์</label><select name="role"><option value="teacher" ${u.role!=='admin'?'selected':''}>ครู</option><option value="admin" ${u.role==='admin'?'selected':''}>แอดมิน</option></select></div>${f('lv','ครูประจำชั้น ม.',u.lv,'number')}${f('rm','ห้อง',u.rm,'number')}${f('pw',u.id?'รหัสผ่านใหม่ (ว่าง = ไม่เปลี่ยน)':'รหัสผ่าน','','password',u.id?'':'req')}</div>`,d=>{
- if(DB.users.some(x=>x.username===d.username&&x.id!==u.id)){alert('ชื่อผู้ใช้ซ้ำ');return false}
- if(u.id&&d.role!=='admin'&&lastAdmin(u.id)){alert('ต้องมีแอดมินอย่างน้อย 1 คน');return false}
- (async()=>{const o=u.id?u:{id:uid()};Object.assign(o,{username:d.username,name:d.name,role:d.role,lv:d.lv,rm:d.rm});if(d.pw)o.ph=await SH(d.pw);if(!u.id)DB.users.push(o);save();if(ME&&o.id===ME.id)ME=o;V.users();toast('บันทึกผู้ใช้แล้ว')})()})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
- if(a==='newuser')userForm();else if(a==='edituser')userForm(DB.users.find(x=>x.id===id));
- else if(a==='deluser'){const u=DB.users.find(x=>x.id===id);if(u.id===ME.id)return alert('ลบบัญชีที่กำลังใช้งานอยู่ไม่ได้');if(u.role==='admin'&&lastAdmin(id))return alert('ต้องมีแอดมินอย่างน้อย 1 คน');if(confirm('ลบผู้ใช้ '+u.name+'?')){DB.users=DB.users.filter(x=>x.id!==id);save();V.users()}}});
-/* login */
-function start(u){ME=u;sessionStorage.setItem('pp8me',u.id);$('#lg').style.display='none';$('.foot').innerHTML=`${esc(u.name)}<br><a href="#" id="lo" style="color:#f5c542">ออกจากระบบ</a>`;$('#lo').onclick=e=>{e.preventDefault();sessionStorage.removeItem('pp8me');location.reload()};nav();go('dash')}
-$('#lgf').onsubmit=async e=>{e.preventDefault();const u=DB.users.find(x=>x.username===$('#lu').value.trim());if(u&&u.ph===await SH($('#lp').value))start(u);else $('#le').textContent='ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'};
-(async()=>{const dh=await SH('admin1234');if(!DB.users.length){DB.users.push({id:uid(),username:'admin',name:'ผู้ดูแลระบบ',role:'admin',ph:dh});save()}
- const m=DB.users.find(x=>x.id===sessionStorage.getItem('pp8me'));if(m)return start(m);
- if(DB.users.some(x=>x.ph===dh))$('#lh').textContent='เข้าใช้ครั้งแรก: admin / admin1234 (กรุณาเปลี่ยนรหัสผ่านทันที)'})();
+ $('#lgi').onchange=e=>{const fl=e.target.files[0];if(!fl)return;sync();const im=new Image();im.onload=()=>{let u='';for(const h of [200,140,100,70]){const r=Math.min(1,h/im.height),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);u=cv.toDataURL('image/png');if(u.length<45000)break;u=''}if(!u)alert('ไฟล์ตราซับซ้อนเกินไป กรุณาใช้ภาพที่เล็กลง');else c2.logo=u;draw()};im.src=URL.createObjectURL(fl)};
+ $('#svs').onclick=async()=>{sync();const d={school:c2.school,area:c2.area,year:c2.year,logo:c2.logo,signers:sg.filter(x=>x.role||x.name)};try{await api('cfgSave',{d});Object.assign(DB.settings,d);toast('บันทึกการตั้งค่าแล้ว')}catch(e){alert(e.message)}}};draw()};
+V.users=()=>out(`<div class="panel"><div class="ph"><h2>${ic('shield')}จัดการผู้ใช้</h2><button class="btn p" data-act="newuser">${ic('user-plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>สิทธิ์</th><th>ครูประจำชั้น</th><th></th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${tag(u.role==='admin'?'o':u.role==='exec'?'w':'',ROLE[u.role])}</td><td>${u.role==='teacher'&&u.lv?`ม.${esc(u.lv)}/${esc(u.rm)}`:'-'}</td><td class="nw"><button class="btn s" data-act="edituser" data-id="${u.id}">${ic('edit')}แก้ไข</button> <button class="btn s" data-act="resetpw" data-id="${u.id}">${ic('key')}รีเซ็ตรหัสผ่าน</button> <button class="btn s d" data-act="deluser" data-id="${u.id}">${ic('trash')}ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`);
+V.links=async()=>{out(`<div class="panel"><div class="ph"><h2>${ic('link')}ลิงก์ให้นักเรียนกรอกข้อมูล</h2><button class="btn p" data-act="newlink">${ic('plus')}สร้างลิงก์ใหม่</button></div><div class="empty">กำลังโหลด...</div></div>`);
+ try{const r=await api('linkList');if(view!=='links')return;DB.links=r.links;
+ out(`<div class="panel"><div class="ph"><h2>${ic('link')}ลิงก์ให้นักเรียนกรอกข้อมูล</h2><button class="btn p" data-act="newlink">${ic('plus')}สร้างลิงก์ใหม่</button></div>${r.links.length?`<div class="tw"><table><thead><tr><th>ห้อง</th><th>ใช้สำหรับ</th><th>หมดอายุ</th><th>สร้างโดย</th><th></th></tr></thead><tbody>${r.links.map(l=>{const ex=+l.exp<Date.now(),s=l.sid&&stu(l.sid);return `<tr><td>ม.${esc(l.lv)}/${esc(l.rm)}</td><td>${l.sid?esc(nm(s)):'นักเรียนทั้งห้อง (กรอกข้อมูลใหม่)'}</td><td>${new Date(+l.exp).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} ${ex?tag('r','หมดอายุ'):tag('o','ใช้งานได้')}</td><td>${esc(l.byn)}</td><td class="nw">${ex?'':`<button class="btn s p" data-act="copylink" data-id="${l.id}">${ic('copy')}คัดลอกลิงก์</button> `}<button class="btn s d" data-act="dellink" data-id="${l.id}">${ic('trash')}ลบ</button></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${ic('link')}<br>ยังไม่มีลิงก์ กด “สร้างลิงก์ใหม่” แล้วส่งให้นักเรียนทางไลน์/กลุ่มห้อง</div>`}</div>`)}catch(e){out(`<div class="panel"><div class="empty">${esc(e.message)}</div></div>`)}};
+/* ---------- ฟอร์มต่าง ๆ ---------- */
+function helpForm(){const ss=DB.students.slice().sort(sk);if(!ss.length){toast('ยังไม่มีนักเรียนในระบบ');return}
+ modal('บันทึกการช่วยเหลือนักเรียน',`<div class="g"><div class="full"><label>นักเรียน</label><select name="sid" required>${ss.map(s=>`<option value="${s.id}">${esc(cls(s))} · ${esc(nm(s))}</option>`).join('')}</select><small class="mu">ถ้าเป็นนักเรียนห้องอื่น ระบบจะแจ้งครูประจำชั้นให้กดรับทราบ</small></div><div><label>ประเด็นที่ต้องช่วยเหลือ</label><select name="cat">${['การเรียน','พฤติกรรม','การมาเรียน','เศรษฐกิจ/ครอบครัว','สุขภาพ','อารมณ์/จิตใจ','อื่น ๆ'].map(c=>`<option>${c}</option>`).join('')}</select></div>${f('start','วันที่เริ่มช่วยเหลือ',today(),'date')}${ta('issue','รายละเอียดปัญหา')}${ta('how','วิธีการช่วยเหลือ')}</div>`,d=>{
+  DB.helps.push({id:uid(),st:'ongoing',logs:[],ack:mine(stu(d.sid))?'1':'0',by:ME.id,byn:ME.name,...d});save();nav();go('ongoing');toast('บันทึกแล้ว')})}
+function helpView(id){const h=DB.helps.find(x=>x.id===id),s=stu(h.sid),ce=canEdit(h)&&!pend(h)&&h.st==='ongoing';
+ modal(`${esc(nm(s))} · ${esc(h.cat)}`,`<p>${tag(h.st==='done'?'o':'w',h.st==='done'?'ช่วยเหลือแล้ว':'กำลังช่วยเหลือ')} เริ่ม ${th(h.start)} · แจ้งโดย ${esc(h.byn||'-')}</p><p><b>ปัญหา:</b> ${esc(h.issue)||'-'}<br><b>วิธีช่วยเหลือ:</b> ${esc(h.how)||'-'}${h.res?'<br><b>ผล:</b> '+esc(h.res):''}</p><b>บันทึกการติดตาม</b><div class="log">${h.logs.length?h.logs.map(l=>`<div><small>${th(l.d)}</small><br>${esc(l.t)}</div>`).join(''):'<small>ยังไม่มีบันทึก</small>'}</div>
+ ${ce?`<div class="g" style="margin-top:14px">${f('d','วันที่ติดตาม',today(),'date')}${f('t','ผลการติดตาม','','text','full')}</div>`:''}${canEdit(h)?`<button type="button" class="btn d s" style="margin-top:12px" data-del>${ic('trash')}ลบรายการนี้</button>`:''}`,ce?d=>{if(!d.t)return false;h.logs.push({d:d.d,t:d.t});save();V[view]();toast('เพิ่มบันทึกติดตามแล้ว')}:null,'เพิ่มบันทึกติดตาม');
+ const b=dlg.querySelector('[data-del]');if(b)b.onclick=()=>{if(confirm('ลบรายการช่วยเหลือนี้?')){DB.helps=DB.helps.filter(x=>x!==h);save();nav();V[view]();dlg.close()}}}
+function closeHelp(id){const h=DB.helps.find(x=>x.id===id);modal('บันทึกว่าช่วยเหลือแล้ว',`<div class="g">${f('end','วันที่ช่วยเหลือเสร็จสิ้น',today(),'date')}${ta('res','ผลการช่วยเหลือ')}</div>`,d=>{h.st='done';h.end=d.end;h.res=d.res;save();nav();V[view]();toast('ย้ายไปรายการ “ช่วยเหลือแล้ว”')},'ยืนยัน')}
+function userForm(u={}){modal(u.id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`<div class="g">${f('username','ชื่อผู้ใช้ (อังกฤษ/ตัวเลข)',u.username,'text','req')}${f('name','ชื่อ-สกุล (ใช้เป็นผู้เสนอ)',u.name,'text','req')}<div><label>สิทธิ์</label><select name="role">${Object.entries(ROLE).reverse().map(([k,v])=>`<option value="${k}" ${(u.role||'teacher')===k?'selected':''}>${v}</option>`).join('')}</select></div>${f('lv','ครูประจำชั้น ม. (เฉพาะครู)',u.lv,'number')}${f('rm','ห้อง',u.rm,'number')}${u.id?'':f('pw','รหัสผ่าน (อย่างน้อย 6 ตัว)','','password','req')}</div>`,d=>{
+ api('userSave',{d:{...u,...d,id:u.id}}).then(refresh).then(()=>toast('บันทึกผู้ใช้แล้ว')).catch(e=>alert(e.message))})}
+function pwForm(){modal('เปลี่ยนรหัสผ่าน',`<div class="g">${f('o','รหัสผ่านเดิม','','password','req full')}${f('n','รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)','','password','req full')}${f('c','ยืนยันรหัสผ่านใหม่','','password','req full')}</div>`,d=>{if(d.n!==d.c){alert('รหัสผ่านใหม่ไม่ตรงกัน');return false}api('pwChange',{o:d.o,n:d.n}).then(()=>toast('เปลี่ยนรหัสผ่านแล้ว')).catch(e=>alert(e.message))})}
+function linkForm(){const adm=ME.role==='admin';if(!adm&&!ME.lv){alert('บัญชีของท่านยังไม่ได้กำหนดห้องประจำชั้น กรุณาแจ้งแอดมิน');return}
+ const rs=DB.students.filter(s=>!s.lim&&(adm||mine(s))).sort(sk);
+ modal('สร้างลิงก์ให้นักเรียนกรอกข้อมูล',`<div class="g">${adm?f('lv','ม.',roomF.slice(3).split('/')[0]||'','number','req')+f('rm','ห้อง',roomF.split('/')[1]||'','number','req'):`<div class="full"><b>ห้อง ม.${ME.lv}/${ME.rm}</b></div>`}<div><label>อายุของลิงก์</label><select name="hours"><option value="24">24 ชั่วโมง</option><option value="48">48 ชั่วโมง</option><option value="72">72 ชั่วโมง</option></select></div><div class="full"><label>ใช้สำหรับ</label><select name="sid"><option value="">นักเรียนทั้งห้อง (นักเรียนกรอกข้อมูลใหม่ของตนเอง)</option>${rs.map(s=>`<option value="${s.id}">แก้ไข/เติมข้อมูลของ ${esc(nm(s))} (${cls(s)})</option>`).join('')}</select></div></div>`,d=>{
+ api('linkNew',d).then(r=>{const u=location.origin+location.pathname+'?f='+r.id;navigator.clipboard?.writeText(u);modal('สร้างลิงก์แล้ว',`<p>คัดลอกลิงก์ให้แล้ว ส่งให้นักเรียนได้ทันที:</p><input readonly value="${u}" onclick="this.select()">`);if(view==='links')V.links()}).catch(e=>alert(e.message))},'สร้างลิงก์')}
+const ACT={
+ newstu:()=>stuForm(ME.role==='teacher'?{lv:ME.lv,rm:ME.rm}:{}),editstu:id=>stuForm(stu(id)),
+ delstu:id=>{if(confirm('ลบนักเรียนคนนี้และประวัติการช่วยเหลือทั้งหมด?')){DB.students=DB.students.filter(s=>s.id!==id);DB.helps=DB.helps.filter(h=>h.sid!==id);save();nav();V.students()}},
+ rec:id=>{go('report');$('#rroom').value='';$('#rroom').dispatchEvent(new Event('change'));$('#rsel').value=id;$('#rsel').dispatchEvent(new Event('change'))},
+ newhelp:helpForm,helpview:helpView,close:closeHelp,
+ ack:id=>{DB.helps.find(h=>h.id===id).ack='1';save();nav();V[view]();toast('รับทราบเคสแล้ว')},
+ pw:pwForm,out:()=>{sessionStorage.removeItem('pp8t');location.reload()},
+ newuser:()=>userForm(),edituser:id=>userForm(DB.users.find(u=>u.id===id)),
+ resetpw:id=>{const u=DB.users.find(x=>x.id===id),p=prompt('ตั้งรหัสผ่านใหม่ให้ '+u.name+' (อย่างน้อย 6 ตัว)');if(p)api('userSave',{d:{...u,pw:p}}).then(()=>toast('รีเซ็ตรหัสผ่านแล้ว')).catch(e=>alert(e.message))},
+ deluser:id=>{const u=DB.users.find(x=>x.id===id);if(confirm('ลบผู้ใช้ '+u.name+'?'))api('userDel',{id}).then(refresh).catch(e=>alert(e.message))},
+ newlink:linkForm,
+ copylink:id=>{navigator.clipboard.writeText(location.origin+location.pathname+'?f='+id);toast('คัดลอกลิงก์แล้ว')},
+ dellink:id=>{if(confirm('ลบลิงก์นี้? นักเรียนจะเปิดลิงก์นี้ไม่ได้อีก'))api('linkDel',{id}).then(()=>V.links())}};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const r=e.target.closest('[data-room]');if(r){roomF=r.dataset.room;go('students');return}
+ const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.id)});
+/* ---------- เข้าสู่ระบบ / เริ่มระบบ ---------- */
+$('#lgf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{const r=await api('login',{u:$('#lu').value.trim(),p:$('#lp').value});TOKEN=r.token;sessionStorage.setItem('pp8t',TOKEN);await boot()}catch(x){$('#le').textContent=x.message}};
+async function boot(){apply(await api('load'));$('#lg').style.display='none';
+ $('.foot').innerHTML=`<div class="me"><b>${esc(ME.name)}</b><small>${ROLE[ME.role]}${ME.role==='teacher'&&ME.lv?` · ม.${ME.lv}/${ME.rm}`:''}</small></div><div class="fb"><button data-act="pw" title="เปลี่ยนรหัสผ่าน">${ic('key')}</button><button data-act="out" title="ออกจากระบบ">${ic('logout')}</button></div>`;
+ go('dash');
+ setInterval(async()=>{if(document.hidden||dlg.open||nb||PEND)return;try{const r=await api('load');const s=JSON.stringify([r.students,r.helps,r.users,r.settings]);if(s!==LS){apply(r);nav();if(!['school','report'].includes(view)&&V[view])V[view]()}}catch(_){}},45000)}
+/* ---------- หน้ากรอกข้อมูลสำหรับนักเรียน (ลิงก์ชั่วคราว) ---------- */
+async function pubForm(k){$('#app').style.display='none';$('#lg').style.display='none';const p=$('#pub');p.style.display='block';p.innerHTML='<div class="pubw"><div class="empty">กำลังโหลด...</div></div>';
+ try{const r=await api('linkInfo',{k}),s=r.d||{lv:r.lv,rm:r.rm};
+  p.innerHTML=`<div class="pubw"><div class="pubh">${r.logo?`<img src="${r.logo}" height="64">`:ic('school')}<h2>${esc(r.school)}</h2><p>แบบกรอกระเบียนสะสมนักเรียนรายบุคคล (ปพ.๘) · ม.${esc(r.lv)}/${esc(r.rm)}</p><small>ลิงก์นี้ใช้ได้ถึง ${new Date(+r.exp).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</small></div><form id="pf"><div class="g">${SC.map(([t,fs])=>`<h4 class="full sec">${t}</h4>${fs.map(x=>fld(x,s)).join('')}`).join('')}</div><div class="pubf"><button class="btn p" style="font-size:16px;padding:10px 28px">${ic('save')}ส่งข้อมูล</button></div></form></div>`;
+  ['lv','rm'].forEach(n=>p.querySelector(`[name=${n}]`).readOnly=true);if(r.sid)p.querySelector('[name=code]').readOnly=true;
+  $('#pf').onsubmit=async e=>{e.preventDefault();try{await api('linkSubmit',{k,d:Object.fromEntries(new FormData(e.target))});p.innerHTML=`<div class="pubw"><div class="pubh ok">${ic('check')}<h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>ขอบคุณที่กรอกข้อมูล สามารถปิดหน้านี้ได้</p></div></div>`}catch(x){alert(x.message)}}
+ }catch(x){p.innerHTML=`<div class="pubw"><div class="pubh">${ic('clock')}<h2>เปิดลิงก์ไม่ได้</h2><p>${esc(x.message)}</p></div></div>`}}
+const qk=new URLSearchParams(location.search).get('f');
+if(qk)pubForm(qk);else if(TOKEN)boot().catch(()=>{sessionStorage.removeItem('pp8t');TOKEN=null;$('#lg').style.display='grid'});
+
 </script>
 </body>
 </html>
